@@ -60,13 +60,6 @@ describe('parseRhythm', () => {
 		expect(p.totalBeats).toBe(8);
 	});
 
-	it('builds the metronome beat list with an accent on each downbeat', () => {
-		const p = parseRhythm('2/4', ['q q', '@3/4 q q q']);
-		expect(p.beats.map((b) => b.accent)).toEqual([true, false, true, false, false]);
-		expect(p.beats.map((b) => b.measure)).toEqual([0, 0, 1, 1, 1]);
-		expect(p.beats.map((b) => b.beatInMeasure)).toEqual([0, 1, 0, 1, 2]);
-	});
-
 	it('names the bar when it does not add up', () => {
 		expect(() => parseRhythm('4/4', ['q q q q', 'q q q'])).toThrow(/Bar 2/);
 		expect(() => parseRhythm('2/4', ['q q q'])).toThrow(/adds up to 3 beats but 2\/4 needs 2/);

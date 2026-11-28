@@ -1,145 +1,141 @@
 <script lang="ts">
-	import { ledgerPositions, staffPosition, stemUp, type Clef, type StaffNote } from '$lib/homework/notation';
-	import type { ReadingVerdict } from '$lib/homework/readingSession';
+	import {
+		ledgerPositions,
+		noteName,
+		parseStaffLine,
+		staffPosition,
+		stemUp,
+		type Clef
+	} from '$lib/homework/notation';
 
 	/**
 	 * The engraved staff for a note-reading exercise: one SVG per printed
-	 * line, drawn from the transcribed data (never from a scan). Treble or
-	 * bass clef, ledger lines, half and quarter note heads with stems.
-	 *
-	 * State is shown by shape as well as colour: the current note carries a
-	 * ring, a right note is verdigris, a wrong one is vermilion with an X
-	 * above it, so nothing relies on hue alone.
+	 * line, drawn from the transcribed data (never from a scan). A single
+	 * treble or bass staff, or a grand staff (treble over bass) for hybrid
+	 * reading, where every note says which staff it sits on. Ledger lines,
+	 * note heads and stems; it is a page to read, so it has no state.
 	 */
 	interface Props {
-		clef: Clef;
-		/** One array of notes per printed line. */
-		lines: StaffNote[][];
-		/** Global index of the note waiting for an answer; -1 for none. */
-		current?: number;
-		/** Verdict per global note index, for notes already answered. */
-		verdicts?: Record<number, ReadingVerdict>;
+		clef: Clef | 'grand';
+		/** One data string per printed line (see readingData.ts). */
+		staves: string[];
 	}
 
-	let { clef, lines, current = -1, verdicts = {} }: Props = $props();
+	let { clef, staves }: Props = $props();
 
 	const GAP = 10;
-	const STEP_X = 36;
+	const STEP_X = 34;
+	const GROUP_GAP = 16;
 	const LEFT = 62;
-	const TOP = 52;
+	const TOP = 56;
 	const STAFF_H = GAP * 4;
-	const HEIGHT = TOP + STAFF_H + 52;
+	/** Distance between the two staves of a grand staff (bottom line of treble to top line of bass). */
+	const STAFF_GAP = 92;
+	const BOTTOM = 52;
 
-	/** Y of a staff position (0 = bottom line). */
-	function yOf(pos: number): number {
-		return TOP + STAFF_H - (pos * GAP) / 2;
+	const staffTops = $derived(clef === 'grand' ? [TOP, TOP + STAFF_H + STAFF_GAP] : [TOP]);
+	const staffClefs = $derived<Clef[]>(clef === 'grand' ? ['treble', 'bass'] : [clef]);
+	const height = $derived(staffTops[staffTops.length - 1] + STAFF_H + BOTTOM);
+
+	/** Y of a staff position (0 = bottom line) on the staff whose top line is at `top`. */
+	function yOf(pos: number, top: number): number {
+		return top + STAFF_H - (pos * GAP) / 2;
 	}
 
-	function xOf(column: number): number {
-		return LEFT + column * STEP_X + STEP_X / 2;
-	}
+	const lines = $derived(
+		staves.map((line) => {
+			let x = LEFT;
+			let first = true;
+			const notes = parseStaffLine(line).map((note) => {
+				x += first ? STEP_X / 2 : note.groupStart ? STEP_X + GROUP_GAP : STEP_X;
+				first = false;
+				return { note, x };
+			});
+			return { notes, width: x + STEP_X / 2 + 16 };
+		})
+	);
 
 	/** Global index of the first note of each line. */
 	const offsets = $derived(
 		lines.reduce<number[]>((acc, _l, i) => {
-			acc.push(i === 0 ? 0 : acc[i - 1] + lines[i - 1].length);
+			acc.push(i === 0 ? 0 : acc[i - 1] + lines[i - 1].notes.length);
 			return acc;
 		}, [])
 	);
 
-	let root: HTMLDivElement | undefined = $state();
-
-	// On a phone the staff is wider than the screen and scrolls sideways: keep the
-	// note being asked about in view. (scrollIntoView is absent in some test DOMs.)
-	$effect(() => {
-		if (current < 0 || !root) return;
-		const el = root.querySelector(`[data-testid="reading-note-${current}"]`);
-		(el as SVGGElement | null)?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
-	});
-
-	function stateOf(globalIndex: number): string {
-		const v = verdicts[globalIndex];
-		if (v) return v;
-		return globalIndex === current ? 'current' : 'pending';
+	function staffIndexOf(noteClef: Clef | undefined): number {
+		const i = noteClef ? staffClefs.indexOf(noteClef) : 0;
+		return i < 0 ? 0 : i;
 	}
 </script>
 
-<div class="flex flex-col gap-3" data-testid="reading-staff" data-clef={clef} bind:this={root}>
+<div class="flex flex-col gap-4" data-testid="reading-staff" data-clef={clef}>
 	{#each lines as line, lineIndex (lineIndex)}
 		<div class="overflow-x-auto">
 			<svg
-				viewBox="0 0 {LEFT + line.length * STEP_X + 24} {HEIGHT}"
-				style="min-width: {LEFT + line.length * STEP_X + 24}px; max-width: 100%; height: auto;"
+				viewBox="0 0 {line.width} {height}"
+				style="min-width: {line.width}px; max-width: 100%; height: auto;"
 				role="img"
-				aria-label="{clef} clef, line {lineIndex + 1}"
+				aria-label="{clef} staff, line {lineIndex + 1}"
 				data-testid="reading-line-{lineIndex}"
 			>
-				{#each [0, 2, 4, 6, 8] as pos (pos)}
-					<line
-						x1="4"
-						x2={LEFT + line.length * STEP_X + 16}
-						y1={yOf(pos)}
-						y2={yOf(pos)}
-						stroke="var(--color-ink)"
-						stroke-width="1.2"
-					/>
+				{#each staffTops as top, s (s)}
+					{#each [0, 2, 4, 6, 8] as pos (pos)}
+						<line
+							x1="4"
+							x2={line.width - 8}
+							y1={yOf(pos, top)}
+							y2={yOf(pos, top)}
+							stroke="var(--color-ink)"
+							stroke-width="1.2"
+						/>
+					{/each}
+					<text
+						x="14"
+						y={staffClefs[s] === 'treble' ? yOf(0, top) + 8 : yOf(8, top) + 17}
+						font-size={staffClefs[s] === 'treble' ? 62 : 46}
+						fill="var(--color-ink)"
+						font-family="'Noto Music', 'Apple Symbols', 'Segoe UI Symbol', serif"
+						aria-hidden="true">{staffClefs[s] === 'treble' ? '\u{1D11E}' : '\u{1D122}'}</text
+					>
 				{/each}
 				<line
 					x1="4"
 					x2="4"
-					y1={yOf(0)}
-					y2={yOf(8)}
+					y1={yOf(8, staffTops[0])}
+					y2={yOf(0, staffTops[staffTops.length - 1])}
 					stroke="var(--color-ink)"
 					stroke-width="1.6"
 				/>
 				<line
-					x1={LEFT + line.length * STEP_X + 16}
-					x2={LEFT + line.length * STEP_X + 16}
-					y1={yOf(0)}
-					y2={yOf(8)}
+					x1={line.width - 8}
+					x2={line.width - 8}
+					y1={yOf(8, staffTops[0])}
+					y2={yOf(0, staffTops[staffTops.length - 1])}
 					stroke="var(--color-ink)"
 					stroke-width="3"
 				/>
-				<text
-					x="14"
-					y={clef === 'treble' ? yOf(0) + 8 : yOf(8) + 17}
-					font-size={clef === 'treble' ? 62 : 46}
-					fill="var(--color-ink)"
-					font-family="'Noto Music', 'Apple Symbols', 'Segoe UI Symbol', serif"
-					aria-hidden="true">{clef === 'treble' ? '\u{1D11E}' : '\u{1D122}'}</text
-				>
-				{#each line as note, column (column)}
-					{@const g = offsets[lineIndex] + column}
-					{@const pos = staffPosition(note, clef)}
-					{@const cx = xOf(column)}
-					{@const cy = yOf(pos)}
+				{#each line.notes as { note, x: cx }, column (column)}
+					{@const s = staffIndexOf(note.clef)}
+					{@const top = staffTops[s]}
+					{@const pos = staffPosition(note, staffClefs[s])}
+					{@const cy = yOf(pos, top)}
 					{@const up = stemUp(pos)}
-					{@const state = stateOf(g)}
 					<g
-						data-testid="reading-note-{g}"
-						data-state={state}
-						data-note={note.letter + note.accidental + note.octave}
+						data-testid="reading-note-{offsets[lineIndex] + column}"
+						data-note={noteName(note)}
+						data-staff={staffClefs[s]}
 					>
 						{#each ledgerPositions(pos) as lp (lp)}
 							<line
 								x1={cx - 11}
 								x2={cx + 11}
-								y1={yOf(lp)}
-								y2={yOf(lp)}
+								y1={yOf(lp, top)}
+								y2={yOf(lp, top)}
 								stroke="var(--color-ink)"
 								stroke-width="1.2"
 							/>
 						{/each}
-						{#if state === 'current'}
-							<circle
-								{cx}
-								{cy}
-								r="12"
-								fill="none"
-								stroke="var(--color-vermilion)"
-								stroke-width="2.4"
-							/>
-						{/if}
 						<ellipse
 							{cx}
 							{cy}
@@ -148,16 +144,8 @@
 							transform="rotate(-20 {cx} {cy})"
 							fill={note.duration === 'h' || note.duration === 'w'
 								? 'var(--color-paper)'
-								: state === 'correct'
-									? 'var(--color-verdigris)'
-									: state === 'wrong' || state === 'wrong-octave'
-										? 'var(--color-vermilion)'
-										: 'var(--color-ink)'}
-							stroke={state === 'correct'
-								? 'var(--color-verdigris)'
-								: state === 'wrong' || state === 'wrong-octave'
-									? 'var(--color-vermilion)'
-									: 'var(--color-ink)'}
+								: 'var(--color-ink)'}
+							stroke="var(--color-ink)"
 							stroke-width={note.duration === 'q' ? 1 : 2}
 						/>
 						{#if note.duration !== 'w'}
@@ -166,24 +154,9 @@
 								x2={up ? cx + 6 : cx - 6}
 								y1={cy}
 								y2={up ? cy - 31 : cy + 31}
-								stroke={state === 'correct'
-									? 'var(--color-verdigris)'
-									: state === 'wrong' || state === 'wrong-octave'
-										? 'var(--color-vermilion)'
-										: 'var(--color-ink)'}
+								stroke="var(--color-ink)"
 								stroke-width="1.4"
 							/>
-						{/if}
-						{#if state === 'wrong' || state === 'wrong-octave'}
-							<text
-								x={cx}
-								y={TOP - 14}
-								text-anchor="middle"
-								font-size="14"
-								font-weight="700"
-								fill="var(--color-vermilion)"
-								aria-hidden="true">✕</text
-							>
 						{/if}
 					</g>
 				{/each}

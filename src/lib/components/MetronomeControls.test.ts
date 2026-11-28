@@ -5,7 +5,7 @@ import { HW_TEMPO_MAX, HW_TEMPO_MIN } from '$lib/homework/tempo';
 
 afterEach(cleanup);
 
-function setup(props: Partial<{ bpm: number; countInBars: number; lockTempo: boolean; lockCountIn: boolean; showCountIn: boolean }> = {}) {
+function setup(props: Partial<{ bpm: number; countInBars: number; lockCountIn: boolean }> = {}) {
 	const onBpm = vi.fn();
 	const onCountIn = vi.fn();
 	render(MetronomeControls, { bpm: 70, countInBars: 1, onBpm, onCountIn, ...props });
@@ -57,20 +57,14 @@ describe('MetronomeControls', () => {
 		expect(onCountIn.mock.calls).toEqual([[2], [0]]);
 	});
 
-	it('locks the tempo controls but not the count-in when only the tempo is locked', () => {
-		setup({ lockTempo: true });
-		expect(screen.getByRole('button', { name: 'Faster' })).toBeDisabled();
-		expect(screen.getByTestId('metronome-slider')).toBeDisabled();
-		expect(screen.getByRole('button', { name: '2 bars' })).not.toBeDisabled();
+	it('keeps the tempo controls live while the count-in is locked', () => {
+		setup({ lockCountIn: true });
+		expect(screen.getByRole('button', { name: 'Faster' })).not.toBeDisabled();
+		expect(screen.getByTestId('metronome-slider')).not.toBeDisabled();
 	});
 
 	it('locks the count-in chips while running', () => {
 		setup({ lockCountIn: true });
 		expect(screen.getByRole('button', { name: '2 bars' })).toBeDisabled();
-	});
-
-	it('hides the count-in when not offered', () => {
-		setup({ showCountIn: false });
-		expect(screen.queryByTestId('metronome-countin')).toBeNull();
 	});
 });

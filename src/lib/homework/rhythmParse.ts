@@ -1,5 +1,7 @@
 /**
- * Parses the rhythm DSL of `data/rhythmData.ts` into a timeline.
+ * Parses the rhythm DSL of `data/rhythmData.ts` into a timeline. The app only
+ * uses it to validate the transcription (every bar must add up) and to read a
+ * bar's length for the metronome; it never displays the rhythm.
  *
  * Time is in QUARTER-NOTE BEATS from the first beat of the exercise. A beat
  * unit of one quarter note is what the metronome clicks, whatever the time
@@ -41,24 +43,12 @@ export interface RhythmMeasure {
 	showTimeSignature: boolean;
 }
 
-export interface MetronomeBeat {
-	/** Beat number from the start, 0-based. */
-	index: number;
-	/** Bar this beat falls in. */
-	measure: number;
-	/** 0 for the downbeat. */
-	beatInMeasure: number;
-	accent: boolean;
-}
-
 export interface ParsedRhythm {
 	measures: RhythmMeasure[];
 	notes: RhythmNote[];
-	/** Onsets only, in order: what the score is measured against. */
+	/** Onsets only, in order: the notes that are struck (no rests, no tie continuations). */
 	onsets: RhythmNote[];
 	totalBeats: number;
-	/** One entry per quarter-note beat of the whole exercise, for the metronome. */
-	beats: MetronomeBeat[];
 }
 
 const NOTE_TOKEN = /^(r?)([whqes])(\.?)(~?)$/;
@@ -145,23 +135,10 @@ export function parseRhythm(timeSignature: string, measureStrings: string[]): Pa
 	const last = notes[notes.length - 1];
 	if (last?.tiedToNext) throw new Error('The last note cannot be tied to nothing');
 
-	const beats: MetronomeBeat[] = [];
-	for (const measure of measures) {
-		for (let b = 0; b < measure.beats; b++) {
-			beats.push({
-				index: beats.length,
-				measure: measure.index,
-				beatInMeasure: b,
-				accent: b === 0
-			});
-		}
-	}
-
 	return {
 		measures,
 		notes,
 		onsets: notes.filter((n) => n.isOnset),
-		totalBeats: cursor,
-		beats
+		totalBeats: cursor
 	};
 }

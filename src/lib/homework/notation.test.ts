@@ -42,6 +42,18 @@ describe('parseStaffLine', () => {
 		expect(notes.map((n) => n.token)).toEqual(['G4h', 'A4q', 'C5h']);
 	});
 
+	it('marks the first note and each note after a | as a group start', () => {
+		const notes = parseStaffLine('b:A3q t:C5q | b:B3q t:D5q');
+		expect(notes.map((n) => n.groupStart)).toEqual([true, false, true, false]);
+	});
+
+	it('reads the staff prefix of a grand-staff token', () => {
+		expect(parseNote('b:A3q')).toMatchObject({ clef: 'bass', letter: 'A', octave: 3 });
+		expect(parseNote('t:C5q')).toMatchObject({ clef: 'treble', letter: 'C', octave: 5 });
+		expect(parseNote('C5q').clef).toBeUndefined();
+		expect(() => parseNote('x:C5q')).toThrow();
+	});
+
 	it('returns nothing for an empty line', () => {
 		expect(parseStaffLine('   ')).toEqual([]);
 	});
