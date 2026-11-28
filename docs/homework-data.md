@@ -46,11 +46,11 @@ uncertain spots (ledger-line notes in the hybrid reading exercises) are listed i
 the pull request that added them.
 
 Transcription is by eye, so check each new exercise against the printed page
-before trusting its score.
+before trusting it.
 
 ## Filling the data automatically later
 
 The formats are plain strings on purpose: an extractor (optical music
 recognition over the PDF) only has to emit these same strings, and everything
-downstream (engraving, scoring, the page/exercise lookup) works unchanged.
+downstream (engraving, the page/exercise lookup) works unchanged.
 `data.test.ts` is the validator for its output.
