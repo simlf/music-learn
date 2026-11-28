@@ -4,7 +4,9 @@
  *
  * The token format is the data contract for transcribed exercises
  * (`data/readingData.ts`), kept deliberately plain so that an automatic PDF
- * reader can emit it later. Pitch maths is deliberately NOT routed through
+ * reader can emit it later. A grand-staff exercise prefixes each token with the
+ * staff it sits on ("t:C5q", "b:A3q") and may place "|" between groups. Pitch
+ * maths is deliberately NOT routed through
  * tonal: the exercises hold naturals and the one thing that matters here is
  * the diatonic staff position, which is simple integer arithmetic.
  */
@@ -28,18 +30,22 @@ export interface StaffNote {
 	midi: number;
 	/** Diatonic step index: octave * 7 + letter index (C0 = 0). Accidentals do not move it. */
 	step: number;
+	/** The staff this note is printed on, for grand-staff exercises ("t:" or "b:" prefix); absent otherwise. */
+	clef?: Clef;
+	/** True for the first note of a line and for any note that follows a "|" group marker. */
+	groupStart: boolean;
 }
 
-const TOKEN = /^([A-G])([#b]?)(\d)([whq])$/;
+const TOKEN = /^(?:([tb]):)?([A-G])([#b]?)(\d)([whq])$/;
 
 /** Parses one note token, throwing on anything malformed so bad data fails loudly in tests. */
 export function parseNote(token: string): StaffNote {
 	const m = TOKEN.exec(token);
 	if (!m) throw new Error(`Bad note token: "${token}"`);
-	const letter = m[1] as Letter;
-	const accidental = m[2] as Accidental;
-	const octave = Number(m[3]);
-	const duration = m[4] as NoteDuration;
+	const letter = m[2] as Letter;
+	const accidental = m[3] as Accidental;
+	const octave = Number(m[4]);
+	const duration = m[5] as NoteDuration;
 	const shift = accidental === '#' ? 1 : accidental === 'b' ? -1 : 0;
 	return {
 		token,
@@ -48,17 +54,26 @@ export function parseNote(token: string): StaffNote {
 		octave,
 		duration,
 		midi: 12 * (octave + 1) + SEMITONES[letter] + shift,
-		step: octave * 7 + LETTERS.indexOf(letter)
+		step: octave * 7 + LETTERS.indexOf(letter),
+		...(m[1] ? { clef: m[1] === 't' ? ('treble' as const) : ('bass' as const) } : {}),
+		groupStart: false
 	};
 }
 
-/** Parses one engraved line ("G4h A4q ...") into notes. */
+/** Parses one engraved line ("G4h A4q ...", "|" between groups) into notes. */
 export function parseStaffLine(line: string): StaffNote[] {
-	return line
-		.trim()
-		.split(/\s+/)
-		.filter((t) => t.length > 0)
-		.map(parseNote);
+	const notes: StaffNote[] = [];
+	let groupStart = true;
+	for (const token of line.trim().split(/\s+/)) {
+		if (token.length === 0) continue;
+		if (token === '|') {
+			groupStart = true;
+			continue;
+		}
+		notes.push({ ...parseNote(token), groupStart });
+		groupStart = false;
+	}
+	return notes;
 }
 
 /** Diatonic step of each clef's bottom staff line: E4 for treble, G2 for bass. */

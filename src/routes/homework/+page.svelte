@@ -2,25 +2,24 @@
 	import { onMount } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import Button from '$lib/components/Button.svelte';
-	import ReadingDrill from '$lib/components/ReadingDrill.svelte';
+	import ReadingStaff from '$lib/components/ReadingStaff.svelte';
 	import RhythmDrill from '$lib/components/RhythmDrill.svelte';
 	import { t } from '$lib/i18n/locale.svelte';
 	import {
 		HOMEWORK_KINDS,
-		exerciseKey,
 		exercisesOnPage,
 		lookupExercise,
 		pagesFor,
 		type HomeworkExercise,
 		type HomeworkKind
 	} from '$lib/homework/catalog';
-	import { getRecord, type ExerciseRecord } from '$lib/homework/homeworkLog';
 
 	/**
-	 * Homework: type the printed page and exercise number from the teacher's
-	 * book and the exercise opens, ready to read or tap. Two books today
-	 * (note reading and rhythm); only handpicked, hand-transcribed pages are
-	 * in the catalog, and the page says which, so a miss is never a mystery.
+	 * Homework: type the PDF page and exercise number from the teacher's book
+	 * and the exercise opens: notes to read, or a metronome for a rhythm to
+	 * play from the book. Two books today (note reading and rhythm); only
+	 * handpicked, hand-transcribed pages are in the catalog, and the page says
+	 * which, so a miss is never a mystery.
 	 */
 
 	let kind = $state<HomeworkKind>('reading');
@@ -28,7 +27,6 @@
 	let numberText = $state('');
 	let opened = $state<HomeworkExercise | null>(null);
 	let error = $state<string | null>(null);
-	let record = $state<ExerciseRecord | null>(null);
 
 	const pages = $derived(pagesFor(kind));
 
@@ -61,16 +59,12 @@
 		const result = lookupExercise(kind, pageText, numberText);
 		if (!result.ok) {
 			opened = null;
-			record = null;
 			showError(result.reason, result.available);
 			syncUrl();
 			return;
 		}
 		error = null;
 		opened = result.exercise;
-		// Letters and the space bar answer the drill, so they must not land in the box that was just typed in.
-		if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
-		record = getRecord(exerciseKey(kind, result.exercise.page, result.exercise.number));
 		syncUrl();
 	}
 
@@ -85,7 +79,6 @@
 		kind = next;
 		opened = null;
 		error = null;
-		record = null;
 		syncUrl();
 	}
 
@@ -199,17 +192,10 @@
 					.replace('{PAGE}', String(opened.page))
 					.replace('{N}', String(opened.number))}
 			</h2>
-			<p class="text-body max-w-prose">{opened.hint}</p>
-			{#if record}
-				<p class="text-label font-mono" data-testid="homework-last">
-					{t('homework.record')
-						.replace('{BEST}', String(record.best))
-						.replace('{N}', String(record.attempts))}
-				</p>
-			{/if}
 			{#key `${opened.kind}:${opened.page}:${opened.number}`}
 				{#if opened.kind === 'reading'}
-					<ReadingDrill exercise={opened} />
+					<p class="text-body max-w-prose" data-testid="homework-hint">{opened.hint}</p>
+					<ReadingStaff clef={opened.clef} staves={opened.staves} />
 				{:else}
 					<RhythmDrill exercise={opened} />
 				{/if}

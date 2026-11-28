@@ -3,9 +3,13 @@
  * "Etude du rythme", Cahier 1 (Mesures simples), Alphonse Leduc. Only the
  * rhythm is kept as data; the scan is not shipped (the book is still under
  * copyright in most places). All exercises there are written on one pitch, so
- * pitch is not stored at all.
+ * pitch is not stored at all. The app never shows this rhythm: it only uses
+ * the time signature for the metronome's accent, because the user plays the
+ * rhythm from the book. The bars are kept so the transcription stays
+ * checkable (a test sums every bar).
  *
- * `page` is the PRINTED page number (PDF index = printed page + 1).
+ * `page` is the PDF page index (the physical page in a PDF preview), not the
+ * printed page number (printed = PDF index - 1).
  *
  * DATA FORMAT (the contract an automatic extractor can fill later):
  *  - `timeSignature`: the signature at the start, e.g. "2/4".
@@ -24,8 +28,6 @@ export interface RhythmExercise {
 	book: 'etude-du-rythme-1';
 	page: number;
 	number: number;
-	/** Short English description shown above the notation. */
-	hint: string;
 	timeSignature: string;
 	measures: string[];
 }
@@ -35,169 +37,148 @@ const rep = (bar: string, n: number): string[] => Array.from({ length: n }, () =
 export const RHYTHM_EXERCISES: RhythmExercise[] = [
 	{
 		book: 'etude-du-rythme-1',
-		page: 1,
+		page: 2,
 		number: 1,
-		hint: 'The quarter note, in 2/4.',
 		timeSignature: '2/4',
 		measures: rep('q q', 10)
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 1,
+		page: 2,
 		number: 2,
-		hint: 'The quarter note, in 4/4.',
 		timeSignature: '4/4',
 		measures: rep('q q q q', 7)
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 1,
+		page: 2,
 		number: 3,
-		hint: 'The quarter note, in 3/4.',
 		timeSignature: '3/4',
 		measures: rep('q q q', 9)
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 1,
+		page: 2,
 		number: 4,
-		hint: 'The half note, in 2/4.',
 		timeSignature: '2/4',
 		measures: rep('h', 10)
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 1,
+		page: 2,
 		number: 5,
-		hint: 'The half note, in 4/4.',
 		timeSignature: '4/4',
 		measures: rep('h h', 7)
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 1,
+		page: 2,
 		number: 6,
-		hint: 'Quarters and halves, in 2/4.',
 		timeSignature: '2/4',
 		measures: ['q q', 'q q', 'h', 'h', 'q q', 'h', 'h', 'q q', 'h', 'q q', 'q q', 'h']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 2,
+		page: 3,
 		number: 7,
-		hint: 'Quarters and halves, in 4/4.',
 		timeSignature: '4/4',
 		measures: ['q q q q', 'h h', 'q q q q', 'h q q', 'h h', 'q q h', 'h q q', 'q q q q', 'h h']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 2,
+		page: 3,
 		number: 8,
-		hint: 'Quarters and halves, in 3/4.',
 		timeSignature: '3/4',
 		measures: ['q q q', 'q q q', 'h q', 'h q', 'q h', 'q h', 'q q q', 'q h', 'h q', 'q q q']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 2,
+		page: 3,
 		number: 9,
-		hint: 'The whole note (la ronde), in 4/4.',
 		timeSignature: '4/4',
 		measures: ['h h', 'h h', 'w', 'w', 'h h', 'w', 'h h', 'w', 'w', 'h h']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 2,
+		page: 3,
 		number: 10,
-		hint: 'Quarters, halves and wholes, in 4/4.',
 		timeSignature: '4/4',
 		measures: ['q q q q', 'h h', 'w', 'q q q q', 'w', 'h h', 'w', 'h q q', 'q q h', 'w']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 2,
+		page: 3,
 		number: 11,
-		hint: 'Quarters, halves and wholes, in 4/4.',
 		timeSignature: '4/4',
 		measures: ['h h', 'h q q', 'q q h', 'q h q', 'q h q', 'w', 'q q q q', 'q h q', 'h h']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 2,
+		page: 3,
 		number: 12,
-		hint: 'The dotted half note, in 3/4.',
 		timeSignature: '3/4',
 		measures: rep('h.', 9)
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 3,
+		page: 4,
 		number: 13,
-		hint: 'Quarters and dotted halves, in 3/4.',
 		timeSignature: '3/4',
 		measures: ['q q q', 'q q q', 'h.', 'h.', 'q q q', 'h.', 'h.', 'q q q', 'h.', 'q q q']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 3,
+		page: 4,
 		number: 14,
-		hint: 'Quarters, halves and dotted halves, in 3/4.',
 		timeSignature: '3/4',
 		measures: ['q q q', 'h.', 'h q', 'h.', 'q h', 'q h', 'q q q', 'h q', 'q h', 'h.']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 3,
+		page: 4,
 		number: 15,
-		hint: 'Dotted halves, halves, quarters and wholes, in 4/4.',
 		timeSignature: '4/4',
 		measures: ['q q q q', 'h. q', 'h h', 'q h.', 'w', 'q q h', 'h. q', 'h. q', 'h q q']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 3,
+		page: 4,
 		number: 16,
-		hint: 'Dotted halves, halves, quarters and wholes, in 4/4.',
 		timeSignature: '4/4',
 		measures: ['q h q', 'h. q', 'h h', 'q h.', 'w', 'q q q q', 'q q h', 'h q q', 'w']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 3,
+		page: 4,
 		number: 17,
-		hint: 'The tie (la liaison) between halves and quarters, in 2/4.',
 		timeSignature: '2/4',
 		measures: ['q q', 'h', 'h~', 'h', 'h~', 'q q', 'q q~', 'q q~', 'q q', 'q q', 'h']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 3,
+		page: 4,
 		number: 18,
-		hint: 'Ties across the barline, in 3/4.',
 		timeSignature: '3/4',
 		measures: ['q q q', 'h.~', 'h.', 'q q q~', 'q q q', 'h q~', 'q h', 'h.~', 'q q q~', 'q q q']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 4,
+		page: 5,
 		number: 19,
-		hint: 'Ties of every length, in 4/4.',
 		timeSignature: '4/4',
 		measures: ['q q q q~', 'q q h~', 'q h q', 'h h~', 'h. q~', 'q q h', 'w~', 'w']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 4,
+		page: 5,
 		number: 20,
-		hint: 'Ties of every length, in 4/4.',
 		timeSignature: '4/4',
 		measures: ['h~ q q', 'h. q', 'q q~ q q', 'q h q', 'h h~', 'q q q q~', 'q q h~', 'h h']
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 4,
+		page: 5,
 		number: 21,
-		hint: 'Review with changing time signatures (2/4, 3/4, 4/4).',
 		timeSignature: '2/4',
 		measures: [
 			'q q',
@@ -214,9 +195,8 @@ export const RHYTHM_EXERCISES: RhythmExercise[] = [
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 4,
+		page: 5,
 		number: 22,
-		hint: 'Review with changing time signatures (2/4, 3/4, 4/4).',
 		timeSignature: '4/4',
 		measures: [
 			'w',
@@ -232,9 +212,8 @@ export const RHYTHM_EXERCISES: RhythmExercise[] = [
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 4,
+		page: 5,
 		number: 23,
-		hint: 'Review with changing time signatures and ties.',
 		timeSignature: '3/4',
 		measures: [
 			'q q q',
@@ -250,9 +229,8 @@ export const RHYTHM_EXERCISES: RhythmExercise[] = [
 	},
 	{
 		book: 'etude-du-rythme-1',
-		page: 4,
+		page: 5,
 		number: 24,
-		hint: 'Review with changing time signatures and ties.',
 		timeSignature: '4/4',
 		measures: [
 			'h. q',
@@ -264,6 +242,61 @@ export const RHYTHM_EXERCISES: RhythmExercise[] = [
 			'@2/4 h~',
 			'q q',
 			'@4/4 w'
+		]
+	},
+	{
+		book: 'etude-du-rythme-1',
+		page: 12,
+		number: 64,
+		timeSignature: '3/4',
+		measures: [
+			'e e e e e s s',
+			'e e s s s s s s e',
+			'e s s s s e s s s s',
+			'q q e s s',
+			'e e s s e e e',
+			'q q q'
+		]
+	},
+	{
+		book: 'etude-du-rythme-1',
+		page: 12,
+		number: 65,
+		timeSignature: '4/4',
+		measures: [
+			's s e s s e e e q',
+			'e s s e s s q s s s s',
+			's s s s q e s s s s e',
+			'e e e e q q',
+			'rq q e s s q'
+		]
+	},
+	{
+		book: 'etude-du-rythme-1',
+		page: 12,
+		number: 66,
+		timeSignature: '4/4',
+		measures: [
+			's s e rq e s s q',
+			'e e re s s q re e',
+			'q rq s s s s rq',
+			're s s s s re s s s s e re',
+			'e s s rq e e q'
+		]
+	},
+	{
+		book: 'etude-du-rythme-1',
+		page: 13,
+		number: 67,
+		timeSignature: '3/4',
+		measures: [
+			'rq q re e',
+			're s s e e rq',
+			's s e s s re s s re',
+			'e s s re s s re s s',
+			'rq e. s~ e e',
+			'q rq rq',
+			'rq h'
 		]
 	}
 ];
