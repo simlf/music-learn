@@ -1,6 +1,6 @@
 # Music Learn
 
-Jazz piano theory companion. Deployment is described in [docs/DEPLOY.md](docs/DEPLOY.md).
+Jazz piano theory companion. Deployment is described in [docs/DEPLOY.md](docs/DEPLOY.md). An installable offline Android APK (no server) is described in [docs/ANDROID.md](docs/ANDROID.md).
 
 ## Run locally
 

@@ -10,6 +10,7 @@
 
 import { apiFetch } from './client';
 import { recordPracticeDay } from '$lib/practice/practiceDays';
+import { STANDALONE } from '$lib/platform';
 
 /** The client-side answer event shape. 'interval' answers use the shorthand name as item (Track C). */
 export interface AnswerEvent {
@@ -109,6 +110,8 @@ function enqueue(event: QueuedAnswerEvent): void {
 export function recordAnswer(event: AnswerEvent): void {
 	const clientDate = localDateString();
 	recordPracticeDay(clientDate);
+	// Standalone (APK) build: nothing ever uploads, so do not queue either.
+	if (STANDALONE) return;
 	const payload: QueuedAnswerEvent = { ...event, clientDate };
 	enqueue(payload);
 	void flushQueue();

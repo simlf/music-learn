@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { fetchStats, fetchStreak, localDateString, type StatItem } from '$lib/api/progress';
 	import { getApiToken, setApiToken } from '$lib/api/client';
+	import { STANDALONE } from '$lib/platform';
 	import {
 		setSoundEnabled,
 		soundEnabled,
@@ -138,7 +139,7 @@
 	 */
 	async function load(): Promise<void> {
 		const token = getApiToken();
-		if (token === '') {
+		if (STANDALONE || token === '') {
 			pageState = 'token-missing';
 			return;
 		}
@@ -254,7 +255,12 @@
 	}
 </script>
 
-{#if pageState === 'token-missing'}
+{#if pageState === 'token-missing' && STANDALONE}
+	<div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="progress-standalone">
+		<p class="text-heading font-bold">{t('progress.standalone.heading')}</p>
+		<p class="text-body mt-4">{t('progress.standalone.body')}</p>
+	</div>
+{:else if pageState === 'token-missing'}
 	<div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="progress-token-entry">
 		<p class="text-label font-mono uppercase">{t('progress.token.heading')}</p>
 		<input

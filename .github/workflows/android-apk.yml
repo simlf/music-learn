@@ -1,0 +1,68 @@
+name: android-apk
+
+# Builds the standalone Android APK (Capacitor shell around the static app, no
+# server involved) and uploads it as a workflow artifact. Nothing here deploys
+# or publishes. The APK is signed with the debug keystore Gradle generates on
+# the runner, so it installs by sideloading; release signing is deliberately
+# not set up (no keystore or secret exists for this project). See
+# docs/ANDROID.md.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'capacitor.config.ts'
+      - 'playwright.apk.config.ts'
+      - 'tests/apk/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # Capacitor 8 / Android Gradle plugin need JDK 21. The Android SDK
+      # itself is preinstalled on ubuntu-latest runners.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Standalone bundle behaves like the Android WebView
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:apk
+
+      - name: Build web bundle and copy it into the Android project
+        run: npm run apk:sync
+
+      - name: Assemble debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: music-learn-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

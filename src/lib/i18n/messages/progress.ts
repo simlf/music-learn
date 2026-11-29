@@ -38,6 +38,8 @@ export const progress = {
 		'progress.page.title': 'Progress',
 
 		// Token-missing state.
+		'progress.standalone.heading': 'Your progress stays on this phone',
+		'progress.standalone.body': 'This app keeps everything on your device: your reviews and your streak. Nothing is sent anywhere and there is no account to set up.',
 		'progress.token.heading': 'Enter your access key',
 		'progress.token.ariaLabel': 'Access key',
 		'progress.token.save': 'Save',
@@ -139,6 +141,8 @@ export const progress = {
 	fr: {
 		'progress.page.title': 'Progrès',
 
+		'progress.standalone.heading': 'Ta progression reste sur ce téléphone',
+		'progress.standalone.body': "Cette appli garde tout sur ton appareil : tes révisions et ta série. Rien n'est envoyé ailleurs et il n'y a aucun compte à créer.",
 		'progress.token.heading': "Entre ta clé d'accès",
 		'progress.token.ariaLabel': "Clé d'accès",
 		'progress.token.save': 'Enregistrer',

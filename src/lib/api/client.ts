@@ -11,6 +11,8 @@
  * in 08-03) simply omit the header rather than sending 'Bearer '.
  */
 
+import { STANDALONE } from '$lib/platform';
+
 const TOKEN_KEY = 'music-learn:api-token';
 
 // import.meta.env resolves in Vite dev/build AND vitest, without needing
@@ -62,6 +64,9 @@ const FETCH_TIMEOUT_MS = 8000;
  * rejected fetch, which drainQueue already treats as a transient failure.
  */
 export async function apiFetch(path: string, opts: ApiFetchOptions = {}): Promise<Response> {
+	// Standalone (APK) build: there is no server to talk to. Reject like an
+	// unreachable network so every caller takes its existing offline path.
+	if (STANDALONE) throw new Error('Standalone build: no sync server');
 	const token = getApiToken();
 	const headers: Record<string, string> = { 'Content-Type': 'application/json' };
 	if (token !== '') {
