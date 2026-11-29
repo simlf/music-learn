@@ -14,9 +14,15 @@
 		"test:watch": "vitest",
 		"test:e2e": "svelte-kit sync && playwright test",
 		"test:e2e:ui": "svelte-kit sync && playwright test --ui",
-		"test:e2e:install": "playwright install chromium"
+		"test:e2e:install": "playwright install chromium",
+		"build:apk": "VITE_STANDALONE=1 vite build",
+		"apk:sync": "npm run build:apk && cap sync android",
+		"test:apk": "svelte-kit sync && playwright test -c playwright.apk.config.ts"
 	},
 	"devDependencies": {
+		"@capacitor/android": "8.6.3",
+		"@capacitor/cli": "8.6.3",
+		"@capacitor/core": "8.6.3",
 		"@playwright/test": "^1.62.0",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "3.4.0",
