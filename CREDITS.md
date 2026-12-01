@@ -11,3 +11,11 @@ of the set (single velocity layer, minor-third spacing). See
 `static/samples/salamander/LICENSE.txt`.
 
 These samples are not covered by this repository's MIT license.
+
+## Music glyphs
+
+The clef, notehead and rest outlines in `src/lib/homework/smufl.ts` come from
+[Bravura](https://github.com/steinbergmedia/bravura) (SMuFL), by Steinberg
+Media Technologies GmbH, licensed under the
+[SIL Open Font License 1.1](https://openfontlicense.org/). Only a handful of
+glyphs are baked in as SVG paths; the font file is not shipped.

@@ -46,9 +46,15 @@ export const homework = {
 
 		// Rhythm drill
 		'homework.rhythm.instruction':
-			'Play the rhythm from your book. The app only gives the pulse, in {SIGNATURE}, and shows nothing of the rhythm.',
+			'Read the rhythm, then play or clap it on the pulse, in {SIGNATURE}. Nothing on the page shows where the pulse is, so you keep it yourself.',
+		'homework.rhythm.notation': 'Written rhythm, {BARS} bars in {SIGNATURE}',
 		'homework.rhythm.start': 'Start the metronome',
-		'homework.rhythm.stop': 'Stop'
+		'homework.rhythm.stop': 'Stop',
+		'homework.rhythm.reveal.label': 'Correction',
+		'homework.rhythm.reveal.off': 'Hidden',
+		'homework.rhythm.reveal.on': 'Show the pulse on the rhythm',
+		'homework.rhythm.reveal.hint':
+			'Try it first. Turn this on afterwards to see where each beat falls in the written rhythm. It switches off again on every new exercise.'
 	},
 	fr: {
 		'homework.practiceLink': 'Les devoirs de ton prof',
@@ -86,8 +92,14 @@ export const homework = {
 		'homework.metronome.countIn.two': '2 mesures',
 
 		'homework.rhythm.instruction':
-			'Joue le rythme depuis ton livre. L’appli ne donne que la pulsation, en {SIGNATURE}, et ne montre rien du rythme.',
+			'Lis le rythme, puis joue-le ou frappe-le sur la pulsation, en {SIGNATURE}. Rien sur la page ne montre où en est la pulsation : tu la tiens toi-même.',
+		'homework.rhythm.notation': 'Rythme écrit, {BARS} mesures en {SIGNATURE}',
 		'homework.rhythm.start': 'Lancer le métronome',
-		'homework.rhythm.stop': 'Arrêter'
+		'homework.rhythm.stop': 'Arrêter',
+		'homework.rhythm.reveal.label': 'Correction',
+		'homework.rhythm.reveal.off': 'Masquée',
+		'homework.rhythm.reveal.on': 'Montrer la pulsation sur le rythme',
+		'homework.rhythm.reveal.hint':
+			'Essaie d’abord. Active-la ensuite pour voir où tombe chaque temps dans le rythme écrit. Elle se désactive à chaque nouvel exercice.'
 	}
 } satisfies LocaleDict;

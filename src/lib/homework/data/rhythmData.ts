@@ -3,10 +3,11 @@
  * "Etude du rythme", Cahier 1 (Mesures simples), Alphonse Leduc. Only the
  * rhythm is kept as data; the scan is not shipped (the book is still under
  * copyright in most places). All exercises there are written on one pitch, so
- * pitch is not stored at all. The app never shows this rhythm: it only uses
- * the time signature for the metronome's accent, because the user plays the
- * rhythm from the book. The bars are kept so the transcription stays
- * checkable (a test sums every bar).
+ * pitch is not stored at all. The drill engraves this rhythm as one-line
+ * rhythmic notation (`rhythmLayout.ts`) and runs a metronome under it; it never
+ * plays the rhythm back, and only an opt-in correction mode shows where the
+ * pulse falls in it. The bars are kept so the transcription stays checkable
+ * (a test sums every bar).
  *
  * `page` is the PDF page index (the physical page in a PDF preview), not the
  * printed page number (printed = PDF index - 1).

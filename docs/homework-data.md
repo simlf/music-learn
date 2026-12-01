@@ -9,10 +9,11 @@ or page image is in the repo. Only pitches and note values are stored.
   Sol, Fa et Ut* (Eschig, 1928). Data: `src/lib/homework/data/readingData.ts`.
   The page shows the notes to read, nothing else: no answer input, no score.
 - Rhythm: Georges Dandelot, *Etude du rythme*, cahier 1 (Leduc). Data:
-  `src/lib/homework/data/rhythmData.ts`. The page is a metronome (count-in,
-  tempo, endless click): it never shows the rhythm, so it cannot be learned
-  from the screen, the user plays it from the book. The bars are kept as data
-  so the transcription stays checkable; only the time signature is used.
+  `src/lib/homework/data/rhythmData.ts`. The page engraves the written rhythm
+  and runs a metronome (count-in, tempo, endless click) under it. While it
+  runs nothing shows where the pulse falls in the rhythm, so the user keeps
+  the pulse themself; an opt-in "Correction" toggle (off by default, reset on
+  every new exercise) draws the beat cursor on the notation afterwards.
 
 `page` is always the **PDF page index**, the physical page a PDF preview shows,
 not the printed page number (printed = PDF index - 2 for the Manuel pratique,

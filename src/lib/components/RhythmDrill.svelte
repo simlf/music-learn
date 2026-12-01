@@ -2,11 +2,14 @@
 	import { onDestroy } from 'svelte';
 	import Button from './Button.svelte';
 	import MetronomeControls from './MetronomeControls.svelte';
+	import RhythmNotation from './RhythmNotation.svelte';
 	import { ensureAudioReady, playClick } from '$lib/audio/audio';
 	import { t } from '$lib/i18n/locale.svelte';
 	import type { RhythmExercise } from '$lib/homework/data/rhythmData';
 	import { createMetronome, type Metronome } from '$lib/homework/metronome';
-	import { beatsPerMeasure } from '$lib/homework/rhythmParse';
+	import { parseRhythm } from '$lib/homework/rhythmParse';
+	import { layoutRhythm } from '$lib/homework/rhythmLayout';
+	import { pulseAt } from '$lib/homework/pulse';
 	import {
 		clampHwTempo,
 		loadHomeworkPrefs,
@@ -14,11 +17,21 @@
 	} from '$lib/homework/tempo';
 
 	/**
-	 * The rhythm drill is only a metronome: count-in, then an endless click at
-	 * the chosen tempo until Stop. The rhythm itself is never shown, before or
-	 * during the run, so it cannot be learned from the screen: the user plays
-	 * it from the book. All that is taken from the exercise is the bar length,
-	 * for the accent and the beat dots, which show the pulse and nothing else.
+	 * The rhythm drill is a self-practice loop. The written rhythm of the
+	 * exercise is on screen before and during the run, as real notation; Start
+	 * runs a count-in and then an endless pulse (click plus beat dots) at the
+	 * chosen tempo, and the player performs the rhythm on top of it.
+	 *
+	 * While it runs NOTHING shows where the pulse is in the rhythm: no cursor,
+	 * no lit note, and the rhythm is never played back, because a screen that
+	 * moves along with the rhythm lets the brain copy it instead of reading it.
+	 * The beat dots only count the beat inside the bar, the same in every bar.
+	 *
+	 * The correction control is the one exception and is OFF by default. Turned
+	 * on (after a try, to check), a cursor and the notes struck on the current
+	 * beat follow the pulse through the notation. It lives in this component's
+	 * state and the page re-creates the drill for each exercise, so it is off
+	 * again whenever a new exercise opens.
 	 *
 	 * Everything timing-related is injectable for tests.
 	 */
@@ -44,16 +57,24 @@
 		click: (accent) => (deps.click ?? playClick)(accent)
 	};
 
-	const barBeats = $derived(beatsPerMeasure(exercise.timeSignature));
+	const parsed = $derived(parseRhythm(exercise.timeSignature, exercise.measures));
+	const layout = $derived(layoutRhythm(parsed));
+	/** Bar lengths in order: the pulse accents follow them, so a changing signature is felt. */
+	const barPattern = $derived(parsed.measures.map((m) => m.beats));
+	const firstBarBeats = $derived(parsed.measures[0]?.beats ?? 4);
 
 	const initial = loadHomeworkPrefs();
 	let bpm = $state(initial.bpm);
 	let countInBars = $state(initial.countInBars);
 	let running = $state(false);
+	/** Correction mode: off until asked for, and off again for every new exercise. */
+	let reveal = $state(false);
 	/** Count-in beats still to come (0 when not counting in). */
 	let countInLeft = $state(0);
-	/** Beat within the bar of the last click, for the beat dots. */
-	let beatInBar = $state<number | null>(null);
+	/** The beat dots: how many in this bar and which one just sounded. */
+	let dots = $state<{ count: number; active: number } | null>(null);
+	/** Beat of the last click counted from the start of the exercise; only drawn in correction mode. */
+	let passBeat = $state<number | null>(null);
 
 	let countInBeatsTotal = 0;
 
@@ -63,8 +84,15 @@
 		clearTimer: clock.clearTimer,
 		click: clock.click,
 		onBeat: (e) => {
-			beatInBar = e.index < countInBeatsTotal ? e.index % barBeats : (e.index - countInBeatsTotal) % barBeats;
 			countInLeft = e.countIn ? countInBeatsTotal - e.index : 0;
+			if (e.countIn) {
+				dots = { count: firstBarBeats, active: e.index % firstBarBeats };
+				passBeat = null;
+				return;
+			}
+			const p = pulseAt(parsed, e.index - countInBeatsTotal);
+			dots = { count: p.barBeats, active: p.beatInBar };
+			passBeat = p.passBeat;
 		}
 	});
 
@@ -75,16 +103,22 @@
 	function start(): void {
 		metronome.stop();
 		void ensureAudioReady();
-		countInBeatsTotal = countInBars * barBeats;
+		countInBeatsTotal = countInBars * firstBarBeats;
 		running = true;
-		metronome.start({ bpm, beatsPerBar: barBeats, countInBeats: countInBeatsTotal });
+		metronome.start({
+			bpm,
+			beatsPerBar: firstBarBeats,
+			countInBeats: countInBeatsTotal,
+			barPattern
+		});
 	}
 
 	function stop(): void {
 		metronome.stop();
 		running = false;
 		countInLeft = 0;
-		beatInBar = null;
+		dots = null;
+		passBeat = null;
 	}
 
 	function setBpm(next: number): void {
@@ -100,6 +134,14 @@
 	<p class="text-body max-w-prose" data-testid="rhythm-instruction">
 		{t('homework.rhythm.instruction').replace('{SIGNATURE}', exercise.timeSignature)}
 	</p>
+
+	<RhythmNotation
+		{layout}
+		cursorBeat={reveal && running ? passBeat : null}
+		label={t('homework.rhythm.notation')
+			.replace('{BARS}', String(parsed.measures.length))
+			.replace('{SIGNATURE}', exercise.timeSignature)}
+	/>
 
 	<MetronomeControls
 		{bpm}
@@ -120,18 +162,18 @@
 			</Button>
 		{/if}
 
-		{#if running}
+		{#if running && dots}
 			<div class="flex items-center gap-2" data-testid="beat-dots" aria-hidden="true">
-				{#each Array.from({ length: barBeats }, (_, i) => i) as i (i)}
+				{#each Array.from({ length: dots.count }, (_, i) => i) as i (i)}
 					<span
 						class="inline-block size-4 rounded-full border-2"
-						style="border-color: var(--color-ink); background: {beatInBar === i
+						style="border-color: var(--color-ink); background: {dots.active === i
 							? i === 0
 								? 'var(--color-vermilion)'
 								: 'var(--color-ink)'
 							: 'transparent'};"
 						data-testid="beat-dot-{i}"
-						data-active={beatInBar === i}
+						data-active={dots.active === i}
 					></span>
 				{/each}
 			</div>
@@ -141,5 +183,32 @@
 				{countInLeft}
 			</span>
 		{/if}
+	</div>
+
+	<div class="flex flex-col gap-2" data-testid="rhythm-reveal">
+		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+			{t('homework.rhythm.reveal.label')}
+		</p>
+		<div class="flex flex-wrap gap-2">
+			<Button
+				type="button"
+				variant={reveal ? 'ghost' : 'primary'}
+				aria-pressed={!reveal}
+				onclick={() => (reveal = false)}
+				data-testid="rhythm-reveal-off"
+			>
+				{t('homework.rhythm.reveal.off')}
+			</Button>
+			<Button
+				type="button"
+				variant={reveal ? 'primary' : 'ghost'}
+				aria-pressed={reveal}
+				onclick={() => (reveal = true)}
+				data-testid="rhythm-reveal-on"
+			>
+				{t('homework.rhythm.reveal.on')}
+			</Button>
+		</div>
+		<p class="text-label max-w-prose">{t('homework.rhythm.reveal.hint')}</p>
 	</div>
 </section>

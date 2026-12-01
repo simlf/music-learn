@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		clefReferencePosition,
 		ledgerPositions,
 		noteName,
 		parseStaffLine,
@@ -7,6 +8,7 @@
 		stemUp,
 		type Clef
 	} from '$lib/homework/notation';
+	import { GLYPHS } from '$lib/homework/smufl';
 
 	/**
 	 * The engraved staff for a note-reading exercise: one SVG per printed
@@ -24,6 +26,8 @@
 	let { clef, staves }: Props = $props();
 
 	const GAP = 10;
+	/** Left edge of a clef, in the same units as the staff. */
+	const CLEF_X = 10;
 	const STEP_X = 34;
 	const GROUP_GAP = 16;
 	const LEFT = 62;
@@ -90,14 +94,15 @@
 							stroke-width="1.2"
 						/>
 					{/each}
-					<text
-						x="14"
-						y={staffClefs[s] === 'treble' ? yOf(0, top) + 8 : yOf(8, top) + 17}
-						font-size={staffClefs[s] === 'treble' ? 62 : 46}
+					<!-- SMuFL outline: its origin IS the clef's reference line, so the G clef curl wraps the G
+					line (2nd from the bottom, pos 2) and the F clef's dots straddle the F line (4th, pos 6). -->
+					<path
+						d={GLYPHS[staffClefs[s] === 'treble' ? 'gClef' : 'fClef'].d}
+						transform="translate({CLEF_X} {yOf(clefReferencePosition(staffClefs[s]), top)}) scale({GAP})"
 						fill="var(--color-ink)"
-						font-family="'Noto Music', 'Apple Symbols', 'Segoe UI Symbol', serif"
-						aria-hidden="true">{staffClefs[s] === 'treble' ? '\u{1D11E}' : '\u{1D122}'}</text
-					>
+						data-testid="reading-clef-{staffClefs[s]}"
+						aria-hidden="true"
+					/>
 				{/each}
 				<line
 					x1="4"

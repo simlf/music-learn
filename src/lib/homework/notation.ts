@@ -88,6 +88,17 @@ export function staffPosition(note: Pick<StaffNote, 'step'>, clef: Clef): number
 	return note.step - CLEF_BOTTOM_STEP[clef];
 }
 
+/**
+ * The staff line a clef is anchored to, as a staff position: the treble clef's
+ * curl wraps G4 (2nd line, position 2) and the bass clef's two dots straddle
+ * F3 (4th line, position 6). The clef outlines in `smufl.ts` have their origin
+ * on exactly this line, so drawing one at this position puts it on the line.
+ */
+export function clefReferencePosition(clef: Clef): number {
+	const step = clef === 'treble' ? 4 * 7 + 4 : 3 * 7 + 3; // G4 or F3
+	return staffPosition({ step }, clef);
+}
+
 /** Staff positions (even numbers) that need a ledger line to reach this note, nearest the staff first. */
 export function ledgerPositions(position: number): number[] {
 	const out: number[] = [];

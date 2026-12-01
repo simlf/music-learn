@@ -122,27 +122,117 @@ describe('RhythmDrill: the metronome', () => {
 	});
 });
 
-describe('RhythmDrill: the rhythm stays hidden', () => {
-	it('shows no notation, no tap pad and no score, idle or running', async () => {
+describe('RhythmDrill: the written rhythm', () => {
+	it('engraves the exercise before Start: notes, rests, barlines and the time signature', () => {
+		mount();
+		const notation = screen.getByTestId('rhythm-notation');
+		expect(notation.tagName.toLowerCase()).toBe('svg');
+		expect(notation).toHaveAttribute('aria-label', expect.stringContaining('3/4'));
+		// 7 notes in the first bar and 3 in the second.
+		expect(notation.querySelectorAll('[data-testid^="rhythm-note-"]')).toHaveLength(10);
+		expect(screen.getAllByTestId('rhythm-timesig').length).toBeGreaterThanOrEqual(2);
+	});
+
+	it('shows no cursor and lights no note while it runs with correction off', async () => {
 		mount();
 		const check = () => {
-			expect(screen.queryByTestId('rhythm-notation')).toBeNull();
-			expect(screen.queryByTestId('rhythm-tap')).toBeNull();
-			expect(screen.queryByTestId('rhythm-result')).toBeNull();
 			expect(screen.queryByTestId('rhythm-playhead')).toBeNull();
-			expect(screen.getByTestId('rhythm-drill').querySelector('svg')).toBeNull();
+			const notation = screen.getByTestId('rhythm-notation');
+			expect(notation.querySelector('[data-lit]')).toBeNull();
+			expect(notation.innerHTML).not.toContain('vermilion');
 		};
 		check();
 		await fireEvent.click(screen.getByTestId('rhythm-start'));
-		await advance(1000);
+		await advance(1500); // through the count-in and into the bars
+		check();
+		await advance(2000);
 		check();
 	});
 
-	it('tells the user to play it from the book, naming only the bar signature', () => {
+	it('has no tap pad, score or answer, idle or running', async () => {
+		mount();
+		await fireEvent.click(screen.getByTestId('rhythm-start'));
+		await advance(1000);
+		expect(screen.queryByTestId('rhythm-tap')).toBeNull();
+		expect(screen.queryByTestId('rhythm-result')).toBeNull();
+	});
+
+	it('plays nothing but the click: the rhythm is never sounded', async () => {
+		mount();
+		await fireEvent.click(screen.getByTestId('rhythm-start'));
+		await fireEvent.click(screen.getByTestId('rhythm-reveal-on'));
+		await advance(6000);
+		// Only accented and plain clicks went to the injected click, one per beat.
+		expect(clicks.length).toBe(1 + 12);
+	});
+
+	it('tells the user to read and play it on the pulse, naming the signature', () => {
 		mount();
 		const text = screen.getByTestId('rhythm-instruction').textContent ?? '';
-		expect(text).toContain('book');
 		expect(text).toContain('3/4');
-		expect(text).not.toMatch(/eighth|sixteenth|quarter/i);
+		expect(text).toMatch(/read the rhythm/i);
+	});
+});
+
+describe('RhythmDrill: correction mode', () => {
+	it('is off by default', () => {
+		mount();
+		expect(screen.getByTestId('rhythm-reveal-off')).toHaveAttribute('aria-pressed', 'true');
+		expect(screen.getByTestId('rhythm-reveal-on')).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	it('follows the beat through the notation once turned on, lighting the notes struck on it', async () => {
+		setPrefs(120, 0);
+		mount();
+		await fireEvent.click(screen.getByTestId('rhythm-start'));
+		await fireEvent.click(screen.getByTestId('rhythm-reveal-on'));
+		await advance(0);
+		// Beat 0 of the exercise: the cursor is there and the bar's first six notes are lit
+		// (e e e e e s s starts e e on beat 0, nothing from beat 1 on yet).
+		const playhead = screen.getByTestId('rhythm-playhead');
+		expect(playhead).toBeInTheDocument();
+		const lit = () =>
+			Array.from(screen.getByTestId('rhythm-notation').querySelectorAll('[data-lit="true"]')).map((n) =>
+				n.getAttribute('data-testid')
+			);
+		expect(lit()).toEqual(['rhythm-note-0', 'rhythm-note-1']);
+		const x0 = Number(playhead.getAttribute('x'));
+		await advance(500);
+		expect(lit()).toEqual(['rhythm-note-2', 'rhythm-note-3']);
+		expect(Number(screen.getByTestId('rhythm-playhead').getAttribute('x'))).toBeGreaterThan(x0);
+	});
+
+	it('goes away again when turned off, and while stopped', async () => {
+		setPrefs(120, 0);
+		mount();
+		await fireEvent.click(screen.getByTestId('rhythm-start'));
+		await fireEvent.click(screen.getByTestId('rhythm-reveal-on'));
+		await advance(0);
+		expect(screen.getByTestId('rhythm-playhead')).toBeInTheDocument();
+		await fireEvent.click(screen.getByTestId('rhythm-reveal-off'));
+		expect(screen.queryByTestId('rhythm-playhead')).toBeNull();
+		await fireEvent.click(screen.getByTestId('rhythm-reveal-on'));
+		await fireEvent.click(screen.getByTestId('rhythm-stop'));
+		expect(screen.queryByTestId('rhythm-playhead')).toBeNull();
+	});
+
+	it('is off again for a fresh drill, as when a new exercise is opened', async () => {
+		const first = mount();
+		await fireEvent.click(screen.getByTestId('rhythm-reveal-on'));
+		first.unmount();
+		mount();
+		expect(screen.getByTestId('rhythm-reveal-off')).toHaveAttribute('aria-pressed', 'true');
+		expect(screen.queryByTestId('rhythm-playhead')).toBeNull();
+	});
+
+	it('loops: after the last beat of the exercise the cursor returns to the first', async () => {
+		setPrefs(120, 0);
+		mount();
+		await fireEvent.click(screen.getByTestId('rhythm-start'));
+		await fireEvent.click(screen.getByTestId('rhythm-reveal-on'));
+		await advance(0);
+		const start = Number(screen.getByTestId('rhythm-playhead').getAttribute('x'));
+		await advance(500 * 6); // the exercise is 6 beats long
+		expect(Number(screen.getByTestId('rhythm-playhead').getAttribute('x'))).toBeCloseTo(start, 5);
 	});
 });
