@@ -37,6 +37,9 @@ async function presetPrefs(page: Page, bpm: number, countInBars: number): Promis
 async function openExercise(page: Page, kind: 'reading' | 'rhythm', pageNo: string, ex: string) {
 	// An open exercise hides the picker: go back to the list first.
 	const back = page.getByTestId('homework-back');
+	// After a reload the open exercise is restored on hydration; wait for
+	// either the drill or the picker so isVisible() does not race it.
+	await expect(back.or(page.getByTestId(`kind-${kind}`))).toBeVisible();
 	if (await back.isVisible()) await back.click();
 	await page.getByTestId(`kind-${kind}`).click();
 	await page.getByTestId('homework-page').fill(pageNo);
