@@ -1,11 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
 import { DESKTOP, PHONE, SCREENSHOT_DIR } from './helpers';
 
+/** The two phone sizes the review asked for, and a landscape phone on a music desk. */
+const PHONE_360 = { width: 360, height: 800 };
+const PHONE_390 = { width: 390, height: 844 };
+const LANDSCAPE = { width: 844, height: 390 };
+
 /**
  * Homework (/homework) in real Chromium against the production build:
- * PDF page + exercise entry, note reading as a plain page to read, and the
- * rhythm drill: the written rhythm is on screen before and during the run, but
- * nothing says where the pulse is in it unless correction mode is turned on.
+ * PDF page + exercise entry; note reading as a drill that fits the phone screen
+ * ("page at a glance": the whole exercise on screen, nothing scrolls, answer by
+ * note name or MIDI); and the rhythm drill: the written rhythm is on screen
+ * before and during the run, but nothing says where the pulse is in it unless
+ * correction mode is turned on.
+ *
+ * An opened exercise REPLACES the picker and hides the app header and tab bar,
+ * so a test that opens a second exercise first goes Back to the list.
  *
  * TIMING IS DETERMINISTIC: the metronome tests install Playwright's fake
  * clock before the app loads, so `performance.now()` and `setTimeout` (what
@@ -25,6 +35,12 @@ async function presetPrefs(page: Page, bpm: number, countInBars: number): Promis
 }
 
 async function openExercise(page: Page, kind: 'reading' | 'rhythm', pageNo: string, ex: string) {
+	// An open exercise hides the picker: go back to the list first.
+	const back = page.getByTestId('homework-back');
+	// After a reload the open exercise is restored on hydration; wait for
+	// either the drill or the picker so isVisible() does not race it.
+	await expect(back.or(page.getByTestId(`kind-${kind}`))).toBeVisible();
+	if (await back.isVisible()) await back.click();
 	await page.getByTestId(`kind-${kind}`).click();
 	await page.getByTestId('homework-page').fill(pageNo);
 	await page.getByTestId('homework-exercise').fill(ex);
@@ -39,13 +55,13 @@ test.describe('page and exercise entry', () => {
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Homework');
 
 		await openExercise(page, 'reading', '7', '2');
-		await expect(page.getByTestId('homework-exercise-title')).toHaveText('PDF page 7, exercise 2');
-		// Exercise 2 is two lines of 14 quarter notes.
-		await expect(page.getByTestId('reading-line-0')).toBeVisible();
-		await expect(page.getByTestId('reading-line-1')).toBeVisible();
+		await expect(page.getByTestId('homework-exercise-title')).toHaveText('p.7 · No.2');
+		// Exercise 2 is two printed lines of 14 quarter notes: all 28 notes are on screen.
+		await expect(page.getByTestId('reading-note-0')).toBeVisible();
+		await expect(page.getByTestId('reading-note-27')).toBeVisible();
 
 		await openExercise(page, 'rhythm', '13', '67');
-		await expect(page.getByTestId('homework-exercise-title')).toHaveText('PDF page 13, exercise 67');
+		await expect(page.getByTestId('homework-exercise-title')).toHaveText('p.13 · No.67');
 		await expect(page.getByTestId('rhythm-drill')).toBeVisible();
 		await expect(page.getByTestId('reading-staff')).toHaveCount(0);
 	});
@@ -61,15 +77,31 @@ test.describe('page and exercise entry', () => {
 		await expect(page.getByTestId('homework-exercise-view')).toHaveCount(0);
 	});
 
+	test('an opened exercise takes the screen: the picker is out of the way, the app header and tab bar step aside, Back returns', async ({ page }) => {
+		await page.setViewportSize(PHONE_390);
+		await page.goto('/homework');
+		await expect(page.getByTestId('bottom-tab-bar')).toBeVisible();
+		await expect(page.getByTestId('masthead')).toBeVisible();
+		await page.getByTestId('pick-7-1').click();
+		await expect(page.getByTestId('homework-exercise-view')).toBeVisible();
+		await expect(page.getByTestId('homework-form')).toHaveCount(0);
+		await expect(page.getByTestId('bottom-tab-bar')).toHaveCount(0);
+		await expect(page.getByTestId('masthead')).toHaveCount(0);
+		await page.getByTestId('homework-back').click();
+		await expect(page.getByTestId('homework-form')).toBeVisible();
+		await expect(page.getByTestId('bottom-tab-bar')).toBeVisible();
+		await expect(page.getByTestId('masthead')).toBeVisible();
+	});
+
 	test('the shortcuts open an exercise and the URL carries it, so a reload returns to it', async ({ page }) => {
 		await page.goto('/homework');
 		await page.getByTestId('kind-rhythm').click();
 		await page.getByTestId('pick-12-65').click();
-		await expect(page.getByTestId('homework-exercise-title')).toHaveText('PDF page 12, exercise 65');
+		await expect(page.getByTestId('homework-exercise-title')).toHaveText('p.12 · No.65');
 		await expect(page).toHaveURL(/book=rhythm&page=12&ex=65/);
 
 		await page.reload();
-		await expect(page.getByTestId('homework-exercise-title')).toHaveText('PDF page 12, exercise 65');
+		await expect(page.getByTestId('homework-exercise-title')).toHaveText('p.12 · No.65');
 		await expect(page.getByTestId('rhythm-drill')).toBeVisible();
 	});
 
@@ -81,102 +113,253 @@ test.describe('page and exercise entry', () => {
 	});
 });
 
+/** Every note of the current page is inside the viewport and above the answer dock. */
+async function expectPageOnScreen(page: Page, viewport: { width: number; height: number }) {
+	const dock = (await page.getByTestId('reading-dock').boundingBox())!;
+	const notes = page.locator('[data-testid^="reading-note-"]');
+	const count = await notes.count();
+	expect(count).toBeGreaterThan(0);
+	for (let i = 0; i < count; i++) {
+		const box = (await notes.nth(i).boundingBox())!;
+		expect(box.x).toBeGreaterThanOrEqual(0);
+		expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+		expect(box.y).toBeGreaterThanOrEqual(0);
+		expect(box.y + box.height).toBeLessThanOrEqual(dock.y + 1);
+	}
+}
+
+async function noScroll(page: Page): Promise<{ x: number; y: number }> {
+	return page.evaluate(() => ({
+		x: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		y: document.documentElement.scrollHeight - document.documentElement.clientHeight
+	}));
+}
+
 test.describe('note reading', () => {
 	test.use({ viewport: DESKTOP });
 
-	test('is a plain page to read: no answer buttons, no progress, no score', async ({ page }) => {
+	test('is a drill you answer with the note names: the right letter greys the note, the wrong one is kept and shows the right letter', async ({ page }) => {
 		await page.goto('/homework');
 		await openExercise(page, 'reading', '7', '1');
 		await expect(page.getByTestId('reading-note-0')).toHaveAttribute('data-note', 'G4');
-		await expect(page.getByTestId('reading-answers')).toHaveCount(0);
-		await expect(page.getByTestId('reading-progress')).toHaveCount(0);
-		await page.keyboard.press('g');
-		await expect(page.getByTestId('reading-summary')).toHaveCount(0);
-		await expect(page.getByTestId('homework-last')).toHaveCount(0);
+		await expect(page.getByTestId('reading-note-0')).toHaveAttribute('data-state', 'current');
+		await page.getByTestId('reading-key-G').click();
+		await expect(page.getByTestId('reading-note-0')).toHaveAttribute('data-state', 'ok');
+		await expect(page.getByTestId('reading-note-1')).toHaveAttribute('data-state', 'current');
+		// note 1 is C5: answering D is wrong, is recorded, shows the RIGHT letter and moves on.
+		await page.getByTestId('reading-key-D').click();
+		await expect(page.getByTestId('reading-note-1')).toHaveAttribute('data-state', 'bad');
+		await expect(page.getByTestId('reading-label-1')).toHaveText('C');
+		await expect(page.getByTestId('reading-note-2')).toHaveAttribute('data-state', 'current');
+		// a physical keyboard works too.
+		await page.keyboard.press('c'); // note 2 is C4
+		await expect(page.getByTestId('reading-note-2')).toHaveAttribute('data-state', 'ok');
+		await expect(page.getByTestId('reading-progress')).toHaveAttribute('data-percent', '10'); // 3 of 29
+	});
+
+	test('reading a whole exercise ends on a score, and Again starts over', async ({ page }) => {
+		await page.goto('/homework');
+		await openExercise(page, 'reading', '20', '1');
+		const count = await page.locator('[data-testid^="reading-note-"]').count();
+		expect(count).toBeGreaterThan(20);
+		for (let i = 0; i < count; i++) {
+			const letter = (await page.getByTestId(`reading-note-${i}`).getAttribute('data-note'))![0];
+			await page.getByTestId(`reading-key-${letter}`).click();
+		}
+		await expect(page.getByTestId('reading-score')).toHaveText(`${count} of ${count} read right`);
+		await page.getByTestId('reading-again').click();
+		await expect(page.getByTestId('reading-done')).toHaveCount(0);
+		await expect(page.getByTestId('reading-note-0')).toHaveAttribute('data-state', 'current');
+	});
+
+	test('steps through the book with next and previous', async ({ page }) => {
+		await page.goto('/homework');
+		await openExercise(page, 'reading', '7', '1');
+		await page.getByTestId('homework-next').click();
+		await expect(page.getByTestId('homework-exercise-title')).toHaveText('p.7 · No.2');
+		await page.getByTestId('homework-prev').click();
+		await expect(page.getByTestId('homework-exercise-title')).toHaveText('p.7 · No.1');
+		await expect(page.getByTestId('homework-prev')).toHaveCount(0);
 	});
 
 	test('the hybrid exercises 7 and 8 are grand staves read across both hands', async ({ page }) => {
 		await page.goto('/homework');
 		await openExercise(page, 'reading', '34', '7');
 		await expect(page.getByTestId('reading-staff')).toHaveAttribute('data-clef', 'grand');
-		await expect(page.getByTestId('reading-line-2')).toBeVisible();
 		await expect(page.getByTestId('reading-note-0')).toHaveAttribute('data-note', 'A3');
 		await expect(page.getByTestId('reading-note-0')).toHaveAttribute('data-staff', 'bass');
 		await expect(page.getByTestId('reading-note-1')).toHaveAttribute('data-staff', 'treble');
-		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-grand-staff-desktop.png`, fullPage: true });
+		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-grand-staff-desktop.png` });
 
 		await openExercise(page, 'reading', '34', '8');
-		await expect(page.getByTestId('homework-exercise-title')).toHaveText('PDF page 34, exercise 8');
-		await expect(page.getByTestId('reading-line-2')).toBeVisible();
-	});
-
-	test('draws the bass clef on the F line and the treble clef on the G line, on a phone', async ({ page }) => {
-		await page.setViewportSize(PHONE);
-		await page.goto('/homework');
-		await openExercise(page, 'reading', '20', '1');
-		const line = page.getByTestId('reading-line-0');
-		const staffYs = await line.evaluate((svg) =>
-			Array.from(svg.querySelectorAll('line'))
-				.filter((l) => l.getAttribute('x1') === '4' && l.getAttribute('x2') !== '4')
-				.map((l) => l.getBoundingClientRect().top + l.getBoundingClientRect().height / 2)
-		);
-		expect(staffYs).toHaveLength(5);
-		// The bass clef's two dots sit either side of the 4th line (F3), so the line is inside the clef's
-		// top half and the F3 notehead on it is centred between them.
-		const f = staffYs[3];
-		const clef = (await line.getByTestId('reading-clef-bass').boundingBox())!;
-		expect(clef.y).toBeLessThan(f);
-		expect(clef.y + clef.height).toBeGreaterThan(f);
-		// The clef starts at the staff's top line and does not hang above or below the staff by more than a space.
-		const space = staffYs[0] - staffYs[1];
-		expect(clef.y).toBeGreaterThanOrEqual(staffYs[4] - space * 0.3);
-		expect(clef.y + clef.height).toBeLessThanOrEqual(staffYs[0] + space * 0.3);
-		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-bass-clef-phone.png`, fullPage: false });
-
-		await openExercise(page, 'reading', '7', '1');
-		const treble = (await page.getByTestId('reading-line-0').getByTestId('reading-clef-treble').boundingBox())!;
-		const trebleYs = await page.getByTestId('reading-line-0').evaluate((svg) =>
-			Array.from(svg.querySelectorAll('line'))
-				.filter((l) => l.getAttribute('x1') === '4' && l.getAttribute('x2') !== '4')
-				.map((l) => l.getBoundingClientRect().top + l.getBoundingClientRect().height / 2)
-		);
-		const g = trebleYs[1];
-		expect(treble.y).toBeLessThan(g);
-		expect(treble.y + treble.height).toBeGreaterThan(g);
-	});
-
-	test('fits a phone: no sideways page scroll', async ({ page }) => {
-		await page.setViewportSize(PHONE);
-		await page.goto('/homework');
-		await openExercise(page, 'reading', '34', '8');
-		const overflow = await page.evaluate(
-			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-		);
-		expect(overflow).toBeLessThanOrEqual(0);
-		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-reading-phone.png`, fullPage: true });
+		await expect(page.getByTestId('homework-exercise-title')).toHaveText('p.34 · No.8');
+		await expect(page.getByTestId('reading-note-0')).toBeVisible();
 	});
 });
 
-test.describe('rhythm: on a phone', () => {
-	test.use({ viewport: PHONE });
+for (const [name, viewport] of [
+	['360 wide', PHONE_360],
+	['390 wide', PHONE_390]
+] as const) {
+	test.describe(`note reading on a phone, ${name}`, () => {
+		test.use({ viewport });
 
-	test('wraps into systems that fit the screen: no sideways scroll, notation inside the viewport', async ({ page }) => {
-		await page.goto('/homework');
-		await openExercise(page, 'rhythm', '13', '67');
-		const notation = page.getByTestId('rhythm-notation');
-		await expect(notation).toBeVisible();
-		const box = (await notation.boundingBox())!;
-		expect(box.x).toBeGreaterThanOrEqual(0);
-		expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width);
-		const overflow = await page.evaluate(
-			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-		);
-		expect(overflow).toBeLessThanOrEqual(0);
-		// Notes are big enough to read: a quarter-note head is at least 7px wide.
-		const head = (await page.getByTestId('rhythm-note-0').locator('path').first().boundingBox())!;
-		expect(head.width).toBeGreaterThanOrEqual(7);
-		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-rhythm-phone.png`, fullPage: true });
+		for (const [kind, pageNo, ex] of [
+			['treble', '7', '1'],
+			['treble, dense with ledger lines', '8', '4'],
+			['bass', '20', '1'],
+			['grand staff', '34', '7']
+		] as const) {
+			test(`${kind} (p.${pageNo} No.${ex}): the staff is on screen the moment it opens, and nothing scrolls`, async ({ page }) => {
+				await page.goto('/homework');
+				await openExercise(page, 'reading', pageNo, ex);
+				await expect(page.getByTestId('reading-note-0')).toBeInViewport();
+				await expectPageOnScreen(page, viewport);
+				const overflow = await noScroll(page);
+				expect(overflow.x).toBeLessThanOrEqual(0);
+				expect(overflow.y).toBeLessThanOrEqual(0);
+				// the answer keys are on screen at the same time, each a comfortable tap target
+				const keys = page.getByTestId('reading-answers').locator('button');
+				await expect(keys).toHaveCount(7);
+				for (let i = 0; i < 7; i++) {
+					const box = (await keys.nth(i).boundingBox())!;
+					expect(box.width).toBeGreaterThanOrEqual(43);
+					expect(box.height).toBeGreaterThanOrEqual(44);
+					expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+				}
+				await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-reading-${pageNo}-${ex}-${viewport.width}.png` });
+			});
+		}
+
+		test('shows a staff space of about print size (at least 9.5 px) and the exercise, whole, on one page for treble and bass', async ({ page }) => {
+			await page.goto('/homework');
+			await openExercise(page, 'reading', '7', '1');
+			const staff = page.getByTestId('reading-staff');
+			expect(Number(await staff.getAttribute('data-sp'))).toBeGreaterThanOrEqual(11);
+			await expect(staff).toHaveAttribute('data-pages', '1');
+			await expect(page.getByTestId('reading-pager')).toHaveCount(0);
+		});
+
+		test('the grand staff pages by printed line, and the page follows the cursor', async ({ page }) => {
+			await page.goto('/homework');
+			await openExercise(page, 'reading', '34', '7');
+			await expect(page.getByTestId('reading-staff')).toHaveAttribute('data-pages', '3');
+			await expect(page.getByTestId('reading-page-label')).toHaveText('Page 1 of 3');
+			await page.getByTestId('reading-page-next').click();
+			await expect(page.getByTestId('reading-page-label')).toHaveText('Page 2 of 3');
+			await expectPageOnScreen(page, viewport);
+			// answering moves the cursor, which brings its page back
+			await page.keyboard.press('a');
+			await expect(page.getByTestId('reading-page-label')).toHaveText('Page 1 of 3');
+		});
+
+		test('a wrong answer is kept and its right letter is printed under the note, on a phone', async ({ page }) => {
+			await page.goto('/homework');
+			await openExercise(page, 'reading', '34', '7');
+			// notes of the first group: A3 C5 B3 D5; the second answer (G) is wrong.
+			for (const l of ['a', 'g', 'b', 'd', 'c', 'e', 'a', 'c']) await page.keyboard.press(l);
+			await expect(page.getByTestId('reading-note-1')).toHaveAttribute('data-state', 'bad');
+			await expect(page.getByTestId('reading-label-1')).toHaveText('C');
+			await expect(page.getByTestId('reading-note-0')).toHaveAttribute('data-state', 'ok');
+			await expect(page.getByTestId('reading-label-0')).toHaveText('A');
+			await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-reading-answered-${viewport.width}.png` });
+		});
+
+		test('draws the bass clef on the F line and the treble clef on the G line', async ({ page }) => {
+			await page.goto('/homework');
+			await openExercise(page, 'reading', '20', '1');
+			const staffYs = await page.getByTestId('reading-system-0.0').evaluate((svg) =>
+				Array.from(svg.querySelectorAll(':scope > line'))
+					.filter((l) => l.getAttribute('x1') === '0.05' && l.getAttribute('y1') === l.getAttribute('y2'))
+					.map((l) => l.getBoundingClientRect().top + l.getBoundingClientRect().height / 2)
+			);
+			expect(staffYs).toHaveLength(5); // top line first
+			// The bass clef's two dots sit either side of the 4th line from the bottom (F3), the 2nd from the top.
+			const f = staffYs[1];
+			const clef = (await page.getByTestId('reading-system-0.0').getByTestId('reading-clef-bass').boundingBox())!;
+			expect(clef.y).toBeLessThan(f);
+			expect(clef.y + clef.height).toBeGreaterThan(f);
+			const space = staffYs[1] - staffYs[0];
+			expect(clef.y).toBeGreaterThanOrEqual(staffYs[0] - space * 0.3);
+			expect(clef.y + clef.height).toBeLessThanOrEqual(staffYs[4] + space * 0.3);
+
+			await openExercise(page, 'reading', '7', '1');
+			const trebleYs = await page.getByTestId('reading-system-0.0').evaluate((svg) =>
+				Array.from(svg.querySelectorAll(':scope > line'))
+					.filter((l) => l.getAttribute('x1') === '0.05' && l.getAttribute('y1') === l.getAttribute('y2'))
+					.map((l) => l.getBoundingClientRect().top + l.getBoundingClientRect().height / 2)
+			);
+			const treble = (await page.getByTestId('reading-system-0.0').getByTestId('reading-clef-treble').boundingBox())!;
+			const g = trebleYs[3]; // 2nd line from the bottom
+			expect(treble.y).toBeLessThan(g);
+			expect(treble.y + treble.height).toBeGreaterThan(g);
+		});
 	});
+}
+
+test.describe('note reading on a landscape phone (844x390)', () => {
+	test.use({ viewport: LANDSCAPE });
+
+	for (const [pageNo, ex] of [
+		['7', '1'],
+		['20', '1'],
+		['34', '7']
+	] as const) {
+		test(`p.${pageNo} No.${ex}: one printed line is one system, and nothing scrolls`, async ({ page }) => {
+			await page.goto('/homework');
+			await openExercise(page, 'reading', pageNo, ex);
+			await expect(page.getByTestId('reading-note-0')).toBeInViewport();
+			await expect(page.getByTestId('reading-system-0.0')).toBeVisible();
+			await expect(page.getByTestId('reading-system-0.1')).toHaveCount(0);
+			await expectPageOnScreen(page, LANDSCAPE);
+			const overflow = await noScroll(page);
+			expect(overflow.x).toBeLessThanOrEqual(0);
+			expect(overflow.y).toBeLessThanOrEqual(0);
+			await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-reading-${pageNo}-${ex}-landscape.png` });
+		});
+	}
+});
+
+test.describe('rhythm: on a phone', () => {
+	for (const [name, viewport] of [
+		['360 wide', PHONE_360],
+		['390 wide', PHONE_390]
+	] as const) {
+		test.describe(name, () => {
+			test.use({ viewport });
+
+			test('the written rhythm is on screen the moment an exercise opens, with the picker and the app chrome out of the way', async ({ page }) => {
+				await page.goto('/homework');
+				await openExercise(page, 'rhythm', '13', '67');
+				const notation = page.getByTestId('rhythm-notation');
+				await expect(notation).toBeInViewport({ ratio: 1 });
+				const box = (await notation.boundingBox())!;
+				expect(box.x).toBeGreaterThanOrEqual(0);
+				expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+				expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+				// the notation sits right under the compact header, not under a form
+				const header = (await page.getByTestId('homework-drill-header').boundingBox())!;
+				expect(box.y - (header.y + header.height)).toBeLessThan(40);
+				await expect(page.getByTestId('rhythm-start')).toBeInViewport();
+				await expect(page.getByTestId('homework-form')).toHaveCount(0);
+				await expect(page.getByTestId('bottom-tab-bar')).toHaveCount(0);
+				const overflow = await noScroll(page);
+				expect(overflow.x).toBeLessThanOrEqual(0);
+				// Notes are big enough to read: a quarter-note head is at least 7px wide.
+				const head = (await page.getByTestId('rhythm-note-0').locator('path').first().boundingBox())!;
+				expect(head.width).toBeGreaterThanOrEqual(7);
+				await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-rhythm-${viewport.width}.png` });
+			});
+
+			test('keeps the rules: no pulse marker on the notation, correction off', async ({ page }) => {
+				await page.goto('/homework');
+				await openExercise(page, 'rhythm', '12', '64');
+				await expect(page.getByTestId('rhythm-playhead')).toHaveCount(0);
+				await expect(page.getByTestId('rhythm-reveal-off')).toHaveAttribute('aria-pressed', 'true');
+				await expect(page.getByTestId('rhythm-drill')).toHaveAttribute('data-running', 'false');
+			});
+		});
+	}
 });
 
 test.describe('rhythm: the metronome', () => {

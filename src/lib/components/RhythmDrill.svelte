@@ -130,25 +130,13 @@
 	onDestroy(() => metronome.stop());
 </script>
 
-<section class="flex flex-col gap-6" data-testid="rhythm-drill" data-running={running}>
-	<p class="text-body max-w-prose" data-testid="rhythm-instruction">
-		{t('homework.rhythm.instruction').replace('{SIGNATURE}', exercise.timeSignature)}
-	</p>
-
+<section class="flex flex-col gap-4" data-testid="rhythm-drill" data-running={running}>
 	<RhythmNotation
 		{layout}
 		cursorBeat={reveal && running ? passBeat : null}
 		label={t('homework.rhythm.notation')
 			.replace('{BARS}', String(parsed.measures.length))
 			.replace('{SIGNATURE}', exercise.timeSignature)}
-	/>
-
-	<MetronomeControls
-		{bpm}
-		{countInBars}
-		lockCountIn={running}
-		onBpm={setBpm}
-		onCountIn={(bars) => (countInBars = bars)}
 	/>
 
 	<div class="flex flex-wrap items-center gap-3" data-testid="rhythm-actions">
@@ -184,6 +172,18 @@
 			</span>
 		{/if}
 	</div>
+
+	<p class="text-body max-w-prose" data-testid="rhythm-instruction">
+		{t('homework.rhythm.instruction').replace('{SIGNATURE}', exercise.timeSignature)}
+	</p>
+
+	<MetronomeControls
+		{bpm}
+		{countInBars}
+		lockCountIn={running}
+		onBpm={setBpm}
+		onCountIn={(bars) => (countInBars = bars)}
+	/>
 
 	<div class="flex flex-col gap-2" data-testid="rhythm-reveal">
 		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">

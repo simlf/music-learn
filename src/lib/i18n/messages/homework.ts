@@ -54,7 +54,42 @@ export const homework = {
 		'homework.rhythm.reveal.off': 'Hidden',
 		'homework.rhythm.reveal.on': 'Show the pulse on the rhythm',
 		'homework.rhythm.reveal.hint':
-			'Try it first. Turn this on afterwards to see where each beat falls in the written rhythm. It switches off again on every new exercise.'
+			'Try it first. Turn this on afterwards to see where each beat falls in the written rhythm. It switches off again on every new exercise.',
+
+		// Drill screen (an opened exercise fills the screen)
+		'homework.drill.back': 'Back to the exercise list',
+		'homework.drill.title': 'p.{PAGE} · No.{N}',
+		'homework.drill.prev': 'Previous exercise',
+		'homework.drill.next': 'Next exercise',
+		'homework.drill.hint.show': 'Show the hint',
+		'homework.drill.hint.hide': 'Hide the hint',
+		'homework.drill.progress': 'Progress',
+
+		// Note reading
+		'homework.reading.sub.treble': 'Treble clef',
+		'homework.reading.sub.bass': 'Bass clef',
+		'homework.reading.sub.grand': 'Grand staff',
+		'homework.reading.line': 'Line {N} of {TOTAL}',
+		'homework.reading.staff': 'Staff, line {N} of {TOTAL}',
+		'homework.reading.note': 'Note {N}',
+		'homework.reading.page': 'Page {N} of {TOTAL}',
+		'homework.reading.page.prev': 'Previous',
+		'homework.reading.page.next': 'Next',
+		'homework.reading.keys': 'Answer with the note name',
+		'homework.reading.midi.listening': 'Play the highlighted note',
+		'homework.reading.midi.chip': 'MIDI',
+		'homework.reading.midi.connect': 'Connect a MIDI keyboard',
+		'homework.reading.midi.connected': 'MIDI keyboard connected',
+		'homework.reading.midi.toKeys': 'Keys',
+		'homework.reading.answer.right': 'Right',
+		'homework.reading.answer.wrong': 'Wrong, it was {NOTE}',
+		'homework.reading.done.title': '{RIGHT} of {TOTAL} read right',
+		'homework.reading.done.again': 'Again',
+		'homework.reading.done.next': 'Next exercise',
+		'homework.reading.done.list': 'Back to the list',
+
+		// Rhythm drill header
+		'homework.rhythm.sub': 'Rhythm in {SIGNATURE}'
 	},
 	fr: {
 		'homework.practiceLink': 'Les devoirs de ton prof',
@@ -100,6 +135,38 @@ export const homework = {
 		'homework.rhythm.reveal.off': 'Masquée',
 		'homework.rhythm.reveal.on': 'Montrer la pulsation sur le rythme',
 		'homework.rhythm.reveal.hint':
-			'Essaie d’abord. Active-la ensuite pour voir où tombe chaque temps dans le rythme écrit. Elle se désactive à chaque nouvel exercice.'
+			'Essaie d’abord. Active-la ensuite pour voir où tombe chaque temps dans le rythme écrit. Elle se désactive à chaque nouvel exercice.',
+
+		'homework.drill.back': 'Retour à la liste des exercices',
+		'homework.drill.title': 'p.{PAGE} · n°{N}',
+		'homework.drill.prev': 'Exercice précédent',
+		'homework.drill.next': 'Exercice suivant',
+		'homework.drill.hint.show': 'Afficher l’indice',
+		'homework.drill.hint.hide': 'Masquer l’indice',
+		'homework.drill.progress': 'Progression',
+
+		'homework.reading.sub.treble': 'Clé de sol',
+		'homework.reading.sub.bass': 'Clé de fa',
+		'homework.reading.sub.grand': 'Grande portée',
+		'homework.reading.line': 'Ligne {N} sur {TOTAL}',
+		'homework.reading.staff': 'Portée, ligne {N} sur {TOTAL}',
+		'homework.reading.note': 'Note {N}',
+		'homework.reading.page': 'Page {N} sur {TOTAL}',
+		'homework.reading.page.prev': 'Précédente',
+		'homework.reading.page.next': 'Suivante',
+		'homework.reading.keys': 'Réponds avec le nom de la note',
+		'homework.reading.midi.listening': 'Joue la note en surbrillance',
+		'homework.reading.midi.chip': 'MIDI',
+		'homework.reading.midi.connect': 'Connecter un clavier MIDI',
+		'homework.reading.midi.connected': 'Clavier MIDI connecté',
+		'homework.reading.midi.toKeys': 'Touches',
+		'homework.reading.answer.right': 'Juste',
+		'homework.reading.answer.wrong': 'Faux, c’était {NOTE}',
+		'homework.reading.done.title': '{RIGHT} sur {TOTAL} lues juste',
+		'homework.reading.done.again': 'Encore',
+		'homework.reading.done.next': 'Exercice suivant',
+		'homework.reading.done.list': 'Retour à la liste',
+
+		'homework.rhythm.sub': 'Rythme en {SIGNATURE}'
 	}
 } satisfies LocaleDict;

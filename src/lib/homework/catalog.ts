@@ -25,6 +25,23 @@ export function findExercise(
 	return all(kind).find((e) => e.page === page && e.number === number) ?? null;
 }
 
+/** Every exercise of a book in book order (PDF page, then exercise number). */
+export function exercisesInOrder(kind: HomeworkKind): HomeworkExercise[] {
+	return all(kind).sort((a, b) => a.page - b.page || a.number - b.number);
+}
+
+/** The exercises either side of one, in book order; null at either end of the book. */
+export function neighbours(
+	kind: HomeworkKind,
+	page: number,
+	number: number
+): { prev: HomeworkExercise | null; next: HomeworkExercise | null } {
+	const list = exercisesInOrder(kind);
+	const i = list.findIndex((e) => e.page === page && e.number === number);
+	if (i < 0) return { prev: null, next: null };
+	return { prev: list[i - 1] ?? null, next: list[i + 1] ?? null };
+}
+
 /** PDF page indexes that have at least one exercise, ascending. */
 export function pagesFor(kind: HomeworkKind): number[] {
 	return [...new Set(all(kind).map((e) => e.page))].sort((a, b) => a - b);
