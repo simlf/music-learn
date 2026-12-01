@@ -39,6 +39,13 @@ export interface StartOptions {
 	beatsPerBar?: number;
 	/** Count-in clicks before the bars start. Accented every `beatsPerBar` beats. */
 	countInBeats?: number;
+	/**
+	 * Bar lengths, in beats, that the bars cycle through after the count-in
+	 * (an exercise that changes time signature: 3, 4, 3, 2...). The accent then
+	 * follows these bars instead of a fixed `beatsPerBar`, and the cycle's total
+	 * is how long a pass through the exercise lasts.
+	 */
+	barPattern?: number[];
 }
 
 export interface Metronome {
@@ -60,6 +67,8 @@ export function createMetronome(deps: MetronomeDeps): Metronome {
 	let nextIndex = 0;
 	let beatsPerBar = 4;
 	let countIn = 0;
+	/** Downbeat flags over one cycle of the bar pattern, or null for a fixed bar length. */
+	let downbeats: boolean[] | null = null;
 
 	function timeOf(index: number): number {
 		return anchorMs + (index - anchorIndex) * beatMs;
@@ -74,7 +83,7 @@ export function createMetronome(deps: MetronomeDeps): Metronome {
 		if (myToken !== token || !running) return;
 		const inCountIn = nextIndex < countIn;
 		const position = inCountIn ? nextIndex : nextIndex - countIn;
-		const accent = position % beatsPerBar === 0;
+		const accent = inCountIn || !downbeats ? position % beatsPerBar === 0 : downbeats[position % downbeats.length];
 		deps.click(accent);
 		deps.onBeat?.({ index: nextIndex, accent, timeMs: timeOf(nextIndex), countIn: inCountIn });
 		if (myToken !== token || !running) return;
@@ -96,6 +105,8 @@ export function createMetronome(deps: MetronomeDeps): Metronome {
 			beatMs = 60000 / opts.bpm;
 			beatsPerBar = Math.max(1, Math.floor(opts.beatsPerBar ?? 4));
 			countIn = Math.max(0, Math.floor(opts.countInBeats ?? 0));
+			const bars = (opts.barPattern ?? []).map((n) => Math.floor(n)).filter((n) => n >= 1);
+			downbeats = bars.length > 0 ? bars.flatMap((n) => Array.from({ length: n }, (_, i) => i === 0)) : null;
 			running = true;
 			token += 1;
 			anchorMs = deps.now();

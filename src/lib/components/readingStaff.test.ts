@@ -87,3 +87,52 @@ describe('ReadingStaff: a grand staff', () => {
 		expect(note(2).getAttribute('data-note')).toBe('D5');
 	});
 });
+
+describe('ReadingStaff: clef placement', () => {
+	/** Y of each staff line (the ones starting at the left edge), in document order: bottom line first, per staff. */
+	function staffLineYs(line: HTMLElement): number[] {
+		return Array.from(line.querySelectorAll('line'))
+			.filter((l) => l.getAttribute('x1') === '4' && l.getAttribute('x2') !== '4')
+			.map((l) => Number(l.getAttribute('y1')));
+	}
+	function clefY(el: Element): number {
+		const m = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/.exec(el.getAttribute('transform') ?? '');
+		expect(m).not.toBeNull();
+		return Number(m![2]);
+	}
+
+	it('anchors the bass clef on the F line, the 4th line from the bottom', () => {
+		render(ReadingStaff, { clef: 'bass', staves: ['F3q'] });
+		const ys = staffLineYs(screen.getByTestId('reading-line-0'));
+		expect(ys).toHaveLength(5);
+		// ys runs bottom line first, so the 4th line from the bottom is index 3.
+		expect(clefY(screen.getByTestId('reading-clef-bass'))).toBeCloseTo(ys[3], 6);
+		// and the F3 notehead sits on that same line, between the clef's two dots.
+		expect(cy(0)).toBeCloseTo(ys[3], 6);
+	});
+
+	it('anchors the treble clef on the G line, the 2nd line from the bottom', () => {
+		render(ReadingStaff, { clef: 'treble', staves: ['G4q'] });
+		const ys = staffLineYs(screen.getByTestId('reading-line-0'));
+		expect(clefY(screen.getByTestId('reading-clef-treble'))).toBeCloseTo(ys[1], 6);
+		expect(cy(0)).toBeCloseTo(ys[1], 6);
+	});
+
+	it('draws a clef as a path scaled to the staff, not as a text glyph that depends on the device font', () => {
+		render(ReadingStaff, { clef: 'grand', staves: ['t:C5q b:A3q'] });
+		const svg = screen.getByTestId('reading-line-0');
+		expect(svg.querySelector('text')).toBeNull();
+		const treble = screen.getByTestId('reading-clef-treble');
+		const bass = screen.getByTestId('reading-clef-bass');
+		for (const c of [treble, bass]) {
+			expect(c.tagName.toLowerCase()).toBe('path');
+			expect(c.getAttribute('transform')).toContain('scale(10)'); // one staff space = 10 units
+		}
+		// On a grand staff each clef sits on its own staff: the treble one above the bass one.
+		expect(clefY(treble)).toBeLessThan(clefY(bass));
+		const ys = staffLineYs(svg);
+		expect(ys).toHaveLength(10);
+		expect(clefY(treble)).toBeCloseTo(ys[1], 6); // G line of the upper staff
+		expect(clefY(bass)).toBeCloseTo(ys[8], 6); // F line of the lower staff
+	});
+});

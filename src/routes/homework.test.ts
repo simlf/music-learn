@@ -124,13 +124,25 @@ describe('homework page: opening an exercise by PDF page and number', () => {
 	});
 });
 
-describe('homework page: the rhythm stays hidden', () => {
-	it('shows no hint or notation for a rhythm exercise', async () => {
+describe('homework page: the written rhythm', () => {
+	it('shows the notation of a rhythm exercise, with no reading hint and no cursor', async () => {
 		render(HomeworkPage);
 		await fireEvent.click(screen.getByTestId('kind-rhythm'));
 		await open('12', '64');
 		expect(screen.queryByTestId('homework-hint')).toBeNull();
-		expect(screen.getByTestId('homework-exercise-view').querySelector('svg')).toBeNull();
+		expect(screen.getByTestId('rhythm-notation')).toBeInTheDocument();
+		expect(screen.queryByTestId('rhythm-playhead')).toBeNull();
+	});
+
+	it('resets the correction mode to off when another exercise is opened', async () => {
+		render(HomeworkPage);
+		await fireEvent.click(screen.getByTestId('kind-rhythm'));
+		await open('12', '64');
+		await fireEvent.click(screen.getByTestId('rhythm-reveal-on'));
+		expect(screen.getByTestId('rhythm-reveal-on')).toHaveAttribute('aria-pressed', 'true');
+		await open('12', '65');
+		expect(screen.getByTestId('rhythm-reveal-on')).toHaveAttribute('aria-pressed', 'false');
+		expect(screen.getByTestId('rhythm-reveal-off')).toHaveAttribute('aria-pressed', 'true');
 	});
 });
 

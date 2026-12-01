@@ -4,7 +4,8 @@ import { DESKTOP, PHONE, SCREENSHOT_DIR } from './helpers';
 /**
  * Homework (/homework) in real Chromium against the production build:
  * PDF page + exercise entry, note reading as a plain page to read, and the
- * rhythm metronome that must never show the rhythm.
+ * rhythm drill: the written rhythm is on screen before and during the run, but
+ * nothing says where the pulse is in it unless correction mode is turned on.
  *
  * TIMING IS DETERMINISTIC: the metronome tests install Playwright's fake
  * clock before the app loads, so `performance.now()` and `setTimeout` (what
@@ -109,6 +110,41 @@ test.describe('note reading', () => {
 		await expect(page.getByTestId('reading-line-2')).toBeVisible();
 	});
 
+	test('draws the bass clef on the F line and the treble clef on the G line, on a phone', async ({ page }) => {
+		await page.setViewportSize(PHONE);
+		await page.goto('/homework');
+		await openExercise(page, 'reading', '20', '1');
+		const line = page.getByTestId('reading-line-0');
+		const staffYs = await line.evaluate((svg) =>
+			Array.from(svg.querySelectorAll('line'))
+				.filter((l) => l.getAttribute('x1') === '4' && l.getAttribute('x2') !== '4')
+				.map((l) => l.getBoundingClientRect().top + l.getBoundingClientRect().height / 2)
+		);
+		expect(staffYs).toHaveLength(5);
+		// The bass clef's two dots sit either side of the 4th line (F3), so the line is inside the clef's
+		// top half and the F3 notehead on it is centred between them.
+		const f = staffYs[3];
+		const clef = (await line.getByTestId('reading-clef-bass').boundingBox())!;
+		expect(clef.y).toBeLessThan(f);
+		expect(clef.y + clef.height).toBeGreaterThan(f);
+		// The clef starts at the staff's top line and does not hang above or below the staff by more than a space.
+		const space = staffYs[0] - staffYs[1];
+		expect(clef.y).toBeGreaterThanOrEqual(staffYs[4] - space * 0.3);
+		expect(clef.y + clef.height).toBeLessThanOrEqual(staffYs[0] + space * 0.3);
+		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-bass-clef-phone.png`, fullPage: false });
+
+		await openExercise(page, 'reading', '7', '1');
+		const treble = (await page.getByTestId('reading-line-0').getByTestId('reading-clef-treble').boundingBox())!;
+		const trebleYs = await page.getByTestId('reading-line-0').evaluate((svg) =>
+			Array.from(svg.querySelectorAll('line'))
+				.filter((l) => l.getAttribute('x1') === '4' && l.getAttribute('x2') !== '4')
+				.map((l) => l.getBoundingClientRect().top + l.getBoundingClientRect().height / 2)
+		);
+		const g = trebleYs[1];
+		expect(treble.y).toBeLessThan(g);
+		expect(treble.y + treble.height).toBeGreaterThan(g);
+	});
+
 	test('fits a phone: no sideways page scroll', async ({ page }) => {
 		await page.setViewportSize(PHONE);
 		await page.goto('/homework');
@@ -118,6 +154,28 @@ test.describe('note reading', () => {
 		);
 		expect(overflow).toBeLessThanOrEqual(0);
 		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-reading-phone.png`, fullPage: true });
+	});
+});
+
+test.describe('rhythm: on a phone', () => {
+	test.use({ viewport: PHONE });
+
+	test('wraps into systems that fit the screen: no sideways scroll, notation inside the viewport', async ({ page }) => {
+		await page.goto('/homework');
+		await openExercise(page, 'rhythm', '13', '67');
+		const notation = page.getByTestId('rhythm-notation');
+		await expect(notation).toBeVisible();
+		const box = (await notation.boundingBox())!;
+		expect(box.x).toBeGreaterThanOrEqual(0);
+		expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width);
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		);
+		expect(overflow).toBeLessThanOrEqual(0);
+		// Notes are big enough to read: a quarter-note head is at least 7px wide.
+		const head = (await page.getByTestId('rhythm-note-0').locator('path').first().boundingBox())!;
+		expect(head.width).toBeGreaterThanOrEqual(7);
+		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-rhythm-phone.png`, fullPage: true });
 	});
 });
 
@@ -134,21 +192,59 @@ test.describe('rhythm: the metronome', () => {
 		await page.clock.pauseAt(600_000);
 	}
 
-	test('shows nothing of the rhythm before or while the metronome runs', async ({ page }) => {
+	test('engraves the rhythm before Start and keeps it, with no position marker, while it runs', async ({ page }) => {
 		await page.goto('/homework');
 		await freeze(page);
 		await openExercise(page, 'rhythm', '12', '66');
-		const view = page.getByTestId('homework-exercise-view');
-		await expect(view.locator('svg')).toHaveCount(0);
+		const notation = page.getByTestId('rhythm-notation');
+		await expect(notation).toBeVisible();
+		// 5 bars of 4/4: 42 notes and rests in all, a time signature and a final barline drawn.
+		await expect(notation.locator('[data-testid^="rhythm-note-"]')).toHaveCount(42);
+		await expect(page.getByTestId('rhythm-timesig')).toHaveCount(2);
 		await expect(page.getByTestId('rhythm-tap')).toHaveCount(0);
 		await expect(page.getByTestId('rhythm-instruction')).toContainText('4/4');
+		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-rhythm-idle.png`, fullPage: true });
 
 		await page.getByTestId('rhythm-start').click();
-		await page.clock.runFor(3000);
-		await expect(view.locator('svg')).toHaveCount(0);
+		await page.clock.runFor(3000); // count-in over, bars running
+		await expect(page.getByTestId('rhythm-notation')).toBeVisible();
+		await expect(page.getByTestId('rhythm-playhead')).toHaveCount(0);
+		await expect(notation.locator('[data-lit]')).toHaveCount(0);
 		await expect(page.getByTestId('rhythm-result')).toHaveCount(0);
 		await expect(page.getByTestId('rhythm-tap')).toHaveCount(0);
+		await page.clock.runFor(500);
+		await expect(page.getByTestId('rhythm-playhead')).toHaveCount(0);
 		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-rhythm-running.png`, fullPage: true });
+	});
+
+	test('correction mode is off by default, shows the pulse on the rhythm when on, and resets for a new exercise', async ({ page }) => {
+		await page.goto('/homework');
+		await freeze(page);
+		await openExercise(page, 'rhythm', '12', '64'); // 3/4, 'e e e e e s s' then 'q q q'
+		await expect(page.getByTestId('rhythm-reveal-off')).toHaveAttribute('aria-pressed', 'true');
+		await page.getByTestId('rhythm-start').click();
+		await page.clock.runFor(1500); // past the one-bar count-in: beat 0 of the exercise sounds now
+		await expect(page.getByTestId('rhythm-playhead')).toHaveCount(0);
+
+		await page.getByTestId('rhythm-reveal-on').click();
+		const playhead = page.getByTestId('rhythm-playhead');
+		await expect(playhead).toHaveCount(1);
+		await expect(page.getByTestId('rhythm-notation').locator('[data-lit="true"]').first()).toBeVisible();
+		const x0 = Number(await playhead.getAttribute('x'));
+		await page.clock.runFor(500);
+		await expect(playhead).toHaveCount(1);
+		expect(Number(await playhead.getAttribute('x'))).toBeGreaterThan(x0);
+		await page.screenshot({ path: `${SCREENSHOT_DIR}/homework-rhythm-correction.png`, fullPage: true });
+
+		await page.getByTestId('rhythm-reveal-off').click();
+		await expect(page.getByTestId('rhythm-playhead')).toHaveCount(0);
+
+		// On again, then another exercise: it starts hidden.
+		await page.getByTestId('rhythm-reveal-on').click();
+		await openExercise(page, 'rhythm', '12', '65');
+		await expect(page.getByTestId('rhythm-reveal-off')).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.getByTestId('rhythm-playhead')).toHaveCount(0);
+		await expect(page.getByTestId('rhythm-drill')).toHaveAttribute('data-running', 'false');
 	});
 
 	test('counts in, clicks on until stopped, changes tempo live', async ({ page }) => {

@@ -163,6 +163,27 @@ describe('createMetronome', () => {
 		m.stop();
 	});
 
+	it('accents the downbeat of each bar of a bar pattern, after a count-in of the first bar length', () => {
+		const m = build();
+		m.start({ bpm: 120, beatsPerBar: 3, countInBeats: 3, barPattern: [3, 2] });
+		clock.advance(500 * 12);
+		// count-in: 3 beats on the first bar length, then the 3+2 pattern twice
+		expect(clicks.slice(0, 13)).toEqual([
+			true, false, false, // count-in
+			true, false, false, true, false, // 3 + 2
+			true, false, false, true, false // 3 + 2 again
+		]);
+		m.stop();
+	});
+
+	it('ignores a junk bar pattern and falls back to the fixed bar length', () => {
+		const m = build();
+		m.start({ bpm: 120, beatsPerBar: 2, barPattern: [0, -1] });
+		clock.advance(1500);
+		expect(clicks).toEqual([true, false, true, false]);
+		m.stop();
+	});
+
 	it('refuses to start at a nonsense tempo', () => {
 		const m = build();
 		m.start({ bpm: 0 });

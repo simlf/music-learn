@@ -1,7 +1,7 @@
 /**
- * Parses the rhythm DSL of `data/rhythmData.ts` into a timeline. The app only
- * uses it to validate the transcription (every bar must add up) and to read a
- * bar's length for the metronome; it never displays the rhythm.
+ * Parses the rhythm DSL of `data/rhythmData.ts` into a timeline. It validates
+ * the transcription (every bar must add up), gives the metronome its bar
+ * lengths, and is what `rhythmLayout.ts` engraves as written rhythm.
  *
  * Time is in QUARTER-NOTE BEATS from the first beat of the exercise. A beat
  * unit of one quarter note is what the metronome clicks, whatever the time
