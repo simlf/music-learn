@@ -2,13 +2,16 @@
 	import { onMount } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import Button from '$lib/components/Button.svelte';
-	import ReadingStaff from '$lib/components/ReadingStaff.svelte';
+	import DrillHeader from '$lib/components/DrillHeader.svelte';
+	import ReadingDrill from '$lib/components/ReadingDrill.svelte';
 	import RhythmDrill from '$lib/components/RhythmDrill.svelte';
 	import { t } from '$lib/i18n/locale.svelte';
+	import { HIDE_APP_CHROME_IN_DRILL, setDrillOpen } from '$lib/ui/appChrome.svelte';
 	import {
 		HOMEWORK_KINDS,
 		exercisesOnPage,
 		lookupExercise,
+		neighbours,
 		pagesFor,
 		type HomeworkExercise,
 		type HomeworkKind
@@ -16,17 +19,34 @@
 
 	/**
 	 * Homework: type the PDF page and exercise number from the teacher's book
-	 * and the exercise opens: notes to read, or a metronome for a rhythm to
-	 * play from the book. Two books today (note reading and rhythm); only
-	 * handpicked, hand-transcribed pages are in the catalog, and the page says
-	 * which, so a miss is never a mystery.
+	 * (or tap one in the list) and the exercise opens: notes to read, or a
+	 * written rhythm with a metronome. Two books today (note reading and
+	 * rhythm); only handpicked, hand-transcribed pages are in the catalog, and
+	 * the page says which, so a miss is never a mystery.
+	 *
+	 * EXERCISE FIRST: an opened exercise REPLACES the picker (it does not sit
+	 * under it) and the app's header and tab bar step aside, so the staff or the
+	 * written rhythm is what is on screen. Back returns to the picker; previous
+	 * and next step through the book without going back to the list.
 	 */
 
 	let kind = $state<HomeworkKind>('reading');
 	let pageText = $state('');
 	let numberText = $state('');
 	let opened = $state<HomeworkExercise | null>(null);
+	/** The exercise last opened, so the list highlights where you were after Back. */
+	let last = $state<{ kind: HomeworkKind; page: number; number: number } | null>(null);
 	let error = $state<string | null>(null);
+
+	const around = $derived(
+		opened ? neighbours(opened.kind, opened.page, opened.number) : { prev: null, next: null }
+	);
+
+	// An opened exercise needs the whole screen: ask the root layout to hide its header and tab bar.
+	$effect(() => {
+		setDrillOpen(opened !== null);
+		return () => setDrillOpen(false);
+	});
 
 	const pages = $derived(pagesFor(kind));
 
@@ -63,8 +83,21 @@
 			syncUrl();
 			return;
 		}
+		show(result.exercise);
+	}
+
+	function show(exercise: HomeworkExercise): void {
 		error = null;
-		opened = result.exercise;
+		pageText = String(exercise.page);
+		numberText = String(exercise.number);
+		opened = exercise;
+		last = { kind: exercise.kind, page: exercise.page, number: exercise.number };
+		syncUrl();
+	}
+
+	function close(): void {
+		opened = null;
+		error = null;
 		syncUrl();
 	}
 
@@ -101,6 +134,39 @@
 	});
 </script>
 
+{#if opened}
+	{#key `${opened.kind}:${opened.page}:${opened.number}`}
+		{#if opened.kind === 'reading'}
+			<ReadingDrill
+				exercise={opened}
+				onBack={close}
+				onPrev={around.prev ? () => show(around.prev!) : null}
+				onNext={around.next ? () => show(around.next!) : null}
+			/>
+		{:else}
+			<main
+				class="bg-paper text-ink min-h-screen font-sans"
+				style={HIDE_APP_CHROME_IN_DRILL ? 'padding-bottom: 0;' : undefined}
+				data-testid="homework-exercise-view"
+				data-kind="rhythm"
+			>
+				<div class="sticky top-0 z-10">
+					<DrillHeader
+						page={opened.page}
+						number={opened.number}
+						sub={t('homework.rhythm.sub').replace('{SIGNATURE}', opened.timeSignature)}
+						onBack={close}
+						onPrev={around.prev ? () => show(around.prev!) : null}
+						onNext={around.next ? () => show(around.next!) : null}
+					/>
+				</div>
+				<div class="px-3 py-4 sm:px-8">
+					<RhythmDrill exercise={opened} />
+				</div>
+			</main>
+		{/if}
+	{/key}
+{:else}
 <main class="bg-paper text-ink min-h-screen px-2 py-8 font-sans sm:px-8">
 	<h1 class="text-heading mt-2 font-bold">{t('homework.page.title')}</h1>
 	<p class="text-body mt-2 max-w-prose">{t('homework.page.intro')}</p>
@@ -174,7 +240,7 @@
 				{#each exercisesOnPage(kind, page) as n (n)}
 					<Button
 						type="button"
-						variant={opened?.page === page && opened?.number === n ? 'primary' : 'ghost'}
+						variant={last?.kind === kind && last?.page === page && last?.number === n ? 'primary' : 'ghost'}
 						onclick={() => pick(page, n)}
 						data-testid="pick-{page}-{n}"
 					>
@@ -184,22 +250,5 @@
 			</div>
 		{/each}
 	</div>
-
-	{#if opened}
-		<section class="mt-8 flex flex-col gap-4" data-testid="homework-exercise-view">
-			<h2 class="text-heading font-bold" data-testid="homework-exercise-title">
-				{t('homework.exercise.title')
-					.replace('{PAGE}', String(opened.page))
-					.replace('{N}', String(opened.number))}
-			</h2>
-			{#key `${opened.kind}:${opened.page}:${opened.number}`}
-				{#if opened.kind === 'reading'}
-					<p class="text-body max-w-prose" data-testid="homework-hint">{opened.hint}</p>
-					<ReadingStaff clef={opened.clef} staves={opened.staves} />
-				{:else}
-					<RhythmDrill exercise={opened} />
-				{/if}
-			{/key}
-		</section>
-	{/if}
 </main>
+{/if}

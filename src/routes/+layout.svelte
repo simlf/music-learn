@@ -10,6 +10,7 @@
 	import LocaleToggle from '$lib/components/LocaleToggle.svelte';
 	import MidiStatus from '$lib/components/MidiStatus.svelte';
 	import UpdatePrompt from '$lib/components/UpdatePrompt.svelte';
+	import { appChromeHidden } from '$lib/ui/appChrome.svelte';
 	import { initLocale, t, type MessageKey } from '$lib/i18n/locale.svelte';
 	import { registerUpdateWatcher } from '$lib/pwa/swUpdate.svelte';
 	import { initMidi } from '$lib/midi/midi.svelte';
@@ -195,6 +196,7 @@
 	});
 </script>
 
+{#if !appChromeHidden()}
 <nav
 	class="bg-paper border-ink flex flex-row flex-wrap items-center justify-between gap-2 border-b-2 p-2 md:gap-4 md:px-6 md:py-4"
 	data-testid="masthead"
@@ -248,6 +250,7 @@
 		</a>
 	{/each}
 </nav>
+{/if}
 
 {@render children()}
 

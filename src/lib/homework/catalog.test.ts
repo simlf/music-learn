@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+	exercisesInOrder,
 	exercisesOnPage,
 	findExercise,
 	lookupExercise,
+	neighbours,
 	pagesFor,
 	parseCount
 } from './catalog';
@@ -78,5 +80,30 @@ describe('lookupExercise', () => {
 			reason: 'no-exercise',
 			available: [3, 4]
 		});
+	});
+});
+
+describe('book order and neighbours', () => {
+	it('lists a book in page then exercise order', () => {
+		expect(exercisesInOrder('reading').map((e) => `${e.page}.${e.number}`)).toEqual([
+			'7.1', '7.2', '8.3', '8.4', '20.1', '20.2', '34.7', '34.8'
+		]);
+	});
+
+	it('gives the exercises either side, crossing pages', () => {
+		const mid = neighbours('reading', 8, 4);
+		expect([mid.prev?.number, mid.next?.number]).toEqual([3, 1]);
+		expect([mid.prev?.page, mid.next?.page]).toEqual([8, 20]);
+	});
+
+	it('has no previous at the start of the book and no next at the end', () => {
+		expect(neighbours('reading', 7, 1).prev).toBeNull();
+		expect(neighbours('reading', 7, 1).next?.number).toBe(2);
+		expect(neighbours('reading', 34, 8).next).toBeNull();
+	});
+
+	it('returns nothing for an exercise that is not in the book, and never crosses books', () => {
+		expect(neighbours('reading', 99, 1)).toEqual({ prev: null, next: null });
+		expect(neighbours('rhythm', 7, 1)).toEqual({ prev: null, next: null });
 	});
 });
