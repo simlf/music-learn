@@ -13,9 +13,9 @@
 
 ### PLAY — Song play-through
 
-- [ ] **PLAY-01**: The user can start a play-through of one of their songs from song management, drilling its chords in sheet order (FIFO, seeded through the existing one-shot seed channel into the practice session engine).
-- [ ] **PLAY-02**: Repeated chords stay in the sequence (no dedupe: real tunes repeat their ii-V-Is) and the session length equals the song's drillable chord count, with no pool questions diluting the run.
-- [ ] **PLAY-03**: Non-drillable symbols are normalized to the catalog when possible (via songProvenance) or skipped with a visible skipped-count; a play-through never crashes on an exotic symbol.
+- [x] **PLAY-01**: The user can start a play-through of one of their songs from song management, drilling its chords in sheet order (FIFO, seeded through the existing one-shot seed channel into the practice session engine).
+- [x] **PLAY-02**: Repeated chords stay in the sequence (no dedupe: real tunes repeat their ii-V-Is) and the session length equals the song's drillable chord count, with no pool questions diluting the run.
+- [x] **PLAY-03**: Non-drillable symbols are normalized to the catalog when possible (via songProvenance) or skipped with a visible skipped-count; a play-through never crashes on an exotic symbol.
 
 ### SYNC — FSRS deck sync
 
@@ -37,6 +37,8 @@
 
 ## Future Requirements (deferred)
 
+- Stranger-audience on-ramp (placement or goal-driven entry, first-run gloss), local-first Progress and a small-truths batch: ranked first in ROADMAP.md "Priority order" (2026-12-08), not yet given REQ-IDs.
+- The comping loop never listens over MIDI (owner ruling, 2026-09-15): MIDI-02/03 cover drills only.
 - Tempo fluency drill or latency-weighted FSRS grading (`questionClock.ts` groundwork exists).
 - Minor keys: minor scales in Learn/practice + minor progression templates (gives `ø7` its home context).
 - MIDI velocity/dynamics feedback (expressive layer, far future).

@@ -17,17 +17,50 @@ Full phase details for everything shipped through v2.1: [milestones/v2.1-ROADMAP
 - ✅ **v2.1 Playability & Comprehension** — Phases 14-25 (shipped 2026-07-21)
 - ✅ **v2.2 Hub Consolidation + Interval Theory** — Phases 26-31 (shipped 2026-07-25)
 - ✅ **v2.3 Beginner On-Ramp & Inversions** — Phases 32-37 (shipped 2026-07-28, PR #28)
-- 🚧 **v2.4 Real Piano & Real Songs** — Phases 38-43 (in progress)
+- 🚧 **v2.4 Real Piano & Real Songs** — Phases 38-43 (in progress; re-ranked 2026-12-08 for a first paying stranger, see Priority order below)
+
+## Priority order (re-ranked 2026-12-08)
+
+Two captain rulings change what comes next. On 2026-09-15 the audience for the next milestone became **a first paying stranger**, not the owner alone. The same day the owner ruled that **the comping loop does not listen over MIDI** (the loop stays an ungraded instrument; `design/improvisation.md` 8.1.1 is closed). Source: the 2026-08-25 roadmap scout, whose proposals were ranked before either ruling.
+
+**The roadmap has moved since the scout.** Planning history was rewritten on 2026-10-20 (PR numbers restarted), and the scout's baseline commit is gone. Re-checked against `main` at `345dc53` (2026-12-01):
+
+| Scout proposal | State on main |
+|---|---|
+| 1. Chord-scale on the comping loop | Shipped (`e2e49a5`, `SCALE` chip; plus live-code, `7f86b76`, `b36e635`) |
+| 2. Song play-through and "Play over it" | Shipped (`9184ba1`); this is Phase 40, PLAY-01..03 |
+| 3. Explicit user intent survives the daily budget | Shipped (`eef88d6`); Lookup seed hands off to see-play |
+| 5. Cap synthetic items | Partly shipped: voicing synthetics capped at 2 per round (`c86e92f`). The end-card wording ("done" and "N waiting") is not revisited |
+| 4. Local-first Progress | **Open.** Without a token the Progress hub still shows the access-key form; the standalone Android build (`acef4a2`) shows only a placeholder message |
+| 6. Start where you are (on-ramp, placement) | **Open.** No first-run flow; tier picker still three taps deep in Progress |
+| 9. Small-truths batch | **Open.** `M7` / `M7♭5` interval labels, phone-hidden locale toggle with no `navigator.language` detection, `role="img"` hiding the keyboard's keys, and no in-app credit for the CC-BY samples (the licence file ships, `f362d40`) |
+| 7. Phase 39 prep (build-it drops taps during feedback) | **Open**, `BuildSession.svelte` still returns early while feedback shows |
+| 8. Tempo fluency | **Open**, `duration_ms` still unread |
+
+Off-roadmap work shipped meanwhile: Homework (note reading, rhythm), chapters 11, 15 and 16 of the method book, chord-scale drill, common-tone bridge, the standalone Android build. Phase 38 is code-complete with five hardware checks pending (`38-UAT.md`).
+
+**Order from here, for a paying stranger:**
+
+1. **Start where you are** (scout 6). Placement question or goal-driven entry on an empty deck, first-run explanation of the two numbers on Practice, tier control surfaced where the answer lives. A newcomer meets a first seventh chord on day 38 at best; this is the day-7 retention risk.
+2. **Local-first Progress** (scout 4). Mastered, weak, due, streak and per-quality accuracy from the on-device deck; the token form becomes an optional "sync with your server" section. It also gives the standalone build a real Progress hub.
+3. **Small-truths batch** (scout 9). One small pull request; the `M7` label is a wrong-theory claim in a paid theory app.
+4. **`/learn` order and "you are here"** (guided-path Phase 2, scoped to ordering and derived completion only; do not delete the tier ladder, it now sets introduction order).
+5. **Honest daily arithmetic**, copy only (end card says done and waiting at once).
+6. **Tempo fluency** (I-03), starting by showing the stored answer times.
+7. **Phase 39, MIDI Play-to-Answer**, with the build-it input-queue fix first. Demoted: no instrument on the desk, and a stranger's hardware is unknowable. MIDI-02 and MIDI-03 stay on the roadmap; the loop is excluded from MIDI listening.
+8. **Phases 41-42, Deck Sync**, last. Local-first Progress removes most of the pain, and Phase 42 is the highest-risk work in the milestone. Phase 43's gate follows whichever phases run.
+
+Before charging: check the rights position of named standards shipped as song presets, and show the CC-BY sample credit in the app.
 
 ## Phases
 
 ### v2.4 Real Piano & Real Songs (Phases 38-43) — IN PROGRESS
 
-- [ ] **Phase 38: MIDI Connection & Progressive Enhancement** - Plug in the USB digital piano and see its live connection state; browsers without Web MIDI are unchanged with no MIDI chrome.
-- [ ] **Phase 39: MIDI Play-to-Answer** - Answer play-type drills by playing on the MIDI piano, held chords graded as one attempt, through the same chroma grading as on-screen taps.
-- [ ] **Phase 40: Song Play-Through** - Start a per-song play-through that drills the song's chords in sheet order, repeats intact, never crashing on an exotic symbol.
-- [ ] **Phase 41: Deck Sync Round-Trip** - The FSRS deck uploads to the existing backend and a second device pulls the same deck, so phone and laptop stop diverging.
-- [ ] **Phase 42: Offline-First Reconciliation & Conflict Resolution** - Practicing offline still works fully; reconnect reconciles without losing reviews, and two-device conflicts resolve latest-review-wins per card.
+- [ ] **Phase 38: MIDI Connection & Progressive Enhancement** (code complete, five hardware checks pending) - Plug in the USB digital piano and see its live connection state; browsers without Web MIDI are unchanged with no MIDI chrome.
+- [ ] **Phase 39: MIDI Play-to-Answer** (demoted to seventh in the priority order) - Answer play-type drills by playing on the MIDI piano, held chords graded as one attempt, through the same chroma grading as on-screen taps.
+- [x] **Phase 40: Song Play-Through** (shipped 2026-09-05, `9184ba1`) - Start a per-song play-through that drills the song's chords in sheet order, repeats intact, never crashing on an exotic symbol.
+- [ ] **Phase 41: Deck Sync Round-Trip** (demoted, last in the priority order) - The FSRS deck uploads to the existing backend and a second device pulls the same deck, so phone and laptop stop diverging.
+- [ ] **Phase 42: Offline-First Reconciliation & Conflict Resolution** (demoted, last) - Practicing offline still works fully; reconnect reconciles without losing reviews, and two-device conflicts resolve latest-review-wins per card.
 - [ ] **Phase 43: No-Regression Gate** - The milestone ships green: existing grading, FSRS, telemetry, and song-filter intact, the on-screen keyboard stays first-class, every new surface tested.
 
 <details>
@@ -150,7 +183,7 @@ Plans:
 ### Phase 40: Song Play-Through
 
 **Goal**: The user can start a play-through of one of their songs from song management and drill its chords in sheet order — repeats intact, exact length, never crashing on an exotic symbol.
-**Depends on**: Nothing hard (independent surface; rides the existing one-shot seed channel and practice session engine). Sequenced after Phase 39 so a play-through can be answered on the real piano.
+**Depends on**: Nothing hard (independent surface; rides the existing one-shot seed channel and practice session engine). Shipped before Phase 39; a play-through is answered on-screen until MIDI answering lands.
 **Requirements**: PLAY-01, PLAY-02, PLAY-03
 **Success Criteria** (what must be TRUE):
 
