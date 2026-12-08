@@ -265,7 +265,7 @@ The one place this document takes a position guided-path did not: the loop leads
 
 ### 8.1 Needs the owner's decision
 
-1. **Should the loop hear the piano?** Web MIDI is available on the desktop path and the app already wraps it. A loop that listens could show what you played against the changes *after the fact*, with no score. I did not build it and I lean against it: the moment the app draws your notes, "how did I do" becomes the question, and the only honest answer is a shrug. But it is the most interesting unbuilt idea here, and it is his call.
+1. **Should the loop hear the piano?** *Decided 2026-09-15: no. The loop stays ungraded and never listens over MIDI.* Web MIDI is available on the desktop path and the app already wraps it. A loop that listens could show what you played against the changes *after the fact*, with no score. I did not build it and I lean against it: the moment the app draws your notes, "how did I do" becomes the question, and the only honest answer is a shrug. But it is the most interesting unbuilt idea here, and it is his call.
 2. **Single-bar loop now or later?** Recommended in 3.3 and genuinely small. It is the one extension that makes the instrument teach.
 3. **Where does chord-scale live: Lookup or Learn Reference?** Tied to guided-path's own open question 11.1.2. Answer both at once.
 
