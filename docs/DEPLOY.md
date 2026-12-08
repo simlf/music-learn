@@ -76,13 +76,20 @@ VM.
    through the `web` container's same-origin `/api` proxy (`nginx.conf`), so
    the api's `@fastify/cors` origin check is never exercised. It only matters
    if you ever point a browser at the api service cross-origin.
-4. Authenticate to GHCR so you can pull the private images by hand -- needed
-   for step 1's `docker run` and for a manual rollback, but *not* for normal
-   deploys, which bring their own token. Create a GitHub PAT (classic) with
-   scope `read:packages`, then:
-   ```
-   echo <PAT> | sudo docker login ghcr.io -u simlf --password-stdin
-   ```
+4. Pull the images by hand only when you need to. The GHCR packages stay
+   private and the VM keeps no registry token: normal deploys log in with the
+   workflow's own token and log out in the same step. Step 1's `docker run`
+   and a manual rollback do need a login, so log in with a short-lived token
+   and log out right after:
+   1. Create a GitHub PAT (classic) with scope `read:packages` and a short
+      expiry, such as 7 days.
+   2. Log in, run the command that needs the image, then log out:
+      ```
+      echo <PAT> | sudo docker login ghcr.io -u simlf --password-stdin
+      <the docker command that needs the image>
+      sudo docker logout ghcr.io
+      ```
+   3. Delete the PAT once you are done with it.
 
 ## Deploying
 
@@ -102,10 +109,15 @@ where a newer merge cancels it; see [CI cost](../README.md#ci-cost).
 
 ## Rollback
 
-Images are also tagged with the commit sha. On the VM:
+Images are also tagged with the commit sha. The packages are private, so log
+in with a short-lived token first, as in step 4. Then on the VM:
 ```
+sudo IMAGE_TAG=<old-sha> docker compose -f docker-compose.prod.yml pull
 sudo IMAGE_TAG=<old-sha> docker compose -f docker-compose.prod.yml up -d
+sudo docker logout ghcr.io
 ```
+Put `IMAGE_TAG` on the `sudo` command line: `sudo` drops variables exported
+in the shell, and the compose file falls back to `:latest` without it.
 
 ## TLS / HTTPS
 
