@@ -43,6 +43,6 @@
 	.note-label__solfege {
 		font-family: var(--font-mono);
 		font-weight: 700;
-		font-size: 10px;
+		font-size: 11px;
 	}
 </style>

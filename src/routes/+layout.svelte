@@ -261,6 +261,11 @@
 		color: var(--color-muted);
 		text-decoration: none;
 		padding-bottom: 2px;
+		/* 44px tap area. The masthead row is already 44px tall (MIDI chip), so
+		   this does not change its height. */
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 	}
 
 	.masthead__link:hover,
@@ -382,7 +387,7 @@
 		background: var(--color-mustard);
 		color: var(--color-ink);
 		font-family: var(--font-mono);
-		font-size: 9px;
+		font-size: 11px;
 		line-height: 14px;
 		text-align: center;
 		vertical-align: text-top;
@@ -403,7 +408,7 @@
 	}
 
 	.bottom-tab-bar__label {
-		font-size: 9px;
+		font-size: 11px;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

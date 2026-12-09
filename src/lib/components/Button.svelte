@@ -76,6 +76,15 @@
 			box-shadow 120ms ease-out;
 	}
 
+	/* An anchor is inline by default, which ignores min-height; a flex box
+	   honours it and keeps the label centred like a <button> does. */
+	a.ps-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+	}
+
 	.ps-button--primary {
 		background-color: var(--color-vermilion);
 		color: var(--color-paper);
