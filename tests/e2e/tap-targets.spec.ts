@@ -855,7 +855,7 @@ for (const width of [768, 1280, 1440]) {
 		test.use({ viewport: { width, height: 900 } });
 
 		// Finding 4: links were 19px tall; the masthead's own height must not grow.
-		test('are at least 44px tall and the masthead is no taller than its 44px MIDI chip row allows', async ({
+		test('are at least 44px tall and the unwrapped masthead stays one 44px row', async ({
 			page
 		}) => {
 			await page.goto('/');
