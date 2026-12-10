@@ -879,7 +879,7 @@ test.describe('small text, 360px', () => {
 		await page.goto('/learn/circle-of-fifths');
 		const sizes = await page.$$eval('[data-testid="circle-concept"] text.tag', (elements) =>
 			elements.map((element) => {
-				const svg = element.ownerSVGElement!;
+				const svg = (element as SVGElement).ownerSVGElement!;
 				const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
 				return parseFloat(getComputedStyle(element).fontSize) * scale;
 			})
