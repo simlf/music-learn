@@ -163,6 +163,9 @@
 		align-items: center;
 		min-height: 44px;
 		margin-block: -13px;
+		/* Paints above the part label that follows it; without this that line
+		   overlaps the box's last 5px and wins the tap. */
+		position: relative;
 	}
 
 	.idea {

@@ -126,7 +126,7 @@ body {
 :root {
 	/*
 	 * Phone-only bottom tab bar clearance (Phase 23 1A, UX-1A; height
-	 * updated 56px in Phase 24 Plan 02, sketch 015 winner B: icon + 9px
+	 * updated 56px in Phase 24 Plan 02, sketch 015 winner B: icon + 11px
 	 * micro-label). 56px matches the fixed bar's content-row height
 	 * (src/routes/+layout.svelte); the safe-area addend covers the iOS
 	 * home-indicator inset on this installed PWA (Phase 22) - resolves to 0

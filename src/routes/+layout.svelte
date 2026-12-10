@@ -261,11 +261,13 @@
 		color: var(--color-muted);
 		text-decoration: none;
 		padding-bottom: 2px;
-		/* 44px tap area. The masthead row is already 44px tall (MIDI chip), so
-		   this does not change its height. */
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
+		/* 44px tap area (42px line + 2px padding), kept as inline text flow so the
+		   underline stays under the label only and the due badge keeps its
+		   alignment. Where the links share a row with the language toggle's 44px
+		   buttons the masthead does not grow; once the links wrap onto their own
+		   row (640 to 767px, or wider with the streak chip or French labels) that
+		   row is taller. */
+		line-height: 42px;
 	}
 
 	.masthead__link:hover,
@@ -324,10 +326,10 @@
 	}
 
 	/*
-	 * Icon + 9px micro-label tab slots (24-02, sketch 015 winner B). 56px
+	 * Icon + 11px micro-label tab slots (24-02, sketch 015 winner B). 56px
 	 * (down from 64px) is language-independent: the icon carries meaning,
-	 * the tiny label teaches/reinforces it and may ellipsis-truncate in
-	 * French without changing the bar's height. min-height:44px keeps the
+	 * the small label teaches/reinforces it and may ellipsis-truncate on
+	 * very narrow screens without changing the bar's height. min-height:44px keeps the
 	 * touch target floor from Phase 9's responsive-octaves rule.
 	 */
 	.bottom-tab-bar__item {
@@ -395,7 +397,7 @@
 	}
 
 	/* Phone tab slot: pinned to the icon's top-right corner so it never
-	   competes with the 9px micro-label for horizontal room. */
+	   competes with the 11px micro-label for horizontal room. */
 	.nav-badge--tab {
 		position: absolute;
 		top: -7px;

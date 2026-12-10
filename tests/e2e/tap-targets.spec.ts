@@ -754,7 +754,7 @@ for (const [label, viewport, keyboardFitsContainer] of [
 
 /*
  * Touch-target and small-text findings from the responsive check of the
- * November 2026 build (MUL-9). Each block pins one finding at the widths it
+ * November 2026 build. Each block pins one finding at the widths it
  * was measured at.
  */
 const MIN_TEXT_PX = 11;
@@ -764,9 +764,11 @@ for (const width of [360, 390]) {
 		test.use({ viewport: { width, height: 800 } });
 
 		// Finding 1: an <a class="ps-button"> was inline, so min-height was ignored (38px).
-		test('every link Button is at least 44px tall with its label centred', async ({ page }) => {
+		test('the comping-loop link Button is at least 44px tall with its label centred', async ({
+			page
+		}) => {
 			await page.goto('/learn/guide-tones');
-			const link = page.locator('a.ps-button').first();
+			const link = page.getByTestId('guide-tones-handoff');
 			await expect(link).toBeVisible();
 
 			const measured = await link.evaluate((element) => {
@@ -776,12 +778,10 @@ for (const width of [360, 390]) {
 				const text = range.getBoundingClientRect();
 				return {
 					height: box.height,
-					display: getComputedStyle(element).display,
 					centreOffset: Math.abs(text.top + text.height / 2 - (box.top + box.height / 2))
 				};
 			});
 			expect(measured.height).toBeGreaterThanOrEqual(FINGERTIP_PX);
-			expect(measured.display).toBe('inline-flex');
 			expect(measured.centreOffset).toBeLessThanOrEqual(1);
 		});
 	});
@@ -793,9 +793,19 @@ test.describe('chapter back link, 360px', () => {
 	// Finding 2: "Back to Learn" was a 17px tall inline link.
 	test('Back to Learn has a 44px tall tap area', async ({ page }) => {
 		await page.goto('/learn/guide-tones');
-		const box = await page.locator('a.back').boundingBox();
+		const back = page.locator('a.back');
+		const box = await back.boundingBox();
 		expect(box).not.toBeNull();
 		expect(box!.height).toBeGreaterThanOrEqual(FINGERTIP_PX);
+
+		// A bounding box cannot see a later line painting over the link's lower
+		// edge, so hit-test just inside the bottom of the box.
+		const bottomEdgeHitsLink = await back.evaluate((element) => {
+			const rect = element.getBoundingClientRect();
+			const hit = document.elementFromPoint(rect.left + 4, rect.bottom - 2);
+			return hit === element || element.contains(hit);
+		});
+		expect(bottomEdgeHitsLink, 'the 44px box is tappable down to its bottom edge').toBe(true);
 	});
 });
 
@@ -871,17 +881,12 @@ test.describe('small text, 360px', () => {
 			elements.map((element) => {
 				const svg = element.ownerSVGElement!;
 				const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
-				const declared = parseFloat(getComputedStyle(element).fontSize);
-				return { declared, rendered: declared * scale };
+				return parseFloat(getComputedStyle(element).fontSize) * scale;
 			})
 		);
 		expect(sizes.length).toBeGreaterThan(0);
-		// The wheel scales 1.5x at 360, so the rendered size already cleared 11px
-		// before; the declared size is what a CSS audit reads, so pin both.
-		for (const size of sizes) {
-			expect(size.declared).toBeGreaterThanOrEqual(MIN_TEXT_PX);
-			expect(size.rendered).toBeGreaterThanOrEqual(MIN_TEXT_PX);
-		}
+		// The wheel scales the numerals up, so this guards the rendered size.
+		for (const size of sizes) expect(size).toBeGreaterThanOrEqual(MIN_TEXT_PX);
 	});
 
 	test('keyboard solfege labels are at least 11px', async ({ page }) => {

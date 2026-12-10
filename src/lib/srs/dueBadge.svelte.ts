@@ -30,7 +30,7 @@ export function dueCount(): number {
 
 /**
  * Formats the badge label. Caps at "99+" so a long absence can never widen a
- * 9px tab slot enough to break the bottom bar's layout. Digits only, so it
+ * 11px tab slot enough to break the bottom bar's layout. Digits only, so it
  * needs no translation.
  */
 export function formatDueBadge(value: number): string {
