@@ -152,7 +152,7 @@ describe('bottom tab bar (30-01, HUB-01: 4 hubs, no More button)', () => {
 	it('resolves each of the 4 tabs by accessible name even though the visible micro-label may be clipped (24-02, sketch 015-B)', () => {
 		// This is the load-bearing accessibility regression test: each tab's
 		// accessible name comes from an explicit aria-label (Task 1), not from
-		// the 9px .bottom-tab-bar__label text node, which may ellipsis-truncate
+		// the 11px .bottom-tab-bar__label text node, which may ellipsis-truncate
 		// in French. Resolving these queries at all proves the aria-label
 		// wiring survives label truncation.
 		const emptyChildren = createRawSnippet(() => ({
@@ -186,7 +186,7 @@ describe('bottom tab bar (30-01, HUB-01: 4 hubs, no More button)', () => {
 		expect(bar.queryByRole('button', { name: 'Plus' })).not.toBeInTheDocument();
 	});
 
-	it('renders each tab item as an icon plus a 9px micro-label (24-02, sketch 015-B)', () => {
+	it('renders each tab item as an icon plus an 11px micro-label (24-02, sketch 015-B)', () => {
 		const emptyChildren = createRawSnippet(() => ({
 			render: () => '<div></div>'
 		}));

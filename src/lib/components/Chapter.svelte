@@ -157,6 +157,15 @@
 		color: var(--color-ink);
 		text-decoration: underline;
 		align-self: flex-start;
+		/* 44px tap area; the negative margin gives the height back so the
+		   header does not move. */
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		margin-block: -13px;
+		/* Paints above the part label that follows it; without this that line
+		   overlaps the box's last 5px and wins the tap. */
+		position: relative;
 	}
 
 	.idea {

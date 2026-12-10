@@ -294,7 +294,7 @@
 				{@render bodyCopy(step.body[currentLocale()])}
 
 				{#if state === 'active'}
-					<div class="mt-4" style="max-width: 100%;">
+					<div class="lesson-board mt-4">
 						<PianoKeyboard
 							octaves={1}
 							notes={earnedNotes}
@@ -365,6 +365,15 @@
 		width: 32px;
 		height: 32px;
 		flex-shrink: 0;
+	}
+
+	/* The card's side padding (16px) plus its borders leave a one-octave board
+	   302px at 360 and 317px at 375, under PianoKeyboard's 320px floor, so it
+	   would scroll. On phones the board borrows 12px of that padding per side. */
+	@media (max-width: 639.98px) {
+		.lesson-board {
+			margin-inline: -0.75rem;
+		}
 	}
 
 	.handoff-cta :global(.ps-button--primary) {

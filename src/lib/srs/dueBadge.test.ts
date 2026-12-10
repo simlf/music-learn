@@ -47,7 +47,7 @@ describe('formatDueBadge', () => {
 		expect(formatDueBadge(99)).toBe('99');
 	});
 
-	it('caps at 99+ so a long absence cannot widen a 9px tab slot', () => {
+	it('caps at 99+ so a long absence cannot widen an 11px tab slot', () => {
 		expect(formatDueBadge(100)).toBe('99+');
 		expect(formatDueBadge(1000)).toBe('99+');
 	});

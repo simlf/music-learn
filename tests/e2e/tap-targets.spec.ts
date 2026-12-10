@@ -751,3 +751,189 @@ for (const [label, viewport, keyboardFitsContainer] of [
 		});
 	});
 }
+
+/*
+ * Touch-target and small-text findings from the responsive check of the
+ * November 2026 build. Each block pins one finding at the widths it
+ * was measured at.
+ */
+const MIN_TEXT_PX = 11;
+
+for (const width of [360, 390]) {
+	test.describe(`link Button, ${width}px`, () => {
+		test.use({ viewport: { width, height: 800 } });
+
+		// Finding 1: an <a class="ps-button"> was inline, so min-height was ignored (38px).
+		test('the comping-loop link Button is at least 44px tall with its label centred', async ({
+			page
+		}) => {
+			await page.goto('/learn/guide-tones');
+			const link = page.getByTestId('guide-tones-handoff');
+			await expect(link).toBeVisible();
+
+			const measured = await link.evaluate((element) => {
+				const box = element.getBoundingClientRect();
+				const range = document.createRange();
+				range.selectNodeContents(element);
+				const text = range.getBoundingClientRect();
+				return {
+					height: box.height,
+					centreOffset: Math.abs(text.top + text.height / 2 - (box.top + box.height / 2))
+				};
+			});
+			expect(measured.height).toBeGreaterThanOrEqual(FINGERTIP_PX);
+			expect(measured.centreOffset).toBeLessThanOrEqual(1);
+		});
+	});
+}
+
+test.describe('chapter back link, 360px', () => {
+	test.use({ viewport: { width: 360, height: 800 } });
+
+	// Finding 2: "Back to Learn" was a 17px tall inline link.
+	test('Back to Learn has a 44px tall tap area', async ({ page }) => {
+		await page.goto('/learn/guide-tones');
+		const back = page.locator('a.back');
+		const box = await back.boundingBox();
+		expect(box).not.toBeNull();
+		expect(box!.height).toBeGreaterThanOrEqual(FINGERTIP_PX);
+
+		// A bounding box cannot see a later line painting over the link's lower
+		// edge, so hit-test just inside the bottom of the box.
+		const bottomEdgeHitsLink = await back.evaluate((element) => {
+			const rect = element.getBoundingClientRect();
+			const hit = document.elementFromPoint(rect.left + 4, rect.bottom - 2);
+			return hit === element || element.contains(hit);
+		});
+		expect(bottomEdgeHitsLink, 'the 44px box is tappable down to its bottom edge').toBe(true);
+	});
+});
+
+for (const locale of ['en', 'fr']) {
+	test.describe(`tab labels and due badge, ${locale}, 360px`, () => {
+		test.use({ viewport: { width: 360, height: 800 } });
+
+		// Finding 3: 9px labels and badge; raised to 11px without wrapping or clipping.
+		test('are at least 11px, on one line, and not truncated', async ({ page }) => {
+			await page.addInitScript((value) => {
+				window.localStorage.setItem('music-learn:locale', value);
+			}, locale);
+			await page.goto('/practice');
+			await expect(page.getByTestId('practice-pre-start')).toBeVisible();
+			await exhaustIntroBudget(page);
+			await page.reload();
+			await expect(page.getByTestId('due-badge-tab')).toBeVisible();
+
+			const labels = await page.$$eval('.bottom-tab-bar__label', (elements) =>
+				elements.map((element) => ({
+					text: element.textContent,
+					fontSize: parseFloat(getComputedStyle(element).fontSize),
+					lines: Math.round(element.getBoundingClientRect().height / (parseFloat(getComputedStyle(element).fontSize) * 1.25)),
+					truncated: element.scrollWidth > element.clientWidth
+				}))
+			);
+			expect(labels).toHaveLength(4);
+			for (const label of labels) {
+				expect(label.fontSize, `${label.text} font`).toBeGreaterThanOrEqual(MIN_TEXT_PX);
+				expect(label.truncated, `${label.text} truncated`).toBe(false);
+				expect(label.lines, `${label.text} line count`).toBe(1);
+			}
+
+			const badge = await page
+				.getByTestId('due-badge-tab')
+				.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+			expect(badge).toBeGreaterThanOrEqual(MIN_TEXT_PX);
+
+			const tabs = await boxesOf(page, '.bottom-tab-bar__item');
+			for (const box of tabs) expect(box.height).toBeLessThanOrEqual(56);
+		});
+	});
+}
+
+for (const width of [768, 1280, 1440]) {
+	test.describe(`masthead links, ${width}px`, () => {
+		test.use({ viewport: { width, height: 900 } });
+
+		// Finding 4: links were 19px tall; the masthead's own height must not grow.
+		test('are at least 44px tall and the unwrapped masthead stays one 44px row', async ({
+			page
+		}) => {
+			await page.goto('/');
+			const links = await boxesOf(page, '.masthead__link');
+			expect(links).toHaveLength(4);
+			for (const box of links) expect(box.height).toBeGreaterThanOrEqual(FINGERTIP_PX);
+
+			const chip = await page.getByTestId('midi-status').boundingBox();
+			const masthead = await page.getByTestId('masthead').boundingBox();
+			const padding = width >= 768 ? 16 * 2 : 8 * 2;
+			expect(masthead!.height).toBeLessThanOrEqual(Math.max(chip!.height, FINGERTIP_PX) + padding + 2);
+		});
+	});
+}
+
+test.describe('small text, 360px', () => {
+	test.use({ viewport: { width: 360, height: 800 } });
+
+	// Finding 5: Roman numeral tags (9 user units) and solfege labels (10px).
+	test('circle Roman numerals render at 11px or more', async ({ page }) => {
+		await page.goto('/learn/circle-of-fifths');
+		const sizes = await page.$$eval('[data-testid="circle-concept"] text.tag', (elements) =>
+			elements.map((element) => {
+				const svg = (element as SVGElement).ownerSVGElement!;
+				const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+				return parseFloat(getComputedStyle(element).fontSize) * scale;
+			})
+		);
+		expect(sizes.length).toBeGreaterThan(0);
+		// The wheel scales the numerals up, so this guards the rendered size.
+		for (const size of sizes) expect(size).toBeGreaterThanOrEqual(MIN_TEXT_PX);
+	});
+
+	test('keyboard solfege labels are at least 11px', async ({ page }) => {
+		await revealKeyboard(page);
+		const sizes = await page.$$eval('.note-label__solfege', (elements) =>
+			elements.map((element) => parseFloat(getComputedStyle(element).fontSize))
+		);
+		expect(sizes.length).toBeGreaterThan(0);
+		for (const size of sizes) expect(size).toBeGreaterThanOrEqual(MIN_TEXT_PX);
+	});
+});
+
+for (const width of [360, 375]) {
+	test.describe(`lesson keyboard fit, ${width}px`, () => {
+		test.use({ viewport: { width, height: 800 } });
+
+		// Finding 6: the step card left its one-octave board 302px (360) / 317px
+		// (375), under the 320px floor, so it scrolled and the top C was cut off.
+		test('the one-octave board fits its card without scrolling, keys at the 40px floor', async ({
+			page
+		}) => {
+			await page.goto('/learn/guide-tones');
+			const board = page.locator('[data-testid="interactive-lesson"] .piano-keyboard').first();
+			await expect(board).toBeVisible();
+
+			const measured = await board.evaluate((element) => {
+				const whites = [...element.querySelectorAll('.piano-keyboard__key--white')].map(
+					(key) => key.getBoundingClientRect()
+				);
+				const card = element.closest('[data-testid^="lesson-step"]')!.getBoundingClientRect();
+				const last = whites[whites.length - 1];
+				return {
+					scrollWidth: element.scrollWidth,
+					clientWidth: element.clientWidth,
+					minWhite: Math.min(...whites.map((box) => box.width)),
+					lastRight: last.right,
+					cardRight: card.right,
+					docScroll: document.documentElement.scrollWidth,
+					docClient: document.documentElement.clientWidth
+				};
+			});
+			expect(measured.scrollWidth).toBeLessThanOrEqual(measured.clientWidth);
+			expect(measured.minWhite).toBeGreaterThanOrEqual(ONE_OCTAVE_FIT_FLOOR_PX);
+			expect(measured.lastRight, 'top C is fully inside the card').toBeLessThanOrEqual(
+				measured.cardRight
+			);
+			expect(measured.docScroll).toBeLessThanOrEqual(measured.docClient);
+		});
+	});
+}

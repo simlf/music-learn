@@ -132,7 +132,7 @@
 		fill: var(--color-ink);
 		font-family: var(--font-mono);
 		font-weight: 700;
-		font-size: 9px;
+		font-size: 11px;
 		text-anchor: middle;
 		dominant-baseline: central;
 	}
