@@ -17,10 +17,10 @@ import type { Letter, StaffNote } from './notation';
 export type MidiOctaveRule = 'any' | 'exact';
 
 /**
- * The octave rule for MIDI answers. ONE constant on purpose: the owner had not
- * decided between the two when this shipped, so the default is `any` (reading
- * the note name is the skill; the staff fixes the octave) and switching to
- * `exact` is a one-word change that the tests cover for both values.
+ * The octave rule for MIDI answers, decided: `any` (reading the note name is
+ * the skill; the staff fixes the octave). The answer keys stay letters only,
+ * also decided. Kept as ONE constant so switching to `exact` is a one-word
+ * change that the tests cover for both values.
  */
 export const MIDI_OCTAVE_RULE: MidiOctaveRule = 'any';
 
