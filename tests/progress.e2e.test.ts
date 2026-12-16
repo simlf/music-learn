@@ -46,7 +46,8 @@ vi.mock('$lib/practice/levelState', () => ({
 		currentTier,
 		unlockedTiers: [1, 2, 3, 4].filter((id) => id <= currentTier)
 	}),
-	setCurrentTier: (tier: number) => setCurrentTierMock(tier)
+	setCurrentTier: (tier: number) => setCurrentTierMock(tier),
+	chooseStartTier: (tier: number) => setCurrentTierMock(tier)
 }));
 
 let soundOn = true;

@@ -105,6 +105,8 @@ function makeCard(
 
 beforeEach(() => {
 	localStorage.clear();
+	// Placement is asked of a device with an empty deck and no start tier; these tests are not about it.
+	localStorage.setItem('music-learn:level', JSON.stringify({ currentTier: 1, unlockedTiers: [1], startTier: 1 }));
 	introduceNewCardsMock.mockReset();
 	getDueCardsMock.mockReset();
 	getAllCardsMock.mockReset().mockResolvedValue([]);
@@ -142,9 +144,12 @@ describe('pre-start landing (PRAC-01)', () => {
 		expect(within(preStart).getByTestId('practice-due-register')).toHaveTextContent(
 			'2 CARDS DUE TODAY'
 		);
-		// PRAC-01 hard gate: exactly one button (Start practice), never a grid
-		// of per-family buttons.
-		const buttons = within(preStart).getAllByRole('button');
+		// PRAC-01 hard gate: exactly one primary button (Start practice), never
+		// a grid of per-family buttons. The tier "Change" control is a ghost
+		// button beside it, closed until asked for.
+		const buttons = within(preStart)
+			.getAllByRole('button')
+			.filter((button) => button.getAttribute('data-testid') !== 'practice-tier-change');
 		expect(buttons).toHaveLength(1);
 		expect(buttons[0]).toHaveTextContent('Start practice');
 	});

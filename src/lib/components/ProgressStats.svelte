@@ -21,7 +21,8 @@
 		type DangerCard
 	} from '$lib/practice/confidenceLog';
 	import { factById } from '$lib/srs/facts';
-	import { getLevelState, setCurrentTier } from '$lib/practice/levelState';
+	import { chooseStartTier, getLevelState } from '$lib/practice/levelState';
+	import { markTierSeen } from '$lib/practice/tierPath';
 	import { localStreak, practicedOn } from '$lib/practice/practiceDays';
 	import { TIERS, type TierId } from '$lib/practice/tiers';
 	import { getCachedStats, getCachedStreak, setCachedStats, setCachedStreak } from '$lib/practice/statsCache';
@@ -219,7 +220,8 @@
 
 	/** Manual tier override (R3): no confirmation friction, always available. */
 	function selectTier(tier: TierId): void {
-		levelState = setCurrentTier(tier);
+		levelState = chooseStartTier(tier);
+		markTierSeen(tier);
 	}
 
 	function toggleSound(): void {

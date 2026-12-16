@@ -134,6 +134,8 @@ async function startRound(): Promise<void> {
 
 beforeEach(() => {
 	localStorage.clear();
+	// Placement is asked of a device with an empty deck and no start tier; these tests are not about it.
+	localStorage.setItem('music-learn:level', JSON.stringify({ currentTier: 1, unlockedTiers: [1], startTier: 1 }));
 	introduceNewCardsMock.mockReset();
 	getDueCardsMock.mockReset();
 	getAllCardsMock.mockReset().mockResolvedValue([]);
@@ -218,7 +220,7 @@ describe('B1: a small due set is not padded up to the target', () => {
 
 describe('the quiet tier line on the pre-start card (ml-practice-variety)', () => {
 	it('names the tier the round draws new material from, and nothing more', async () => {
-		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2] }));
+		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2], startTier: 1 }));
 		getDueCardsMock.mockResolvedValue(TWENTY_SYMBOLS.slice(0, 3).map(makeChordCard));
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');

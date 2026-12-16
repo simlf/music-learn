@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { exhaustIntroBudget, measureContrast, PHONE, seedStreak } from './helpers';
+import { exhaustIntroBudget, measureContrast, PHONE, seedStreak, skipPlacement } from './helpers';
 
 /**
  * WCAG contrast checks computed from ACTUAL RENDERED COLOURS, not from reading
@@ -38,6 +38,7 @@ test('the due-count badge on the Practice tab meets WCAG AA', async ({ page }) =
 	 * seeding here on purpose. This measures the badge as a real first-week
 	 * user would actually see it.
 	 */
+	await skipPlacement(page);
 	await page.goto('/practice');
 	await expect(page.getByTestId('practice-pre-start')).toBeVisible();
 

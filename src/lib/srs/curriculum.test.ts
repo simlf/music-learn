@@ -562,3 +562,42 @@ describe('introductionOrder: prerequisite catch-up for a returning user', () => 
 		);
 	});
 });
+
+describe('introductionOrder: start-at-tier (placement)', () => {
+	// Source: the placement spec - a user who says "I know triads" must meet a
+	// seventh chord in the first round, not after tiers 1 and 2 are taught.
+	const chordTier = (fact: { factKind: string; factId: string }): number | null =>
+		fact.factKind === 'chord-formula' ? curriculumTierOf(fact.factId) : null;
+
+	it('is today\'s order when startTier is 1 or absent', () => {
+		const plain = introductionOrder(3).map((f) => f.factId);
+		expect(introductionOrder(3, new Set(), 1).map((f) => f.factId)).toEqual(plain);
+	});
+
+	it('teaches a tier-3 chord first, with its atoms ahead of it and lower tiers after', () => {
+		const order = introductionOrder(3, new Set(), 3);
+		const firstChord = order.find((f) => f.factKind === 'chord-formula')!;
+		expect(chordTier(firstChord)).toBe(3);
+
+		const index = new Map(order.map((f, i) => [f.factId, i]));
+		for (const fact of order) {
+			if (fact.factKind !== 'chord-formula') continue;
+			for (const atom of intervalAtomsForSymbol(fact.symbol)) {
+				const atomIndex = index.get(intervalSizeFactId(atom));
+				if (atomIndex !== undefined) expect(atomIndex).toBeLessThan(index.get(fact.factId)!);
+			}
+		}
+
+		const lastTier3Chord = Math.max(
+			...order.flatMap((f, i) => (chordTier(f) === 3 ? [i] : []))
+		);
+		const firstTier1Chord = order.findIndex((f) => chordTier(f) === 1);
+		expect(firstTier1Chord).toBeGreaterThan(lastTier3Chord);
+	});
+
+	it('is a permutation of the plain order: nothing is dropped or added', () => {
+		const plain = introductionOrder(4).map((f) => f.factId).sort();
+		const placed = introductionOrder(4, new Set(), 4).map((f) => f.factId).sort();
+		expect(placed).toEqual(plain);
+	});
+});

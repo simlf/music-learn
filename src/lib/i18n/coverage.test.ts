@@ -106,8 +106,9 @@ vi.mock('$lib/practice/practiceLog', () => ({
 }));
 
 vi.mock('$lib/practice/levelState', () => ({
-	getLevelState: () => ({ currentTier: 1, unlockedTiers: [1] }),
+	getLevelState: () => ({ currentTier: 1, unlockedTiers: [1], startTier: 1 }),
 	setCurrentTier: vi.fn(),
+	chooseStartTier: vi.fn(),
 	// The introduceNewCards tier hook. checkUnlock/isSnoozed/snoozeSuggestion
 	// used to be stubbed here too; they no longer exist (the unlock is now
 	// derived from the deck's own masteryDayCount, see levelState.ts).

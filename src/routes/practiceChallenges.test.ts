@@ -78,6 +78,8 @@ function makeChordCard(symbol: string, masteryDayCount = 0): CardRecord {
 
 beforeEach(() => {
 	localStorage.clear();
+	// Placement is asked of a device with an empty deck and no start tier; these tests are not about it.
+	localStorage.setItem('music-learn:level', JSON.stringify({ currentTier: 1, unlockedTiers: [1], startTier: 1 }));
 	vi.useFakeTimers({ toFake: ['Date'] });
 	vi.setSystemTime(NOW);
 	introduceNewCardsMock.mockReset();
@@ -102,7 +104,7 @@ afterEach(() => {
 
 describe('the tier path on the pre-start card', () => {
 	it('draws every tier as a stop, the current one marked, with the tier line kept', async () => {
-		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2] }));
+		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2], startTier: 1 }));
 		render(PracticePage);
 		const path = await screen.findByTestId('tier-path');
 
@@ -134,7 +136,7 @@ describe('the tier path on the pre-start card', () => {
 
 	it('shows one unlock moment when a new tier has opened, then never again', async () => {
 		localStorage.setItem(TIER_SEEN_KEY, '1');
-		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2] }));
+		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2], startTier: 1 }));
 		const first = render(PracticePage);
 		expect(await screen.findByTestId('tier-path-unlocked')).toHaveTextContent(
 			'New tier open: All-key triads.'
@@ -148,7 +150,7 @@ describe('the tier path on the pre-start card', () => {
 
 	it('keeps the unlock moment for a visit that shows the path, not one that lands empty', async () => {
 		localStorage.setItem(TIER_SEEN_KEY, '1');
-		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2] }));
+		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2], startTier: 1 }));
 		getDueCardsMock.mockResolvedValueOnce([]);
 		getAllCardsMock.mockResolvedValueOnce([makeChordCard('C')]);
 		const empty = render(PracticePage);

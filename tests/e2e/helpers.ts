@@ -117,6 +117,23 @@ export async function seedStreak(page: Page, days: number): Promise<void> {
 }
 
 /**
+ * Answers the placement question ("Nothing yet", start tier 1) before the page
+ * loads, for specs that are about something other than placement and open
+ * `/practice` on an empty device. Only sets it when no level is stored, so a
+ * spec that seeds its own level keeps it.
+ */
+export async function skipPlacement(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		if (window.localStorage.getItem('music-learn:level') === null) {
+			window.localStorage.setItem(
+				'music-learn:level',
+				JSON.stringify({ currentTier: 1, unlockedTiers: [1], startTier: 1 })
+			);
+		}
+	});
+}
+
+/**
  * Exhausts today's new-card intro budget (`music-learn:intro-budget`,
  * introBudget.MAX_NEW_CARDS_PER_DAY = 10) so `/practice` never calls
  * `introduceNewCards`. Without this the page tops the deck up with fresh

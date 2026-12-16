@@ -299,11 +299,14 @@ export async function introduceNewCards(
 		}
 	}
 
-	const tier = maxTier ?? advanceTierOnMastery(existing).currentTier;
+	const level = maxTier === undefined ? advanceTierOnMastery(existing) : undefined;
+	const tier = maxTier ?? level!.currentTier;
+	// An explicitly pinned tier (tests, callers) keeps the plain curriculum order.
+	const startTier = level?.startTier ?? 1;
 
 	// Pass 1, genuinely new facts: curriculum order, tier-gated.
 	const deferKinds = new Set(options.deferKinds ?? []);
-	const teachable = introductionOrder(tier, new Set(existingByFact.keys()));
+	const teachable = introductionOrder(tier, new Set(existingByFact.keys()), startTier);
 	const walk = [
 		...teachable.filter((fact) => !deferKinds.has(fact.factKind)),
 		...teachable.filter((fact) => deferKinds.has(fact.factKind))

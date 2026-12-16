@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DESKTOP, HUBS, PHONE, SCREENSHOT_DIR } from './helpers';
+import { DESKTOP, HUBS, PHONE, SCREENSHOT_DIR, skipPlacement } from './helpers';
 
 /**
  * Automates what a browser can show of the two visual checks still owed to a
@@ -50,6 +50,7 @@ for (const [label, viewport] of [
 			page
 		}) => {
 			// app.css reserves vermilion for practice reward/warning; the nav's active item is ink fill.
+			await skipPlacement(page);
 			for (const hub of HUBS) {
 				await page.goto(hub.path);
 				await expect(page.getByRole('heading', { level: 1, name: hub.heading })).toBeVisible();

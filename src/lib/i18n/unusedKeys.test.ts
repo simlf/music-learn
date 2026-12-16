@@ -90,16 +90,16 @@ const DYNAMIC_PREFIXES: { prefix: string; site: string; note?: string }[] = [
 		prefix: 'progress.tier.',
 		site: 'ProgressStats.svelte',
 		/*
-		 * Practice Settings renders `progress.tier.${currentTier}.name`. NOTE:
-		 * the sibling `.blurb` half of this family (6 keys) is currently
-		 * unreferenced. The visible tier blurbs come from `tiers.ts` as plain
-		 * English data, not through t(), so `progress.tier.N.blurb` is dead
-		 * copy that this prefix is shielding. It is left in place
-		 * deliberately: whoever routes the blurbs through t() (which is the
-		 * fix for them being English-only today) will want them. Removing
-		 * them is a legitimate follow-up.
+		 * Practice Settings and the Practice tier control render
+		 * `progress.tier.${currentTier}.name`; the tier control also renders the
+		 * `.blurb` half.
 		 */
-		note: 'tier id 1..6, .name half is live and .blurb half is pending translation wiring'
+		note: 'tier id 1..6, .name and .blurb'
+	},
+	{
+		prefix: 'practice.placement.',
+		site: '+page.svelte',
+		note: 'placement answer key (nothing, triads, sevenths), .label and .body suffixes'
 	},
 	{ prefix: 'songs.preset.', site: 'SongManager.svelte', note: 'preset id, .note suffix' },
 	{

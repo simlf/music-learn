@@ -96,6 +96,19 @@ describe('deck', () => {
 		);
 	});
 
+	it("a triads placement (stored startTier 3) makes a fresh deck's first round a seventh-chord round, not white-key triads", async () => {
+		localStorage.setItem(
+			LEVEL_KEY,
+			JSON.stringify({ currentTier: 3, unlockedTiers: [1, 2, 3], startTier: 3 })
+		);
+		await introduceNewCards(undefined, now0);
+		const chords = (await getAllCards())
+			.map((card) => card.factId)
+			.filter((id) => id.startsWith('chord-formula:'));
+		expect(chords).toContain(chordFormulaFactId('Cmaj7'));
+		expect(chords).not.toContain(chordFormulaFactId('C'));
+	});
+
 	it('introduceNewCards follows the curriculum order across repeated calls, growing the deck incrementally', async () => {
 		const expectedOrder = introductionOrder(1).map((fact) => fact.factId);
 
