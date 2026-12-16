@@ -98,3 +98,17 @@ test.describe('screenshot capture', () => {
 		});
 	}
 });
+
+test.describe('placement on a fresh device (phone)', () => {
+	test.use({ viewport: PHONE });
+
+	test('asks what the user knows, and a triads answer lands on the pre-start card', async ({
+		page
+	}) => {
+		await page.goto('/practice');
+		await expect(page.getByTestId('practice-placement')).toBeVisible();
+		await page.getByTestId('practice-placement-triads').click();
+		await expect(page.getByTestId('practice-pre-start')).toBeVisible();
+		await expect(page.getByTestId('practice-first-run-gloss')).toBeVisible();
+	});
+});

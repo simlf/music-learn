@@ -8,7 +8,8 @@ import {
 	PHONE_LANDSCAPE,
 	PHONE_NARROW,
 	RNG_IDENTITY,
-	seedDeck
+	seedDeck,
+	skipPlacement
 } from './helpers';
 
 /**
@@ -818,6 +819,7 @@ for (const locale of ['en', 'fr']) {
 			await page.addInitScript((value) => {
 				window.localStorage.setItem('music-learn:locale', value);
 			}, locale);
+			await skipPlacement(page);
 			await page.goto('/practice');
 			await expect(page.getByTestId('practice-pre-start')).toBeVisible();
 			await exhaustIntroBudget(page);

@@ -453,7 +453,10 @@ function catchUpAtoms(introduced: ReadonlySet<string>): Set<string> {
 
 /**
  * `curriculumOrder()` truncated by the tier gate: the facts a user at
- * `maxTier` may currently be taught, in curriculum order.
+ * `maxTier` may currently be taught, in curriculum order (or, when `startTier`
+ * is above 1, in start-at-tier order: the interval atoms that the chords of
+ * every tier from `startTier` up are built from, then the facts of tier >=
+ * `startTier`, then the lower tiers).
  *
  * - Facts belonging to tiers at or below `maxTier` are teachable. This now
  *   includes every scale-degree fact (buildCurriculum): a tier-1 user meets
@@ -477,11 +480,29 @@ function catchUpAtoms(introduced: ReadonlySet<string>): Set<string> {
  */
 export function introductionOrder(
 	maxTier: TierId = LADDER[0],
-	introduced: ReadonlySet<string> = new Set()
+	introduced: ReadonlySet<string> = new Set(),
+	startTier: TierId = LADDER[0]
 ): Fact[] {
 	const ceiling: TierId = maxTier >= LAST_TIER ? BEYOND_LADDER : maxTier;
 	const catchUp = catchUpAtoms(introduced);
-	return CURRICULUM.filter(
+	const teachable = CURRICULUM.filter(
 		(entry) => entry.tier <= ceiling || catchUp.has(entry.fact.factId)
-	).map((entry) => entry.fact);
+	);
+	if (startTier <= LADDER[0]) return teachable.map((entry) => entry.fact);
+
+	// Start-at-tier: a user who placed themselves at `startTier` meets that
+	// tier's material first. Interval atoms still lead (an atom precedes every
+	// chord built from it), but only those the chords of tiers >= startTier are
+	// built from (tiers above the ceiling included); the
+	// lower tiers follow once the placed tier's facts run out.
+	const neededAtoms = new Set<string>();
+	for (const id of LADDER) {
+		if (id < startTier) continue;
+		for (const atom of intervalAtomsForTier(id)) neededAtoms.add(intervalSizeFactId(atom));
+	}
+	const isAtom = (entry: CurriculumEntry): boolean => entry.fact.factKind === 'interval-size';
+	const first = teachable.filter((entry) => isAtom(entry) && neededAtoms.has(entry.fact.factId));
+	const placed = teachable.filter((entry) => !isAtom(entry) && entry.tier >= startTier);
+	const rest = teachable.filter((entry) => !first.includes(entry) && !placed.includes(entry));
+	return [...first, ...placed, ...rest].map((entry) => entry.fact);
 }

@@ -41,6 +41,23 @@ export const practice = {
 		// number, with the remainder shown rather than hidden.
 		'practice.pre.today': '{N} TODAY',
 		'practice.pre.waiting': '{N} WAITING',
+		'practice.placement.heading': 'What do you already know?',
+		'practice.placement.hint': 'Pick the closest. You can change it any time on this page.',
+		'practice.placement.nothing.label': 'Nothing yet',
+		'practice.placement.nothing.body': 'Start with white-key major and minor triads.',
+		'practice.placement.triads.label': 'Triads',
+		'practice.placement.triads.body':
+			'Major, minor and diminished in any key. Start with maj7, m7 and 7.',
+		'practice.placement.sevenths.label': 'Triads and sevenths',
+		'practice.placement.sevenths.body':
+			'maj7, m7 and 7 in any key. Start with half-diminished and diminished sevenths.',
+		'practice.gloss.today':
+			"TODAY: the questions in this round. Finish them and today's practice is done.",
+		'practice.gloss.waiting':
+			'WAITING: cards that are due but did not fit in today\'s round. Nothing is lost: they come back in a later round, or now with Keep going at the end.',
+		'practice.tier.change': 'Change',
+		'practice.tier.label': 'TIER',
+		'practice.tier.startsTomorrow': "Today's new cards are already in. This tier's chords start with tomorrow's new cards.",
 		// Resuming a day whose target is partly spent already.
 		'practice.pre.resume': '{DONE} OF {TARGET} DONE TODAY',
 		'practice.pre.toGo': '{N} TO GO',
@@ -202,6 +219,25 @@ export const practice = {
 
 		'practice.pre.today': "{N} AUJOURD'HUI",
 		'practice.pre.waiting': '{N} EN ATTENTE',
+		'practice.placement.heading': 'Que sais-tu déjà ?',
+		'practice.placement.hint': 'Choisis le plus proche. Tu peux le changer à tout moment sur cette page.',
+		'practice.placement.nothing.label': 'Rien encore',
+		'practice.placement.nothing.body':
+			'Commence par les triades majeures et mineures sur les touches blanches.',
+		'practice.placement.triads.label': 'Les triades',
+		'practice.placement.triads.body':
+			'Majeures, mineures et diminuées dans toutes les tonalités. Commence par maj7, m7 et 7.',
+		'practice.placement.sevenths.label': 'Les triades et les septièmes',
+		'practice.placement.sevenths.body':
+			'maj7, m7 et 7 dans toutes les tonalités. Commence par les accords demi-diminués et diminués.',
+		'practice.gloss.today':
+			"AUJOURD'HUI : les questions de ce tour. Termine-les et ta pratique du jour est faite.",
+		'practice.gloss.waiting':
+			"EN ATTENTE : les cartes dues qui n'ont pas tenu dans le tour du jour. Rien n'est perdu : elles reviennent dans un prochain tour, ou tout de suite avec Continuer à la fin.",
+		'practice.tier.change': 'Changer',
+		'practice.tier.label': 'NIVEAU',
+		'practice.tier.startsTomorrow':
+			"Les nouvelles cartes du jour sont déjà arrivées. Les accords de ce niveau commencent avec les nouvelles cartes de demain.",
 		'practice.pre.resume': "{DONE} SUR {TARGET} FAITES AUJOURD'HUI",
 		'practice.pre.toGo': '{N} À FAIRE',
 		'practice.pre.onRequest': '{N} SUR DEMANDE',

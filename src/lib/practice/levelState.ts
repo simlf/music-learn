@@ -56,6 +56,14 @@ export interface LevelState {
 	 * stick instead of being undone by the next mastery check.
 	 */
 	unlockedTiers: TierId[];
+	/**
+	 * Where the user said they already are (placement, or the tier control
+	 * chosen by hand). Absent means 1. Only a choice made by hand moves it: an
+	 * earned climb goes through `setCurrentTier`, which leaves it alone, so the
+	 * facts of the placed tier are not deferred behind the tier mastery opened.
+	 * Read by `introductionOrder` to put that tier's material first.
+	 */
+	startTier?: TierId;
 }
 
 const DEFAULT_STATE: LevelState = { currentTier: 1, unlockedTiers: [1] };
@@ -70,6 +78,12 @@ function isValidState(value: unknown): value is LevelState {
 	if (
 		!Array.isArray(state.unlockedTiers) ||
 		!state.unlockedTiers.every((tier) => typeof tier === 'number' && available.includes(tier))
+	) {
+		return false;
+	}
+	if (
+		state.startTier !== undefined &&
+		(typeof state.startTier !== 'number' || !available.includes(state.startTier))
 	) {
 		return false;
 	}
@@ -99,9 +113,10 @@ function writeState(state: LevelState): void {
 }
 
 /**
- * Manual tier override (always available in Practice Settings): sets the
- * current tier and records every tier up to it as reached. Locked tiers
- * (5, 6) are ignored.
+ * Sets the current tier and records every tier up to it as reached; the
+ * primitive an earned climb uses (`advanceTierOnMastery`). A tier chosen by
+ * hand goes through `chooseStartTier`, which also records the start tier.
+ * Locked tiers (5, 6) are ignored.
  *
  * `unlockedTiers` is ADDITIVE and never shrinks, unlike the earlier version
  * that rewrote it as exactly 1..tier. Moving the current tier back DOWN is a
@@ -121,6 +136,19 @@ export function setCurrentTier(tier: TierId): LevelState {
 		currentTier: tier,
 		unlockedTiers: [...reached].sort((a, b) => a - b)
 	};
+	writeState(next);
+	return next;
+}
+
+/**
+ * A tier chosen by hand (placement answer or the Practice tier control): like
+ * `setCurrentTier`, and additionally records it as the start tier so the
+ * deck teaches this tier's chords first and the lower tiers after them.
+ */
+export function chooseStartTier(tier: TierId): LevelState {
+	const current = getLevelState();
+	if (!tierById(tier)?.available) return current;
+	const next = { ...setCurrentTier(tier), startTier: tier };
 	writeState(next);
 	return next;
 }

@@ -10,8 +10,9 @@
 	} from '$lib/practice/practiceQueue';
 	import { composeDailyRound } from '$lib/practice/dailyRound';
 	import { nameItVariantFor } from '$lib/drills/generateQuestion';
-	import { getLevelState } from '$lib/practice/levelState';
-	import type { TierId } from '$lib/practice/tiers';
+	import { chooseStartTier, getLevelState } from '$lib/practice/levelState';
+	import { remainingIntroBudget, trickleSpentToday } from '$lib/srs/introBudget';
+	import { availableTierIds, type TierId } from '$lib/practice/tiers';
 	import {
 		DAILY_TARGET,
 		answeredToday,
@@ -23,7 +24,7 @@
 		type DaySummary
 	} from '$lib/practice/dailySession';
 	import { localDateString } from '$lib/api/progress';
-	import { localStreak, recordPracticeDay } from '$lib/practice/practiceDays';
+	import { localStreak, readPracticeDays, recordPracticeDay } from '$lib/practice/practiceDays';
 	import { pickStreakLine } from '$lib/copy/streak';
 	import { getAllCards, recordGrade, type CardRecord, type Mode } from '$lib/srs/deck';
 	import { Rating, newCard } from '$lib/srs/scheduler';
@@ -64,6 +65,7 @@
 		type ChallengeId
 	} from '$lib/practice/challenges';
 	import {
+		markTierSeen,
 		takeUnlockMoment,
 		tierPath,
 		type TierPath as TierPathData
@@ -85,6 +87,7 @@
 
 	type PageState =
 		| 'loading'
+		| 'placement'
 		| 'pre-start'
 		| 'empty-no-deck'
 		| 'empty-none-due'
@@ -434,11 +437,63 @@
 		pageState = 'pre-start';
 	}
 
+	/**
+	 * The placement answers, each a start tier: nothing yet, triads, triads
+	 * and sevenths (the tier whose chords come next after what they know).
+	 */
+	const PLACEMENT_CHOICES: { key: 'nothing' | 'triads' | 'sevenths'; tier: TierId }[] = [
+		{ key: 'nothing', tier: 1 },
+		{ key: 'triads', tier: 3 },
+		{ key: 'sevenths', tier: 4 }
+	];
+
+	/** True when this device has no deck and the user has never said where they start. */
+	async function needsPlacement(): Promise<boolean> {
+		if (getLevelState().startTier !== undefined) return false;
+		const all = await getAllCards();
+		return Array.isArray(all) && all.length === 0;
+	}
+
+	async function choosePlacement(tier: TierId): Promise<void> {
+		chooseStartTier(tier);
+		markTierSeen(tier);
+		await load();
+		await refreshPath();
+	}
+
+	let tierControlOpen = $state(false);
+	let tierControlNotice = $state<string | null>(null);
+
+	/** The Practice tier control: applies at once, no confirmation, and re-plans the round. */
+	async function changeTier(tier: TierId): Promise<void> {
+		chooseStartTier(tier);
+		markTierSeen(tier);
+		const budgetBefore = remainingIntroBudget(new Date());
+		await load();
+		// Only when the reload introduced nothing AND today's intake is spent
+		// (budget used up, or an over-backlog deck whose daily trickle is
+		// used). A tier with nothing left to teach, with budget remaining,
+		// says nothing: tomorrow would not change it.
+		const now = new Date();
+		const remaining = remainingIntroBudget(now);
+		tierControlNotice =
+			remaining === budgetBefore && (remaining <= 0 || trickleSpentToday(now))
+				? t('practice.tier.startsTomorrow')
+				: null;
+		await refreshPath();
+	}
+
 	async function load(): Promise<void> {
 		pageState = 'loading';
 		seededCount = 0;
 		isPlaythrough = false;
 		try {
+			// Before the one-shot seed channels are drained: asking first
+			// destroys nothing, whereas load() past this point consumes them.
+			if (await needsPlacement()) {
+				pageState = 'placement';
+				return;
+			}
 			const playthrough = consumeSongPlaythrough();
 			if (playthrough !== null) {
 				await loadPlaythrough(playthrough);
@@ -1078,6 +1133,26 @@
 		<p class="text-label mt-6 font-mono uppercase" data-testid="practice-loading">
 			{t('recall.state.loading')}
 		</p>
+	{:else if pageState === 'placement'}
+		<div class="mt-6" data-testid="practice-placement">
+			<p class="text-heading font-bold">{t('practice.placement.heading')}</p>
+			<p class="text-body mt-2">{t('practice.placement.hint')}</p>
+			<div class="mt-4 flex flex-col gap-4">
+				{#each PLACEMENT_CHOICES as choice (choice.key)}
+					<div>
+						<Button
+							type="button"
+							variant="ghost"
+							data-testid={`practice-placement-${choice.key}`}
+							onclick={() => void choosePlacement(choice.tier)}
+						>
+							{t(`practice.placement.${choice.key}.label`)}
+						</Button>
+						<p class="text-body text-muted mt-1">{t(`practice.placement.${choice.key}.body`)}</p>
+					</div>
+				{/each}
+			</div>
+		</div>
 	{:else if pageState === 'empty-no-deck'}
 		<div class="mt-6" data-testid="practice-empty-no-deck">
 			<p class="text-heading font-bold">{t('practice.empty.no-deck.heading')}</p>
@@ -1127,6 +1202,48 @@
 					<p class="text-label text-muted mt-1 font-mono uppercase" data-testid="practice-tier-line">
 						{t('progress.settings.tierPrefix')} {currentTier} · {t(`progress.tier.${currentTier}.name`)}
 					</p>
+				{/if}
+				<div class="mt-2">
+					<Button
+						type="button"
+						variant="ghost"
+						data-testid="practice-tier-change"
+						aria-expanded={tierControlOpen}
+						onclick={() => (tierControlOpen = !tierControlOpen)}
+					>
+						{t('practice.tier.change')}
+					</Button>
+				</div>
+				{#if tierControlOpen}
+					<div class="mt-2" data-testid="practice-tier-control">
+						<p class="text-label font-mono uppercase">{t('practice.tier.label')}</p>
+						<div class="mt-2 flex flex-wrap gap-2">
+							{#each availableTierIds() as id (id)}
+								<Button
+									type="button"
+									variant={id === currentTier ? 'primary' : 'ghost'}
+									aria-label={t('progress.settings.setTierAria').replace('{N}', String(id))}
+									aria-pressed={id === currentTier}
+									onclick={() => void changeTier(id)}
+								>
+									{id}
+								</Button>
+							{/each}
+						</div>
+						<p class="text-body mt-2 font-bold">{t(`progress.tier.${currentTier}.name`)}</p>
+						<p class="text-body text-muted">{t(`progress.tier.${currentTier}.blurb`)}</p>
+						{#if tierControlNotice}
+							<p class="text-body mt-1" data-testid="practice-tier-notice">{tierControlNotice}</p>
+						{/if}
+					</div>
+				{/if}
+				{#if readPracticeDays().length === 0}
+					<div class="mt-4" data-testid="practice-first-run-gloss">
+						<p class="text-body text-muted">{t('practice.gloss.today')}</p>
+						{#if waiting > 0}
+							<p class="text-body text-muted mt-1">{t('practice.gloss.waiting')}</p>
+						{/if}
+					</div>
 				{/if}
 			{/if}
 

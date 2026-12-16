@@ -7,6 +7,7 @@ import {
 	MASTERY_DAY_COUNT,
 	TIER_MASTERY_PERCENT,
 	getLevelState,
+	chooseStartTier,
 	setCurrentTier,
 	tierMastered,
 	earnedTier,
@@ -262,5 +263,33 @@ describe('advanceTierOnMastery (the introduceNewCards hook)', () => {
 	it('honours a manual jump ahead: mastery of a lower tier never pulls the tier back down', () => {
 		setCurrentTier(4);
 		expect(advanceTierOnMastery(masteredTierCards(1)).currentTier).toBe(4);
+	});
+});
+
+describe('chooseStartTier (placement and the Practice tier control)', () => {
+	it('sets the tier, records 1..tier as reached and remembers the start tier', () => {
+		const state = chooseStartTier(3);
+		expect(state.currentTier).toBe(3);
+		expect(state.unlockedTiers).toEqual([1, 2, 3]);
+		expect(getLevelState().startTier).toBe(3);
+	});
+
+	it('is left alone by an earned climb, which only moves currentTier', () => {
+		chooseStartTier(3);
+		const cards = [...masteredTierCards(3)];
+		expect(advanceTierOnMastery(cards).currentTier).toBe(4);
+		expect(getLevelState().startTier).toBe(3);
+	});
+
+	it('treats an invalid stored startTier as corrupt and falls back to tier 1', () => {
+		localStorage.setItem(
+			LEVEL_KEY,
+			JSON.stringify({ currentTier: 3, unlockedTiers: [1, 2, 3], startTier: 99 })
+		);
+		expect(getLevelState()).toEqual({ currentTier: 1, unlockedTiers: [1] });
+	});
+
+	it('has no startTier on a state that never chose one', () => {
+		expect(getLevelState().startTier).toBeUndefined();
 	});
 });

@@ -122,6 +122,8 @@ async function startRound(): Promise<void> {
 
 beforeEach(() => {
 	localStorage.clear();
+	// Placement is asked of a device with an empty deck and no start tier; these tests are not about it.
+	localStorage.setItem('music-learn:level', JSON.stringify({ currentTier: 1, unlockedTiers: [1], startTier: 1 }));
 	introduceNewCardsMock.mockReset();
 	getDueCardsMock.mockReset().mockResolvedValue([makeDm7Card()]);
 	getAllCardsMock.mockReset().mockResolvedValue([makeDm7Card()]);

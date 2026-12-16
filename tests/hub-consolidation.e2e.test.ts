@@ -124,9 +124,13 @@ let currentTier = 1;
 vi.mock('$lib/practice/levelState', () => ({
 	getLevelState: () => ({
 		currentTier,
-		unlockedTiers: [1, 2, 3, 4].filter((id) => id <= currentTier)
+		unlockedTiers: [1, 2, 3, 4].filter((id) => id <= currentTier),
+		startTier: 1
 	}),
 	setCurrentTier: (tier: number) => {
+		currentTier = tier;
+	},
+	chooseStartTier: (tier: number) => {
 		currentTier = tier;
 	}
 }));
@@ -183,6 +187,8 @@ function clickKey(letter: string) {
 
 beforeEach(() => {
 	localStorage.clear();
+	// Placement is asked of a device with an empty deck and no start tier; these tests are not about it.
+	localStorage.setItem('music-learn:level', JSON.stringify({ currentTier: 1, unlockedTiers: [1], startTier: 1 }));
 	resetStatsCache();
 	storedToken = '';
 	currentTier = 1;

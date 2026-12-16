@@ -72,6 +72,16 @@ function readSeen(): number | null {
 	}
 }
 
+/**
+ * Marks `tier` as already seen, so a tier chosen by hand never gets the "New
+ * tier open" celebration: only an earned tier is celebrated.
+ */
+export function markTierSeen(tier: TierId): void {
+	// Never lowers the key: it holds the highest tier ever shown.
+	const seen = readSeen();
+	if (seen === null || tier > seen) writeSeen(tier);
+}
+
 function writeSeen(tier: TierId): void {
 	try {
 		localStorage.setItem(TIER_SEEN_KEY, JSON.stringify(tier));
