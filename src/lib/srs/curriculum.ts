@@ -454,8 +454,9 @@ function catchUpAtoms(introduced: ReadonlySet<string>): Set<string> {
 /**
  * `curriculumOrder()` truncated by the tier gate: the facts a user at
  * `maxTier` may currently be taught, in curriculum order (or, when `startTier`
- * is above 1, in start-at-tier order: the interval atoms the start tier's
- * chords need, then the facts of tier >= `startTier`, then the lower tiers).
+ * is above 1, in start-at-tier order: the interval atoms that the chords of
+ * every tier from `startTier` up are built from, then the facts of tier >=
+ * `startTier`, then the lower tiers).
  *
  * - Facts belonging to tiers at or below `maxTier` are teachable. This now
  *   includes every scale-degree fact (buildCurriculum): a tier-1 user meets
@@ -491,7 +492,8 @@ export function introductionOrder(
 
 	// Start-at-tier: a user who placed themselves at `startTier` meets that
 	// tier's material first. Interval atoms still lead (an atom precedes every
-	// chord built from it), but only those the start tier's chords need; the
+	// chord built from it), but only those the chords of tiers >= startTier are
+	// built from (tiers above the ceiling included); the
 	// lower tiers follow once the placed tier's facts run out.
 	const neededAtoms = new Set<string>();
 	for (const id of LADDER) {

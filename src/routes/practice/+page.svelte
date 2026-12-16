@@ -11,7 +11,7 @@
 	import { composeDailyRound } from '$lib/practice/dailyRound';
 	import { nameItVariantFor } from '$lib/drills/generateQuestion';
 	import { chooseStartTier, getLevelState } from '$lib/practice/levelState';
-	import { remainingIntroBudget } from '$lib/srs/introBudget';
+	import { remainingIntroBudget, trickleSpentToday } from '$lib/srs/introBudget';
 	import { availableTierIds, type TierId } from '$lib/practice/tiers';
 	import {
 		DAILY_TARGET,
@@ -470,10 +470,16 @@
 		markTierSeen(tier);
 		const budgetBefore = remainingIntroBudget(new Date());
 		await load();
-		// Nothing introduced by this reload (budget spent, or an over-backlog
-		// deck whose daily trickle is already used) leaves the budget untouched.
+		// Only when the reload introduced nothing AND today's intake is spent
+		// (budget used up, or an over-backlog deck whose daily trickle is
+		// used). A tier with nothing left to teach, with budget remaining,
+		// says nothing: tomorrow would not change it.
+		const now = new Date();
+		const remaining = remainingIntroBudget(now);
 		tierControlNotice =
-			remainingIntroBudget(new Date()) === budgetBefore ? t('practice.tier.startsTomorrow') : null;
+			remaining === budgetBefore && (remaining <= 0 || trickleSpentToday(now))
+				? t('practice.tier.startsTomorrow')
+				: null;
 		await refreshPath();
 	}
 

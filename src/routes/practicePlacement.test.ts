@@ -37,9 +37,11 @@ vi.mock('$lib/practice/practiceQueue', async (importOriginal) => {
 });
 
 const remainingIntroBudgetMock = vi.fn();
+const trickleSpentTodayMock = vi.fn();
 vi.mock('$lib/srs/introBudget', () => ({
 	remainingIntroBudget: (...args: unknown[]) => remainingIntroBudgetMock(...args),
-	consumeIntroBudget: vi.fn()
+	consumeIntroBudget: vi.fn(),
+	trickleSpentToday: (...args: unknown[]) => trickleSpentTodayMock(...args)
 }));
 
 vi.mock('$lib/practice/answerTelemetry', () => ({ recordPracticeAnswer: vi.fn() }));
@@ -72,6 +74,7 @@ beforeEach(() => {
 	getDueCardsMock.mockReset().mockResolvedValue([]);
 	getAllCardsMock.mockReset().mockResolvedValue([]);
 	remainingIntroBudgetMock.mockReset().mockReturnValue(10);
+	trickleSpentTodayMock.mockReset().mockReturnValue(false);
 });
 
 afterEach(() => {
@@ -177,6 +180,7 @@ describe('tier control on Practice', () => {
 
 	it('says so too when budget remains but the reload introduced nothing (over-backlog trickle spent)', async () => {
 		remainingIntroBudgetMock.mockReturnValue(9);
+		trickleSpentTodayMock.mockReturnValue(true);
 		const { default: PracticePage } = await import('./practice/+page.svelte');
 		render(PracticePage);
 		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
@@ -184,6 +188,23 @@ describe('tier control on Practice', () => {
 			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 4' })
 		);
 		expect(await screen.findByTestId('practice-tier-notice')).toBeInTheDocument();
+	});
+
+	it('says nothing when budget remains and the chosen tier simply has nothing new to teach', async () => {
+		remainingIntroBudgetMock.mockReturnValue(10);
+		const { default: PracticePage } = await import('./practice/+page.svelte');
+		render(PracticePage);
+		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
+		await fireEvent.click(
+			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 2' })
+		);
+		await waitFor(() => expect(getLevelState().currentTier).toBe(2));
+		await waitFor(() =>
+			expect(
+				within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 2' })
+			).toHaveAttribute('aria-pressed', 'true')
+		);
+		expect(screen.queryByTestId('practice-tier-notice')).not.toBeInTheDocument();
 	});
 
 	it('shows no notice when the reload did introduce new cards', async () => {
