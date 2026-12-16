@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newCard } from '$lib/srs/scheduler';
@@ -204,6 +205,9 @@ describe('tier control on Practice', () => {
 				within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 2' })
 			).toHaveAttribute('aria-pressed', 'true')
 		);
+		// The notice is set in the continuation after load(); flush it before asserting absence.
+		await tick();
+		await tick();
 		expect(screen.queryByTestId('practice-tier-notice')).not.toBeInTheDocument();
 	});
 
@@ -223,6 +227,9 @@ describe('tier control on Practice', () => {
 				within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 3' })
 			).toHaveAttribute('aria-pressed', 'true')
 		);
+		// The notice is set in the continuation after load(); flush it before asserting absence.
+		await tick();
+		await tick();
 		expect(screen.queryByTestId('practice-tier-notice')).not.toBeInTheDocument();
 	});
 
