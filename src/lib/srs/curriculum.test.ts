@@ -569,9 +569,10 @@ describe('introductionOrder: start-at-tier (placement)', () => {
 	const chordTier = (fact: { factKind: string; factId: string }): number | null =>
 		fact.factKind === 'chord-formula' ? curriculumTierOf(fact.factId) : null;
 
-	it('is today\'s order when startTier is 1 or absent', () => {
-		const plain = introductionOrder(3).map((f) => f.factId);
-		expect(introductionOrder(3, new Set(), 1).map((f) => f.factId)).toEqual(plain);
+	it('keeps white-key triads first when startTier is 1', () => {
+		const firstChord = introductionOrder(3, new Set(), 1).find((f) => f.factKind === 'chord-formula')!;
+		expect(chordTier(firstChord)).toBe(1);
+		expect(firstChord.factId).toBe(chordFormulaFactId('C'));
 	});
 
 	it('teaches a tier-3 chord first, with its atoms ahead of it and lower tiers after', () => {

@@ -113,9 +113,10 @@ function writeState(state: LevelState): void {
 }
 
 /**
- * Manual tier override (always available in Practice Settings): sets the
- * current tier and records every tier up to it as reached. Locked tiers
- * (5, 6) are ignored.
+ * Sets the current tier and records every tier up to it as reached; the
+ * primitive an earned climb uses (`advanceTierOnMastery`). A tier chosen by
+ * hand goes through `chooseStartTier`, which also records the start tier.
+ * Locked tiers (5, 6) are ignored.
  *
  * `unlockedTiers` is ADDITIVE and never shrinks, unlike the earlier version
  * that rewrote it as exactly 1..tier. Moving the current tier back DOWN is a

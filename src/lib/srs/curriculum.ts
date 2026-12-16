@@ -453,7 +453,9 @@ function catchUpAtoms(introduced: ReadonlySet<string>): Set<string> {
 
 /**
  * `curriculumOrder()` truncated by the tier gate: the facts a user at
- * `maxTier` may currently be taught, in curriculum order.
+ * `maxTier` may currently be taught, in curriculum order (or, when `startTier`
+ * is above 1, in start-at-tier order: the interval atoms the start tier's
+ * chords need, then the facts of tier >= `startTier`, then the lower tiers).
  *
  * - Facts belonging to tiers at or below `maxTier` are teachable. This now
  *   includes every scale-degree fact (buildCurriculum): a tier-1 user meets

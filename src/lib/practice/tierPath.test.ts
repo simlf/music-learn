@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newCard } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
-import { TIER_SEEN_KEY, takeUnlockMoment, tierPath } from './tierPath';
+import { TIER_SEEN_KEY, markTierSeen, takeUnlockMoment, tierPath } from './tierPath';
 import { itemsForTier } from './tiers';
 
 const NOW = new Date('2026-10-26T12:00:00Z');
@@ -78,5 +78,15 @@ describe('takeUnlockMoment', () => {
 		expect(takeUnlockMoment(3)).toBe(3);
 		expect(takeUnlockMoment(1)).toBeNull();
 		expect(takeUnlockMoment(3)).toBeNull();
+	});
+});
+
+describe('markTierSeen', () => {
+	it('never lowers the highest tier ever shown', () => {
+		markTierSeen(4);
+		markTierSeen(2);
+		expect(localStorage.getItem(TIER_SEEN_KEY)).toBe('4');
+		markTierSeen(5);
+		expect(localStorage.getItem(TIER_SEEN_KEY)).toBe('5');
 	});
 });

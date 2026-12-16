@@ -468,9 +468,12 @@
 	async function changeTier(tier: TierId): Promise<void> {
 		chooseStartTier(tier);
 		markTierSeen(tier);
-		const budgetSpent = remainingIntroBudget(new Date()) <= 0;
-		tierControlNotice = budgetSpent ? t('practice.tier.startsTomorrow') : null;
+		const budgetBefore = remainingIntroBudget(new Date());
 		await load();
+		// Nothing introduced by this reload (budget spent, or an over-backlog
+		// deck whose daily trickle is already used) leaves the budget untouched.
+		tierControlNotice =
+			remainingIntroBudget(new Date()) === budgetBefore ? t('practice.tier.startsTomorrow') : null;
 		await refreshPath();
 	}
 

@@ -47,13 +47,14 @@ const setCurrentTierMock = vi.fn((tier: number) => {
 	currentTier = tier;
 	return { currentTier, unlockedTiers: [1, 2, 3, 4].filter((id) => id <= tier) };
 });
+const chooseStartTierMock = vi.fn((tier: number) => setCurrentTierMock(tier));
 vi.mock('$lib/practice/levelState', () => ({
 	getLevelState: () => ({
 		currentTier,
 		unlockedTiers: [1, 2, 3, 4].filter((id) => id <= currentTier)
 	}),
 	setCurrentTier: (tier: number) => setCurrentTierMock(tier),
-	chooseStartTier: (tier: number) => setCurrentTierMock(tier)
+	chooseStartTier: (tier: number) => chooseStartTierMock(tier)
 }));
 
 let soundOn = true;

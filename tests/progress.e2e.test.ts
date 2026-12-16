@@ -41,13 +41,14 @@ const setCurrentTierMock = vi.fn((tier: number) => {
 	currentTier = tier;
 	return { currentTier, unlockedTiers: [1, 2, 3, 4].filter((id) => id <= tier) };
 });
+const chooseStartTierMock = vi.fn((tier: number) => setCurrentTierMock(tier));
 vi.mock('$lib/practice/levelState', () => ({
 	getLevelState: () => ({
 		currentTier,
 		unlockedTiers: [1, 2, 3, 4].filter((id) => id <= currentTier)
 	}),
 	setCurrentTier: (tier: number) => setCurrentTierMock(tier),
-	chooseStartTier: (tier: number) => setCurrentTierMock(tier)
+	chooseStartTier: (tier: number) => chooseStartTierMock(tier)
 }));
 
 let soundOn = true;
@@ -382,7 +383,7 @@ describe('practice settings section (Track B)', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Set tier 3' }));
 
-		expect(setCurrentTierMock).toHaveBeenCalledWith(3);
+		expect(chooseStartTierMock).toHaveBeenCalledWith(3);
 		expect(screen.getByTestId('current-tier-line')).toHaveTextContent(
 			'TIER 3: THE BIG THREE SEVENTHS'
 		);

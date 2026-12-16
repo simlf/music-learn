@@ -77,7 +77,9 @@ function readSeen(): number | null {
  * tier open" celebration: only an earned tier is celebrated.
  */
 export function markTierSeen(tier: TierId): void {
-	writeSeen(tier);
+	// Never lowers the key: it holds the highest tier ever shown.
+	const seen = readSeen();
+	if (seen === null || tier > seen) writeSeen(tier);
 }
 
 function writeSeen(tier: TierId): void {

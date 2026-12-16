@@ -175,6 +175,36 @@ describe('tier control on Practice', () => {
 		expect(screen.queryByTestId('tier-path-unlocked')).not.toBeInTheDocument();
 	});
 
+	it('says so too when budget remains but the reload introduced nothing (over-backlog trickle spent)', async () => {
+		remainingIntroBudgetMock.mockReturnValue(9);
+		const { default: PracticePage } = await import('./practice/+page.svelte');
+		render(PracticePage);
+		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
+		await fireEvent.click(
+			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 4' })
+		);
+		expect(await screen.findByTestId('practice-tier-notice')).toBeInTheDocument();
+	});
+
+	it('shows no notice when the reload did introduce new cards', async () => {
+		remainingIntroBudgetMock.mockReturnValueOnce(10).mockReturnValue(10);
+		const { default: PracticePage } = await import('./practice/+page.svelte');
+		render(PracticePage);
+		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
+		// The budget drops across the reload that introduces.
+		remainingIntroBudgetMock.mockReset().mockReturnValueOnce(10).mockReturnValue(0);
+		await fireEvent.click(
+			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 3' })
+		);
+		await waitFor(() => expect(getLevelState().currentTier).toBe(3));
+		await waitFor(() =>
+			expect(
+				within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 3' })
+			).toHaveAttribute('aria-pressed', 'true')
+		);
+		expect(screen.queryByTestId('practice-tier-notice')).not.toBeInTheDocument();
+	});
+
 	it('says plainly that the tier starts tomorrow when today\'s intake is spent', async () => {
 		remainingIntroBudgetMock.mockReturnValue(0);
 		const { default: PracticePage } = await import('./practice/+page.svelte');
