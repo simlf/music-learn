@@ -6,8 +6,11 @@
 # user (T-08-SC mitigation).
 
 # Pin by tag plus sha256 digest, not `node:latest` (supply-chain hardening,
-# T-08-SC); Renovate keeps the digest current.
-FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS build
+# T-08-SC); Renovate keeps the digest current. Declared once so both stages
+# below share one pin.
+ARG NODE_IMAGE=node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+
+FROM ${NODE_IMAGE} AS build
 
 # better-sqlite3 needs a native build toolchain at npm install time.
 RUN apt-get update \
@@ -23,7 +26,7 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 
-FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS runtime
+FROM ${NODE_IMAGE} AS runtime
 
 WORKDIR /app
 
