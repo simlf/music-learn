@@ -208,7 +208,9 @@ jobs:
           # that deploys never refresh, and sudo drops the caller's
           # environment, so both image references reach compose as an
           # override file on stdin. The last line prints each container's
-          # image reference, which ends in @sha256:<digest> once pinned.
+          # image as docker ps reports it, which ends in @sha256:<digest> once
+          # pinned; compose ps would show the requested reference even where
+          # docker ps does not.
           script: |
             set -e
             cd ~/music-learn
@@ -221,7 +223,7 @@ jobs:
             sudo docker logout ghcr.io
             compose up -d
             sudo docker image prune -f
-            compose ps --format '{{.Name}} {{.Image}}'
+            sudo docker ps --filter label=com.docker.compose.project=music-learn --format '{{.Names}} {{.Image}}'
         env:
           API_IMAGE: ${{ env.IMAGE_API }}@${{ needs.build-push.outputs.api_digest }}
           WEB_IMAGE: ${{ env.IMAGE_WEB }}@${{ needs.build-push.outputs.web_digest }}
