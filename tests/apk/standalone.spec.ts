@@ -26,7 +26,7 @@ test('deep links render their route from the index.html fallback', async ({ page
 	await expect(page.getByTestId('masthead')).toBeVisible();
 	await expect(page).toHaveURL(/\/practice$/);
 	await page.goto('/homework?book=rhythm&page=12&ex=65');
-	await expect(page.getByTestId('homework-exercise-title')).toHaveText('PDF page 12, exercise 65');
+	await expect(page.getByTestId('homework-exercise-title')).toHaveText('p.12 · No.65');
 });
 
 test('works with no server: no request leaves the app, no sync UI', async ({ page }) => {
