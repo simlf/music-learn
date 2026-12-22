@@ -125,6 +125,12 @@ Put `IMAGE_TAG` on the `sudo` command line: `sudo` drops variables exported
 in the shell, and the compose file falls back to `:latest` without it. A
 rollback runs the old images by tag, not by digest, until the next deploy.
 
+Any other manual `pull` or `up` on the VM, such as after editing `.env`, needs
+`IMAGE_TAG=<sha of the commit to run>` on the `sudo` line too. Deploys pull by
+digest and never move the VM's local `:latest`, so an `up` without it
+recreates both containers from whatever `:latest` the VM last pulled, an older
+build.
+
 ## TLS / HTTPS
 
 The stack itself speaks plain HTTP; the `web` container is bound to loopback
