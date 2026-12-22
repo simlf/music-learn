@@ -95,6 +95,11 @@ jobs:
     permissions:
       contents: read
       packages: write
+    # The deploy runs exactly these pushes by digest, never a tag that a later
+    # build can move.
+    outputs:
+      api_digest: ${{ steps.api.outputs.digest }}
+      web_digest: ${{ steps.web.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -110,6 +115,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push API image
+        id: api
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: ./server
@@ -120,6 +126,7 @@ jobs:
             ${{ env.IMAGE_API }}:${{ github.sha }}
 
       - name: Build and push web image
+        id: web
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
@@ -160,6 +167,22 @@ jobs:
           fi
           echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
 
+      # Fails before the server is reached: an empty digest would make compose
+      # reject the reference only after the login, and then the failure step
+      # below would prune every unused image on the server.
+      - name: Check the built image digests
+        if: steps.newest.outputs.deploy == 'true'
+        env:
+          API_DIGEST: ${{ needs.build-push.outputs.api_digest }}
+          WEB_DIGEST: ${{ needs.build-push.outputs.web_digest }}
+        run: |
+          for digest in "$API_DIGEST" "$WEB_DIGEST"; do
+            if ! [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error::build-push gave no usable image digest: '$digest'"
+              exit 1
+            fi
+          done
+
       # SSH on the server is reachable only from the tailnet, so the runner
       # joins it as an ephemeral node for this job. Needs secrets
       # TS_OAUTH_CLIENT_ID and TS_OAUTH_SECRET from a Tailscale OAuth client
@@ -180,17 +203,29 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           port: ${{ secrets.SSH_PORT }}
           key: ${{ secrets.SSH_KEY }}
-          envs: IMAGE_TAG,GHCR_USER,GHCR_TOKEN
+          envs: API_IMAGE,WEB_IMAGE,GHCR_USER,GHCR_TOKEN
+          # The VM's docker-compose.prod.yml is a copy made by hand at setup
+          # that deploys never refresh, and sudo drops the caller's
+          # environment, so both image references reach compose as an
+          # override file on stdin. The last line prints each container's
+          # image as the daemon lists it, ending in @sha256:<digest> once
+          # pinned. Without --no-trunc docker ps cuts the digest off.
           script: |
             set -e
             cd ~/music-learn
+            compose() {
+              printf 'services:\n  api:\n    image: "%s"\n  web:\n    image: "%s"\n' "$API_IMAGE" "$WEB_IMAGE" \
+                | sudo docker compose -f docker-compose.prod.yml -f - "$@"
+            }
             echo "$GHCR_TOKEN" | sudo docker login ghcr.io -u "$GHCR_USER" --password-stdin
-            sudo docker compose -f docker-compose.prod.yml pull
+            compose pull
             sudo docker logout ghcr.io
-            sudo docker compose -f docker-compose.prod.yml up -d
+            compose up -d
             sudo docker image prune -f
+            sudo docker ps --no-trunc --filter label=com.docker.compose.project=music-learn --format '{{.Names}} {{.Image}}'
         env:
-          IMAGE_TAG: ${{ github.sha }}
+          API_IMAGE: ${{ env.IMAGE_API }}@${{ needs.build-push.outputs.api_digest }}
+          WEB_IMAGE: ${{ env.IMAGE_WEB }}@${{ needs.build-push.outputs.web_digest }}
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
