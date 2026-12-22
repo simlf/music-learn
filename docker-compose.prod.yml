@@ -1,6 +1,9 @@
 # Production stack for infrabox667. Images are pulled from GHCR (built by
-# .github/workflows/deploy.yml), not built on the VM. The api service is not
-# published to the host; it is reached only via the web container's /api proxy.
+# .github/workflows/deploy.yml), not built on the VM. Deploys override both
+# image lines with the digests they just pushed; the ${IMAGE_TAG:-latest}
+# fallback serves manual runs and rollbacks (docs/DEPLOY.md). The api service is
+# not published to the host; it is reached only via the web container's /api
+# proxy.
 services:
   api:
     image: ghcr.io/simlf/music-learn-api:${IMAGE_TAG:-latest}

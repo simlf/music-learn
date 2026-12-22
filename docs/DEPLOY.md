@@ -60,6 +60,8 @@ VM.
    Symptom if skipped: the api container restarts in a loop with a
    `SQLITE_CANTOPEN` / EACCES error on `/data/music-learn.db`.
 2. Copy `docker-compose.prod.yml` from the repo into `~/music-learn/`.
+   Deploys never refresh this copy, so copy it again by hand whenever the
+   file changes. They override only its two `image:` lines.
 3. Create `~/music-learn/.env`:
    ```
    API_TOKEN=<your-shared-secret>
@@ -102,9 +104,11 @@ The `deploy` workflow triggers two ways:
 
 Either way it runs the gate (root tests, `svelte-check`, server tests), builds
 and pushes both `linux/arm64` images, then redeploys the VM with
-`docker compose pull` + `up -d`. The gate is skipped only when the merge
-commit's tree is identical to the PR head that already passed the `test`
-check. Every run first waits 10 minutes in the `main-debounce` environment,
+`docker compose pull` + `up -d`. The VM runs each image by the digest that
+same run pushed (`image@sha256:...`), never by a tag a later build can move,
+and the deploy log ends with each container's image reference. The gate is
+skipped only when the merge commit's tree is identical to the PR head that
+already passed the `test` check. Every run first waits 10 minutes in the `main-debounce` environment,
 where a newer merge cancels it; see [CI cost](../README.md#ci-cost).
 
 ## Rollback
@@ -117,7 +121,8 @@ sudo IMAGE_TAG=<old-sha> docker compose -f docker-compose.prod.yml up -d
 sudo docker logout ghcr.io
 ```
 Put `IMAGE_TAG` on the `sudo` command line: `sudo` drops variables exported
-in the shell, and the compose file falls back to `:latest` without it.
+in the shell, and the compose file falls back to `:latest` without it. A
+rollback runs the old images by tag, not by digest, until the next deploy.
 
 ## TLS / HTTPS
 
