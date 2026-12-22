@@ -21,7 +21,7 @@
 	},
 	"devDependencies": {
 		"@capacitor/android": "8.6.3",
-		"@capacitor/cli": "8.6.3",
+		"@capacitor/cli": "8.7.2",
 		"@capacitor/core": "8.6.3",
 		"@playwright/test": "^1.62.0",
 		"@sveltejs/adapter-static": "^4.0.1",
