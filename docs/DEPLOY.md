@@ -108,8 +108,9 @@ and pushes both `linux/arm64` images, then redeploys the VM with
 same run pushed (`image@sha256:...`), never by a tag a later build can move,
 and the deploy log ends with each container's image reference. The gate is
 skipped only when the merge commit's tree is identical to the PR head that
-already passed the `test` check. Every run first waits 10 minutes in the `main-debounce` environment,
-where a newer merge cancels it; see [CI cost](../README.md#ci-cost).
+already passed the `test` check. Every run first waits 10 minutes in the
+`main-debounce` environment, where a newer merge cancels it; see
+[CI cost](../README.md#ci-cost).
 
 ## Rollback
 
