@@ -765,14 +765,17 @@
 	 * decide how marks combine:
 	 *
 	 * - The four interval-colour fills (`--{role}`) are reserved: the selected
-	 *   hatch, the wrong fill and the ghost hatch apply only to a key with no
-	 *   role, so a revealed chord tone is never grey or hatched.
+	 *   hatch, the `wrongLetters` fill and the ghost hatch apply only to a key
+	 *   with no role, so a revealed chord tone is never grey or hatched. The one
+	 *   exception is `flashWrongKey`'s brief wrong flash, which lands on any
+	 *   key: re-tapping an already-earned, role-lit key out of turn flashes it.
 	 * - Pending, pulse and stamped only ever touch a role-lit key (stamped also
 	 *   a wrong one), and the press cue, focus ring and bass ring layer on top of
 	 *   anything.
-	 * - Pressed, flashWrongKey and pending compare letter AND octave, so a
-	 *   same-letter key in the other octave is unaffected; ghost, focus and bass
-	 *   compare by chroma and octave (`namesKey`).
+	 * - Pressed and flashWrongKey compare letter AND octave, so a same-letter
+	 *   key in the other octave is unaffected; pending does too, except on a
+	 *   one-octave board (see below); ghost, focus and bass compare by chroma
+	 *   and octave (`namesKey`).
 	 */
 	function keyMarks(key: BoardKey) {
 		const role = key.note?.role;
@@ -1200,8 +1203,11 @@
 	/*
 	 * Wrong-answer feedback fill (Sketch 001 Variant A): the user's extra,
 	 * non-chord notes at reveal time. Mutually exclusive with the four
-	 * interval-role fills above (wrongClass only applies when there is no
-	 * role), so a wrong key never fights with a colored one.
+	 * interval-role fills above (`keyMarks` adds the `wrongLetters` fill only
+	 * when there is no role), so a wrong key never fights with a colored one.
+	 * `flashWrongKey`'s brief flash is not role-gated: because this rule comes
+	 * after the role fills, it briefly covers an earned key re-tapped out of
+	 * turn.
 	 */
 	.piano-keyboard__key--wrong {
 		background-color: var(--color-wrong);
@@ -1342,7 +1348,7 @@
 	 * a diagonal ink hatch at low opacity plus a tiny mono marker ("R"/"5"),
 	 * deliberately NOT the gray `--wrong` fill (that treatment reads as an
 	 * error) — a ghost key means "allowed but not required." Mutually
-	 * exclusive with the four reserved interval-color fills (`ghostClass`'s
+	 * exclusive with the four reserved interval-color fills (`keyMarks`'s
 	 * `!role` guard, mirroring `.piano-keyboard__key--selected` above). No
 	 * `position` override here (UAT bug B fix): the base `.piano-keyboard__key`
 	 * rule is already `position: absolute`, which is itself a valid
@@ -1481,7 +1487,7 @@
 	 * Bass emphasis (Phase 35, INV-01): a neutral ink ring + "B" badge marking
 	 * which of the chord's already-colored keys is the bass. LOCKED CSS from
 	 * counting-hint-grammar.md, mirroring the `data-ghost`/`::after` idiom
-	 * above. Deliberately NOT role-gated (see `bassHintClass`) - layers on top
+	 * above. Deliberately NOT role-gated (see `keyMarks`) - layers on top
 	 * of a role fill, a ghost hatch, or a plain key. Neutral ink only, never a
 	 * role color or vermilion.
 	 */
@@ -1510,7 +1516,7 @@
 	 * landed, so a fat-finger tap on glass is instantly confirmable. Additive
 	 * to every treatment above - the interval-color/wrong fills, the
 	 * selected-hatch, and the stamp-in reveal - never replacing any of them,
-	 * since `pressedClass` is concatenated alongside those classes rather than
+	 * since `keyMarks` adds the pressed class alongside those classes rather than
 	 * gated behind an `!role`/`!selected` check. Disabled under
 	 * prefers-reduced-motion (D-11); the `transition` above still applies so
 	 * the class can be added/removed without a visible flash.
