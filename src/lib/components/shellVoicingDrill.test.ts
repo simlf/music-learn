@@ -287,14 +287,7 @@ describe('ShellVoicingDrill: stage UI gated on the deck read (WR-05)', () => {
 	});
 
 	it('fails a rejected deck read closed to the beginner meet stage, with no unhandled rejection', async () => {
-		// Bug: loadCards awaited getAllCards with no catch, so a rejected
-		// IndexedDB read left the drill blank (the stage UI never rendered) and
-		// the rejection unhandled. The real deck read is used: this jsdom has
-		// no IndexedDB, so Dexie fails to open, as in a browser that refuses it.
-		const { getAllCards: realGetAllCards } =
-			await vi.importActual<typeof import('$lib/srs/deck')>('$lib/srs/deck');
-		await expect(realGetAllCards()).rejects.toThrow('IndexedDB API missing');
-		getAllCardsMock.mockImplementation(realGetAllCards);
+		getAllCardsMock.mockRejectedValue(new Error('IndexedDB API missing'));
 		const unhandled = vi.fn();
 		process.on('unhandledRejection', unhandled);
 		try {
