@@ -1,4 +1,5 @@
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BuildSession from './BuildSession.svelte';
 import { setLocale } from '$lib/i18n/locale.svelte';
@@ -1147,6 +1148,49 @@ describe('BuildSession inline constructable keyboard (KBD-01/KBD-03)', () => {
 
 		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
 		expect(screen.getAllByRole('img', { name: /piano keyboard/i })).toHaveLength(1);
+	});
+
+	it('the tapping keyboard spans one octave in a phone-width container and two once the container widens', async () => {
+		const observers: { callback: ResizeObserverCallback; target?: Element }[] = [];
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				private entry: { callback: ResizeObserverCallback; target?: Element };
+				constructor(callback: ResizeObserverCallback) {
+					this.entry = { callback };
+					observers.push(this.entry);
+				}
+				observe(target: Element) {
+					this.entry.target = target;
+				}
+				unobserve() {}
+				disconnect() {}
+			}
+		);
+		Object.defineProperty(HTMLDivElement.prototype, 'clientWidth', {
+			configurable: true,
+			value: 360
+		});
+		try {
+			renderEmbedded();
+			await tick();
+			expect(screen.getByRole('img', { name: 'Piano keyboard, one octave' })).toBeInTheDocument();
+
+			for (const { callback, target } of observers) {
+				callback(
+					[{ target, contentRect: { width: 800 } } as unknown as ResizeObserverEntry],
+					{} as ResizeObserver
+				);
+			}
+			await tick();
+			expect(screen.getByRole('img', { name: 'Piano keyboard, two octaves' })).toBeInTheDocument();
+		} finally {
+			Object.defineProperty(HTMLDivElement.prototype, 'clientWidth', {
+				configurable: true,
+				value: 0
+			});
+			vi.unstubAllGlobals();
+		}
 	});
 
 	it('standalone (no embedFact): the constructable keyboard renders inline', async () => {

@@ -78,6 +78,23 @@ describe('PianoKeyboard', () => {
 		expect(badges).toHaveLength(4);
 	});
 
+	it('showIntervalBadges: a badge on a black key carries the black-key modifier, a white-key badge does not', () => {
+		const { notes } = spellChord('Cm7');
+		const { container } = render(PianoKeyboard, { notes, showIntervalBadges: true, octaves: 1 });
+
+		// White keys render before black keys: C (R) and G (P5) are white, E♭ (m3) and B♭ (m7) black.
+		const badges = [...container.querySelectorAll('.piano-keyboard__ivbadge')].map((badge) => [
+			badge.textContent?.trim(),
+			badge.classList.contains('piano-keyboard__ivbadge--black')
+		]);
+		expect(badges).toEqual([
+			['R', false],
+			['P5', false],
+			['m3', true],
+			['m7', true]
+		]);
+	});
+
 	it('non-regression: omitting showIntervalBadges renders no interval badges', () => {
 		const { notes } = spellChord('Cm7');
 		render(PianoKeyboard, { notes });
@@ -218,6 +235,36 @@ describe('PianoKeyboard', () => {
 				el.textContent?.trim()
 			);
 			expect(badges.sort()).toEqual(['+M3', '+m3', '+m3'].sort());
+		} finally {
+			Object.defineProperty(HTMLDivElement.prototype, 'clientWidth', {
+				configurable: true,
+				value: 0
+			});
+		}
+	});
+
+	it('showIntervalTicks: a gap badge on a black key carries the black-key modifier, a white-key one does not', async () => {
+		Object.defineProperty(HTMLDivElement.prototype, 'clientWidth', {
+			configurable: true,
+			value: 400
+		});
+
+		try {
+			const { notes } = spellChord('Cm7');
+			const { container } = render(PianoKeyboard, { notes, showIntervalTicks: true, octaves: 2 });
+			await tick();
+			await tick();
+
+			// Stacked row 1 renders G (white) before E♭ and B♭ (black).
+			const badges = [...container.querySelectorAll('.piano-keyboard__gapbadge')].map((badge) => [
+				badge.textContent?.trim(),
+				badge.classList.contains('piano-keyboard__gapbadge--black')
+			]);
+			expect(badges).toEqual([
+				['+M3', false],
+				['+m3', true],
+				['+m3', true]
+			]);
 		} finally {
 			Object.defineProperty(HTMLDivElement.prototype, 'clientWidth', {
 				configurable: true,
@@ -377,6 +424,44 @@ describe('PianoKeyboard', () => {
 		);
 		expect(highlighted).toHaveLength(4);
 		highlighted.forEach((key) => expect(key).toHaveClass('piano-keyboard__key--stamped'));
+	});
+
+	it('feedback mode: a wrong black key, named by its sharp spelling, gets the same ✕ mark', () => {
+		const { notes } = spellChord('Cm7');
+		const { container } = render(PianoKeyboard, {
+			notes,
+			wrongLetters: new Set(['F♯']),
+			octaves: 1
+		});
+
+		const wrongKeys = container.querySelectorAll('.piano-keyboard__key--wrong');
+		expect(wrongKeys).toHaveLength(1);
+		expect(wrongKeys[0]).toHaveClass('piano-keyboard__key--black');
+		expect(within(wrongKeys[0] as HTMLElement).getByText('✕')).toBeInTheDocument();
+		expect(within(wrongKeys[0] as HTMLElement).getByText('extra note')).toBeInTheDocument();
+	});
+
+	it('focusKeys: rings a key by pitch class and octave whatever its spelling, and a key listed as both focus and clash takes the clash ring', () => {
+		const { notes } = spellChord('Cmaj7');
+		const { container } = render(PianoKeyboard, {
+			notes,
+			octaves: 2,
+			interactive: true,
+			onToggle: () => {},
+			focusKeys: [
+				{ letter: 'D♭', octave: 4, kind: 'focus' },
+				{ letter: 'E', octave: 4, kind: 'focus' },
+				{ letter: 'E', octave: 4, kind: 'clash' }
+			]
+		});
+
+		const ringed = (ring: string) =>
+			[...container.querySelectorAll(`.piano-keyboard__key--${ring}`)].map((key) =>
+				key.getAttribute('aria-label')
+			);
+		// D♭4 lands on the C♯ black key; only the octave-4 E is ringed, not E5.
+		expect(ringed('focus-ring')).toEqual(['C♯ key']);
+		expect(ringed('clash-ring')).toEqual(['E key']);
 	});
 
 	it('exotic-spelling reveal (Dbm, 09-02 defect fix): root/third/fifth all highlight, including the F♭ third, plus the wrong extra', () => {
@@ -546,6 +631,25 @@ describe('PianoKeyboard', () => {
 
 			expect(rootKey).toHaveClass('piano-keyboard__key--pressed');
 			expect(rootKey).toHaveClass('piano-keyboard__key--root');
+		});
+
+		it('the pressed state clears on pointerup, pointerleave and pointercancel', async () => {
+			const { container } = render(PianoKeyboard, {
+				notes: [],
+				interactive: true,
+				selected: new Set<string>(),
+				onToggle: () => {},
+				octaves: 2
+			});
+			const [blackKey] = screen.getAllByRole('button', { name: 'D♯ key' });
+			const pressedCount = () => container.querySelectorAll('.piano-keyboard__key--pressed').length;
+
+			for (const release of [fireEvent.pointerUp, fireEvent.pointerLeave, fireEvent.pointerCancel]) {
+				await fireEvent.pointerDown(blackKey);
+				expect(blackKey).toHaveClass('piano-keyboard__key--pressed');
+				await release(blackKey);
+				expect(pressedCount()).toBe(0);
+			}
 		});
 
 		it('pointerdown fires onPress with the key letter and octave (Track A key-touch sound hook)', async () => {
