@@ -132,6 +132,11 @@ describe('GuideToneLines', () => {
 		roots.textContent = '';
 		input.dispatchEvent(new Event('input', { bubbles: true }));
 		await new Promise((resolve) => setTimeout(resolve, 0));
+		// CodeMirror measures the edited text on the next animation frame, through
+		// the Range.getClientRects jsdom lacks (vitest-setup.ts supplies it).
+		// Waiting for that frame makes every run take the measure, not only runs
+		// slow enough to reach it.
+		await new Promise((resolve) => requestAnimationFrame(resolve));
 		await fireEvent.click(playButton());
 		expect(strudelRuns[0]).not.toContain('.s("sine")');
 		await fireEvent.click(screen.getByRole('button', { name: 'Reset' }));

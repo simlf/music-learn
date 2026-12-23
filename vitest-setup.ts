@@ -25,6 +25,22 @@ if (realWindow?.localStorage) {
 	});
 }
 
+// jsdom does no layout: its Element answers every rect query with zeros or an
+// empty list, but its Range has no getClientRects at all. CodeMirror measures
+// text through Range.getClientRects on the animation frame after an edit
+// (EditorView.measure -> DocView.measureTextSize). Without this, a test whose
+// editor is still mounted when that frame fires, about 16 ms after the edit,
+// throws an uncaught TypeError that fails the whole vitest run, and only on
+// runs slow enough to reach the frame. Answer as jsdom's own Element does: no
+// rects.
+if (!('getClientRects' in Range.prototype)) {
+	Object.defineProperty(Range.prototype, 'getClientRects', {
+		value: () => [],
+		configurable: true,
+		writable: true
+	});
+}
+
 // @testing-library/svelte does not auto-cleanup between tests like its
 // React counterpart's default export does - without this, each test's
 // rendered component stays mounted, causing "multiple elements found"
