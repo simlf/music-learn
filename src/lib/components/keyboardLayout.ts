@@ -113,8 +113,8 @@ export const BASE_OCTAVE = 4;
  * The octave a white key belongs to, by its board index: a new octave starts
  * every 7 white keys, so the trailing C of an `octaves`-wide span (index
  * `7 * octaves`) already belongs to the NEXT octave. The one definition of
- * this arithmetic; PianoKeyboard renders keys with it and
- * `renderableOctaves` derives the board's octave range from it, so the two
+ * this arithmetic; PianoKeyboard and ScaleKeyboardDrill render keys with it
+ * and `renderableOctaves` derives the board's octave range from it, so they
  * cannot drift.
  */
 export function octaveForWhiteIndex(index: number): number {

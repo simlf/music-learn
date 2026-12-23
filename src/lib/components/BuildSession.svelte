@@ -24,6 +24,7 @@
 		transposeFrom
 	} from '$lib/theory/interval';
 	import { blackKeysForOctaves, octavesForWidth } from './keyboardLayout';
+	import { observeWidth } from '$lib/ui/observeWidth';
 	import { getCard, recordGrade, type CardRecord } from '$lib/srs/deck';
 	import { newCard, Rating } from '$lib/srs/scheduler';
 	import { scaleFormulaFactId } from '$lib/srs/facts';
@@ -190,9 +191,8 @@
 	/**
 	 * The tapping keyboard's own measured container width (260730-x0l), read
 	 * off the SAME `containerEl` that `scrollRootIntoView` already uses.
-	 * Undefined until measured (or forever, in an environment with no
-	 * `ResizeObserver`, e.g. jsdom) - see the `$effect` below for exactly why
-	 * that fallback matters.
+	 * Undefined until measured - see `boardOctaves` for why that fallback
+	 * matters.
 	 */
 	let boardWidth: number | undefined = $state();
 	let flashTimer: ReturnType<typeof setTimeout> | undefined;
@@ -319,38 +319,19 @@
 	 * Measures `containerEl`'s own width so BOTH the tapping keyboard's span
 	 * and the grader's ceiling are derived from the SAME number (260730-x0l) -
 	 * the board the user sees and the board the grader assumes can never
-	 * disagree. Copies `PianoKeyboard.svelte`'s own measuring effect verbatim
-	 * in structure (see that file's matching comment): the synchronous seed
-	 * from `containerEl.clientWidth` is load-bearing because the span gates
-	 * the very markup whose width is being observed, so relying on the
-	 * asynchronous `ResizeObserver` callback alone would leave `boardWidth`
-	 * undefined through the render that decides the span. The
-	 * `typeof ResizeObserver === 'undefined'` guard is equally load-bearing:
-	 * with no `ResizeObserver` (jsdom), `boardWidth` must stay undefined so
-	 * `boardOctaves` below falls back to two - keeping every pre-existing
-	 * `buildSession.test.ts` wrong-octave assertion (which clicks the
-	 * octave-5 duplicate key) passing untouched.
+	 * disagree.
 	 */
 	$effect(() => {
 		if (!containerEl) return;
-
-		const seed = containerEl.clientWidth;
-		if (seed > 0) boardWidth = seed;
-
-		if (typeof ResizeObserver === 'undefined') return;
-
-		const observer = new ResizeObserver((entries) => {
-			const entry = entries[0];
-			if (entry) {
-				boardWidth = entry.contentRect.width;
-			}
-		});
-		observer.observe(containerEl);
-
-		return () => observer.disconnect();
+		return observeWidth(containerEl, (width) => (boardWidth = width));
 	});
 
-	/** Two octaves when unmeasured (no ResizeObserver, e.g. jsdom); otherwise the width-derived span (260730-x0l), matching PianoKeyboard's own self-measurement rule exactly. */
+	/**
+	 * Two octaves when unmeasured; otherwise the width-derived span
+	 * (260730-x0l), matching PianoKeyboard's own self-measurement rule exactly.
+	 * The unmeasured fallback keeps every jsdom wrong-octave assertion in
+	 * `buildSession.test.ts` (which clicks the octave-5 duplicate key) valid.
+	 */
 	const boardOctaves: 1 | 2 = $derived(boardWidth === undefined ? 2 : octavesForWidth(boardWidth));
 	/** The MIDI ceiling `gradeConstructionTap` folds unreachable targets down to, matching `boardOctaves` (260730-x0l) - the same measurement handed to both the rendered board and the grader. */
 	const boardTopMidi = $derived(boardTopMidiForOctaves(boardOctaves));
