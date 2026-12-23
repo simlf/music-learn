@@ -143,7 +143,7 @@ describe('PianoKeyboard inspect mode (inspectable + onInspect)', () => {
 		expect(onToggle).toHaveBeenCalledWith('C');
 		expect(onInspect).not.toHaveBeenCalled();
 		// Interactive mode's own choke-point sound still fires (G1 UAT fix);
-		// it's emitInspect specifically that never runs here, since inspect
+		// it's inspectKey specifically that never runs here, since inspect
 		// loses to interactive.
 		expect(playNoteMock).toHaveBeenCalledWith('C4');
 	});

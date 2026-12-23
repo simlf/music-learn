@@ -19,8 +19,10 @@
 		blackKeysForOctaves,
 		firstRowWhiteCount,
 		minBoardWidthPx,
+		octaveForWhiteIndex,
 		shouldStackRows
 	} from '$lib/components/keyboardLayout';
+	import { observeWidth } from '$lib/ui/observeWidth';
 	import type { SpelledNote } from '$lib/theory/types';
 	import { t } from '$lib/i18n/locale.svelte';
 
@@ -70,12 +72,10 @@
 	let measuredWidth: number | undefined = $state(undefined);
 
 	/**
-	 * Self-measures the key-strip container's width via ResizeObserver, mirroring
-	 * PianoKeyboard.svelte's own measurement effect exactly (same "never write
-	 * anything back that affects the observed element's size" no-feedback-loop
-	 * guarantee, T-09-01; same jsdom/older-browser guard - `measuredWidth` simply
-	 * stays undefined there, which `stacked` below treats as "cannot stack",
-	 * matching every pre-existing jsdom test's single-row expectation).
+	 * Self-measures the key-strip container's width the way PianoKeyboard does
+	 * (`observeWidth`). `measuredWidth` stays undefined until measured, which
+	 * `stacked` below treats as "cannot stack", matching every jsdom test's
+	 * single-row expectation.
 	 *
 	 * This drill was fixed at `SCALE_DRILL_OCTAVES` (2) with an unconditional
 	 * `min-width: 15 * 44px` board and a horizontally-scrolling wrapper - the
@@ -86,17 +86,8 @@
 	 * scroll, no octave-range shrink) applies here too.
 	 */
 	$effect(() => {
-		if (!containerEl || typeof ResizeObserver === 'undefined') return;
-
-		const observer = new ResizeObserver((entries) => {
-			const entry = entries[0];
-			if (entry) {
-				measuredWidth = entry.contentRect.width;
-			}
-		});
-		observer.observe(containerEl);
-
-		return () => observer.disconnect();
+		if (!containerEl) return;
+		return observeWidth(containerEl, (width) => (measuredWidth = width));
 	});
 
 	/** Two-row wrap decision: identical rule to PianoKeyboard's own `stacked`. */
@@ -252,17 +243,6 @@
 		return expectedPlacement?.kind === kind && expectedPlacement?.keyIndex === keyIndex;
 	}
 
-	/** Base octave of the keyboard's leftmost C (matches the audio voicing's octave 4). */
-	const BASE_OCTAVE = 4;
-
-	function whiteKeyOctave(index: number): number {
-		return BASE_OCTAVE + Math.floor(index / 7);
-	}
-
-	function blackKeyOctave(afterWhiteIndex: number): number {
-		return BASE_OCTAVE + Math.floor(afterWhiteIndex / 7);
-	}
-
 	interface RenderWhiteKey {
 		index: number;
 		letter: string;
@@ -285,14 +265,14 @@
 	const whiteKeys: RenderWhiteKey[] = whiteLetters.map((letter, index) => ({
 		index,
 		letter,
-		octave: whiteKeyOctave(index),
+		octave: octaveForWhiteIndex(index),
 		leftPct: index * whiteKeyWidthPct
 	}));
 
 	const blackKeys: RenderBlackKey[] = blackKeyPatterns.map(({ afterWhiteIndex, sharpLetter }, index) => ({
 		index,
 		sharpLetter,
-		octave: blackKeyOctave(afterWhiteIndex),
+		octave: octaveForWhiteIndex(afterWhiteIndex),
 		leftPct: (afterWhiteIndex + 1) * whiteKeyWidthPct - blackKeyWidthPct / 2
 	}));
 

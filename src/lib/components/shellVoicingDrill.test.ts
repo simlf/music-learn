@@ -200,7 +200,7 @@ describe('ShellVoicingDrill: meet (Voir) stage shows the target symbol and tap-t
 
 		await waitFor(() => screen.getByTestId('stage-meet'));
 
-		// Inspect-mode taps play through emitInspect (PianoKeyboard's own
+		// Inspect-mode taps play through inspectKey (PianoKeyboard's own
 		// pre-existing inspect path), which calls playNote directly - unlike
 		// interactive/construct mode's playKeyTouch, it doesn't call
 		// ensureAudioReady itself.
