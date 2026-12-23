@@ -133,7 +133,7 @@
 	{#each visibleFacts as fact (fact.factId)}
 		<div class="recall-map__label" data-testid={`recall-map-row-${fact.factId}`}>
 			{#if fact.factKind === 'chord-formula'}
-				<span class="font-serif font-bold">{chordLabel(fact.symbol)}</span>
+				<span class="font-chord">{chordLabel(fact.symbol)}</span>
 			{:else if fact.factKind === 'interval-size'}
 				<span class="font-mono font-bold">{fact.short}</span>
 			{:else}

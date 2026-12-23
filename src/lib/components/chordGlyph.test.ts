@@ -16,8 +16,9 @@ describe('ChordGlyph (stamped / pulseToken)', () => {
 		expect(glyph?.className).not.toContain('chord-glyph--stamped');
 		expect(glyph?.className).not.toContain('pulse-once');
 
-		const shadow = getByTestId('chord-glyph-shadow');
-		expect(shadow.getAttribute('aria-hidden')).toBe('true');
+		// The look has no print shadow: the chord symbol is rendered once.
+		expect(container.querySelectorAll('.chord-glyph__shadow')).toHaveLength(0);
+		expect(getByTestId('chord-glyph-text').textContent?.replace(/\s+/g, '')).toBe('Cm7');
 
 		const text = container.querySelector('.chord-glyph__text');
 		expect(text).not.toBeNull();

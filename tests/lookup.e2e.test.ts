@@ -82,7 +82,7 @@ describe('lookup page happy path', () => {
 		const result = screen.getByTestId('chord-result');
 		expect(result).toBeInTheDocument();
 
-		const glyphShadow = screen.getAllByTestId('chord-glyph-shadow')[0];
+		const glyphShadow = screen.getAllByTestId('chord-glyph-text')[0];
 		expect(glyphShadow).toBeInTheDocument();
 		expect(within(glyphShadow).getByText('D')).toBeInTheDocument();
 		expect(within(glyphShadow).getByText('m7')).toBeInTheDocument();
@@ -253,7 +253,7 @@ describe('lookup page recent lookups', () => {
 		await fireEvent.click(within(row).getByRole('button', { name: 'Look up Cm7 again' }));
 
 		const result = screen.getByTestId('chord-result');
-		const glyphShadow = within(result).getAllByTestId('chord-glyph-shadow')[0];
+		const glyphShadow = within(result).getAllByTestId('chord-glyph-text')[0];
 		expect(within(glyphShadow).getByText('C')).toBeInTheDocument();
 		expect(within(glyphShadow).getByText('m7')).toBeInTheDocument();
 	});
@@ -304,7 +304,7 @@ describe('lookup page did-you-mean suggestion', () => {
 		await fireEvent.click(suggestion);
 
 		const result = screen.getByTestId('chord-result');
-		const glyphShadow = within(result).getAllByTestId('chord-glyph-shadow')[0];
+		const glyphShadow = within(result).getAllByTestId('chord-glyph-text')[0];
 		expect(within(glyphShadow).getByText('C')).toBeInTheDocument();
 		expect(within(glyphShadow).getByText('m7')).toBeInTheDocument();
 	});
@@ -454,7 +454,7 @@ describe('lookup page French locale (I18N-02)', () => {
 		);
 
 		// Chord symbol notation stays byte-identical regardless of locale.
-		const glyphShadow = screen.getAllByTestId('chord-glyph-shadow')[0];
+		const glyphShadow = screen.getAllByTestId('chord-glyph-text')[0];
 		expect(within(glyphShadow).getByText('C')).toBeInTheDocument();
 		expect(within(glyphShadow).getByText('m7')).toBeInTheDocument();
 	});

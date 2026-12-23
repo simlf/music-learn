@@ -133,7 +133,7 @@ async function completeBuildIt(letters: string[]): Promise<void> {
 /** Reads the currently-rendered voicing item's target symbol off its own target-glyph ChordGlyph shadow: the voicing draw is rng-sampled (sampleVoicingItems), so which symbol renders when is not catalog-order-stable. */
 function currentVoicingSymbol(): string {
 	const glyph = screen.getByTestId('target-glyph');
-	const shadow = glyph.querySelector('[data-testid="chord-glyph-shadow"]');
+	const shadow = glyph.querySelector('[data-testid="chord-glyph-text"]');
 	return (shadow?.textContent ?? '').replace(/\s+/g, '');
 }
 
