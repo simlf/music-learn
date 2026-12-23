@@ -285,6 +285,25 @@ describe('ShellVoicingDrill: stage UI gated on the deck read (WR-05)', () => {
 		resolveLoad([makeCard(State.Learning)]);
 		await waitFor(() => screen.getByTestId('stage-subtract'));
 	});
+
+	it('fails a rejected deck read closed to the beginner meet stage, with no unhandled rejection', async () => {
+		getAllCardsMock.mockRejectedValue(new Error('IndexedDB API missing'));
+		const unhandled = vi.fn();
+		process.on('unhandledRejection', unhandled);
+		try {
+			render(ShellVoicingDrill);
+
+			await waitFor(() => screen.getByTestId('stage-meet'));
+			expect(screen.getByTestId('compare-know')).toBeInTheDocument();
+			expect(screen.getByTestId('compare-use')).toBeInTheDocument();
+			expect(screen.getByRole('button', { name: 'Got it' })).toBeInTheDocument();
+			// Node reports an unhandled rejection only once the microtask queue drains.
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			expect(unhandled).not.toHaveBeenCalled();
+		} finally {
+			process.off('unhandledRejection', unhandled);
+		}
+	});
 });
 
 describe('ShellVoicingDrill: no persistent stage picker (Phase 41)', () => {

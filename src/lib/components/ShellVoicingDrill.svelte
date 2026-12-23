@@ -132,13 +132,25 @@
 	 * `symbol` is dropped — otherwise the current chord's stage would be
 	 * computed from another chord's maturity. (`symbol` is read after the
 	 * await, so the effect below never tracks it twice.)
+	 *
+	 * A rejected Dexie/IndexedDB read (quota, blocked upgrade, private-mode
+	 * restrictions) fails closed to an empty deck, the cold-beginner stage, as
+	 * ProgressionDrill and InversionDrill do; otherwise `cardsLoaded` would stay
+	 * false, hiding the stage UI for good, and the rejection would go unhandled.
 	 */
 	async function loadCards(forSymbol: string) {
 		cardsLoaded = false;
-		const all = await getAllCards();
-		if (forSymbol !== symbol) return; // stale response: a newer draw superseded it
-		cards = all.filter((card) => card.factId === `chord-formula:${forSymbol}`);
-		cardsLoaded = true;
+		try {
+			const all = await getAllCards();
+			if (forSymbol !== symbol) return; // stale response: a newer draw superseded it
+			cards = all.filter((card) => card.factId === `chord-formula:${forSymbol}`);
+		} catch {
+			if (forSymbol === symbol) cards = [];
+		} finally {
+			// A superseded read settling (or failing) late must not mark the
+			// current chord loaded while that chord's own read is in flight.
+			if (forSymbol === symbol) cardsLoaded = true;
+		}
 	}
 
 	$effect(() => {
