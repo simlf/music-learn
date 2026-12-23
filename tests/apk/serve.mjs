@@ -4,8 +4,11 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../../build-apk/', import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: pathname keeps %20 for a space in the
+// checkout folder, so every read 404s and Playwright's webServer wait times out.
+const root = fileURLToPath(new URL('../../build-apk/', import.meta.url));
 const port = Number(process.env.PORT ?? 4174);
 
 /** @type {Record<string, string>} */
