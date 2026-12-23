@@ -27,13 +27,18 @@
 </script>
 
 <script lang="ts">
-	import { Note } from 'tonal';
 	import NoteLabel from './NoteLabel.svelte';
 	import { ensureAudioReady, playNote } from '$lib/audio/audio';
-	import { intervalFromRoot, toAsciiAccidentals, transposeFrom } from '$lib/theory/interval';
+	import {
+		chromaOf,
+		intervalFromRoot,
+		toAsciiAccidentals,
+		transposeFrom
+	} from '$lib/theory/interval';
 	import { letterToSolfege } from '$lib/theory/solfege';
-	import type { IntervalRole, SpelledNote } from '$lib/theory/types';
+	import type { SpelledNote } from '$lib/theory/types';
 	import { gapsBetween } from '$lib/lookup/chordPresentation';
+	import { observeWidth } from '$lib/ui/observeWidth';
 	import {
 		assignNotesToKeys,
 		blackKeysForOctaves,
@@ -186,8 +191,8 @@
 		 * ink-hatch-at-low-opacity treatment plus a tiny mono marker ("R"/"5"),
 		 * deliberately distinct from `wrongLetters`' gray ✕ (which reads as an
 		 * error) — a ghost key means "allowed but not required," not "wrong."
-		 * Role-gated like `selectedClass`/`pendingClass` (never applies to a key
-		 * that already carries an interval-role fill) and octave-specific like
+		 * Role-gated like the selected hatch (never applies to a key that
+		 * already carries an interval-role fill) and octave-specific like
 		 * `flashWrongKey`/`pendingKeys` (a same-letter duplicate key at a
 		 * different octave is unaffected). Entries are matched to keys by
 		 * CHROMA + octave, never by letter string, so a flat-spelled entry
@@ -219,7 +224,7 @@
 		 * The single key that should carry the bass ink-ring + "B" badge
 		 * (Phase 35, INV-01): matched by CHROMA + octave, like `ghostKeys`, so
 		 * an enharmonic spelling still lands on the right key. UNLIKE
-		 * `ghostKeys`/`selectedClass`/`pendingClass`, this is NOT gated on
+		 * `ghostKeys`, the selected hatch and `pendingKeys`, this is NOT gated on
 		 * `!role` — the bass ring must render whether the matching key already
 		 * carries an interval-role fill (reveal state), a ghost hatch (hint
 		 * state), or neither (rung-1-only hint state), since "which of the 4
@@ -268,23 +273,6 @@
 		showIntervalTicks = false
 	}: Props = $props();
 
-	/** Interval-from-root short label for a highlighted note (sketch 003). "R" for the root. */
-	function intervalBadgeFor(note: SpelledNote | undefined): string {
-		if (!showIntervalBadges || !note || rootLetter === undefined) return '';
-		return intervalFromRoot(rootLetter, note.letter).short;
-	}
-
-	/**
-	 * Arrival-key gap badge text (`showIntervalTicks`, quick-260804-1uq): the
-	 * `+m3`/`+M3`/`+P4`-style label for a gap the rail could not draw, keyed
-	 * by the SAME `SpelledNote` object `noteAssignment` uses - never by key
-	 * index, since a stacked row's `BlackKey` carries a board-absolute
-	 * `position` but no absolute black-key index.
-	 */
-	function gapBadgeFor(note: SpelledNote | undefined): string | undefined {
-		return note ? gapBadges.get(note) : undefined;
-	}
-
 	/**
 	 * Inspect mode is subordinate to interactive: the two never coexist
 	 * (contract). Also subordinate to constructable - the two "tap-driven,
@@ -301,8 +289,7 @@
 	let measuredWidth: number | undefined = $state(undefined);
 	/**
 	 * Letter+octave of the key currently pressed (pointer down), for the D-11
-	 * press cue. Interactive-only. Keyed by BOTH letter and octave (IN-01,
-	 * mirroring `flashWrongKey`'s own letter+octave keying) so a same-letter
+	 * press cue. Keyed by BOTH letter and octave (IN-01) so a same-letter
 	 * duplicate key at a different octave never presses in lockstep - this
 	 * matters once `constructable` mode's forced two-octave keyboard makes
 	 * octave-repeated pitch classes a routine occurrence, not a rare one.
@@ -313,50 +300,16 @@
 	// concerns are separate: an explicit `octaves` fixes the SPAN (a construction
 	// drill wants both octaves regardless of screen), while the measured width
 	// decides only whether that span renders as one row or wraps to two. Gating
-	// the observer on `octaves === undefined` (as this did) left `measuredWidth`
-	// permanently undefined for every caller that pins its span - which is every
-	// `octaves={2}` drill - so two-row stacking could never engage there and the
-	// board fell back to scrolling sideways on a phone.
-	//
-	// Reads the container's width and never writes anything back that affects the
-	// observed element's size, so there is no observe -> resize -> observe
-	// feedback loop (T-09-01). Guarded for jsdom/older browsers lacking
-	// ResizeObserver: falls back to the default of 2 unstacked octaves (matches
-	// every pre-existing display/interactive test).
+	// the measurement on `octaves === undefined` once left every `octaves={2}`
+	// drill unable to stack, so the board scrolled sideways on a phone.
 	$effect(() => {
 		if (!containerEl) return;
-
-		// Seed the measurement synchronously from the bound element. A
-		// ResizeObserver alone is not enough here: the callback is asynchronous,
-		// and `stacked` gates the very markup whose width the observer reports, so
-		// relying on the callback left `measuredWidth` undefined through the render
-		// that actually decides single-vs-two-row - the board shipped unstacked and
-		// scrolled sideways on a phone. Reading `clientWidth` up front makes the
-		// first render already correct; the observer below only tracks later
-		// changes (rotation, resize, container reflow).
-		const seed = containerEl.clientWidth;
-		if (seed > 0) measuredWidth = seed;
-
-		if (typeof ResizeObserver === 'undefined') return;
-
-		const observer = new ResizeObserver((entries) => {
-			const entry = entries[0];
-			if (entry) {
-				measuredWidth = entry.contentRect.width;
-			}
-		});
-		observer.observe(containerEl);
-
-		return () => observer.disconnect();
+		return observeWidth(containerEl, (width) => (measuredWidth = width));
 	});
 
 	const effectiveOctaves: 1 | 2 = $derived(
 		octaves ?? (measuredWidth !== undefined ? octavesForWidth(measuredWidth) : 2)
 	);
-
-	function toggleKey(letter: string) {
-		onToggle?.(letter);
-	}
 
 	function handleKeydown(event: KeyboardEvent, activate: () => void) {
 		if (event.key === 'Enter' || event.key === ' ') {
@@ -368,95 +321,96 @@
 	/** Letter of the highlighted note tagged 'root': the inspect mode reference point. */
 	const rootLetter = $derived(notes.find((note) => note.role === 'root')?.letter);
 
+	/** Interval-from-root short label for a highlighted note (sketch 003). "R" for the root. */
+	function intervalBadgeFor(note: SpelledNote): string {
+		if (!showIntervalBadges || rootLetter === undefined) return '';
+		return intervalFromRoot(rootLetter, note.letter).short;
+	}
+
+	/**
+	 * One physical key as drawn. White and black keys share this shape so that
+	 * every mark, handler and label is derived once for both.
+	 */
+	interface BoardKey {
+		id: string;
+		kind: 'white' | 'black';
+		/** The key's own name: its white letter, or a black key's sharp spelling. */
+		letter: string;
+		/** A black key's flat spelling, for inspect mode's simplest-enharmonic pick. */
+		flatLetter?: string;
+		/** Playback octave from the key's board position (4 for the first octave, 5 for the second). */
+		octave: number;
+		leftPct: number;
+		widthPct: number;
+		/** The highlighted note assigned to this key, if any. */
+		note: SpelledNote | undefined;
+	}
+
+	/** The key's highlighted note's spelling, else the key's own name. */
+	function spellingOf(key: BoardKey): string {
+		return key.note?.letter ?? key.letter;
+	}
+
 	/** Plays the tapped key and reports its full naming + interval from the root (inspect mode). */
-	function emitInspect(letter: string, octave: number, inChord: boolean) {
-		playNote(`${toAsciiAccidentals(letter)}${octave}`);
+	function inspectKey(key: BoardKey) {
+		const letter = key.note?.letter ?? simplestSpelling(key);
+		playNote(`${toAsciiAccidentals(letter)}${key.octave}`);
 		onInspect?.({
 			letter,
 			solfege: letterToSolfege(letter),
-			octave,
+			octave: key.octave,
 			info: rootLetter !== undefined ? intervalFromRoot(rootLetter, letter) : null,
-			inChord
+			inChord: key.note !== undefined
 		});
 	}
 
-	function inspectWhiteKey(key: WhiteKey) {
-		const octave = octaveForWhiteIndex(key.index);
-		emitInspect(key.note?.letter ?? key.letter, octave, key.note !== undefined);
-	}
-
-	function inspectBlackKey(key: BlackKey) {
-		const octave = octaveForBlackAfterWhiteIndex(key.position - 1);
-		// A highlighted key keeps its assigned enharmonic spelling; an
-		// unhighlighted black key picks whichever spelling reads simplest
-		// from the current root (A4 over C reads F♯, m3 over E♭ reads G♭).
-		let letter = key.note?.letter;
-		if (letter === undefined) {
-			letter = key.sharpLetter;
-			if (rootLetter !== undefined) {
-				const picked = intervalFromRoot(rootLetter, {
-					sharpLetter: key.sharpLetter,
-					flatLetter: key.flatLetter
-				});
-				if (picked.short !== '') {
-					letter = transposeFrom(rootLetter, picked.short) || key.sharpLetter;
-				}
-			}
-		}
-		emitInspect(letter, octave, key.note !== undefined);
+	/**
+	 * How an unhighlighted key reads in inspect mode: a white key by its own
+	 * letter, a black key by whichever enharmonic reads simplest from the
+	 * current root (A4 over C reads F♯, m3 over E♭ reads G♭).
+	 */
+	function simplestSpelling(key: BoardKey): string {
+		if (key.flatLetter === undefined || rootLetter === undefined) return key.letter;
+		const picked = intervalFromRoot(rootLetter, {
+			sharpLetter: key.letter,
+			flatLetter: key.flatLetter
+		});
+		if (picked.short === '') return key.letter;
+		return transposeFrom(rootLetter, picked.short) || key.letter;
 	}
 
 	/**
 	 * Key-touch sound (G1 UAT fix, Track A): plays the tapped key's own pitch
-	 * through the shared audio contract. Called from the activation choke
-	 * point below for `interactive` and `constructing` modes only - never for
-	 * `inspecting`, since `emitInspect` already plays the note itself and
-	 * calling this too would double-play. Centralizing here (rather than each
-	 * caller wiring its own audio-only `onPress`/`onConstructTap` handler)
-	 * guarantees every key tap sounds exactly once, app-wide.
+	 * through the shared audio contract. Called from `activateKey` for
+	 * `interactive` and `constructing` modes only - never for `inspecting`,
+	 * since `inspectKey` already plays the note itself and calling this too
+	 * would double-play. Centralizing here (rather than each caller wiring its
+	 * own audio-only `onPress`/`onConstructTap` handler) guarantees every key
+	 * tap sounds exactly once, app-wide.
 	 */
-	function playKeyTouch(letter: string, octave: number): void {
+	function playKeyTouch(key: BoardKey): void {
 		void ensureAudioReady();
-		playNote(`${toAsciiAccidentals(letter)}${octave}`);
+		playNote(`${toAsciiAccidentals(key.letter)}${key.octave}`);
 	}
 
 	/**
-	 * One activation path per key: toggle in interactive mode, report-only in
-	 * construct mode (the caller still owns correct/wrong VISUAL feedback),
-	 * inspect in inspect mode. Interactive and construct modes both sound the
-	 * tapped key via `playKeyTouch` (G1); inspect mode already sounds it via
-	 * `emitInspect`, so it is deliberately excluded here to avoid double-play.
+	 * One activation path per key (click, Enter, Space): toggle in interactive
+	 * mode, report-only in construct mode (the caller still owns correct/wrong
+	 * VISUAL feedback), inspect in inspect mode.
 	 */
-	function activateWhiteKey(key: WhiteKey) {
+	function activateKey(key: BoardKey) {
 		if (interactive) {
-			const octave = octaveForWhiteIndex(key.index);
-			playKeyTouch(key.letter, octave);
-			// Emit the pressed octave from the activation choke point too, not just
-			// from handlePointerDown (WR-01): Enter/Space activation routes through
-			// here without ever firing pointerdown, so keyboard/AT users would
-			// otherwise never record an octave and bass detection would degenerate
-			// to "lowest chroma among selected letters."
-			onPress?.(key.letter, octave);
-			toggleKey(key.letter);
+			playKeyTouch(key);
+			// Also reported from pointerdown, but Enter/Space activation never
+			// fires pointerdown, so keyboard/AT users would otherwise never record
+			// an octave and bass detection would degenerate to "lowest chroma
+			// among selected letters" (WR-01).
+			onPress?.(key.letter, key.octave);
+			onToggle?.(key.letter);
 		} else if (constructing) {
-			playKeyTouch(key.letter, octaveForWhiteIndex(key.index));
-			onConstructTap?.(key.letter, octaveForWhiteIndex(key.index));
-		} else inspectWhiteKey(key);
-	}
-
-	function activateBlackKey(key: BlackKey) {
-		if (interactive) {
-			const octave = octaveForBlackAfterWhiteIndex(key.position - 1);
-			playKeyTouch(key.sharpLetter, octave);
-			// See activateWhiteKey (WR-01): record the octave for keyboard/AT
-			// activation, which never fires pointerdown.
-			onPress?.(key.sharpLetter, octave);
-			toggleKey(key.sharpLetter);
-		} else if (constructing) {
-			const octave = octaveForBlackAfterWhiteIndex(key.position - 1);
-			playKeyTouch(key.sharpLetter, octave);
-			onConstructTap?.(key.sharpLetter, octave);
-		} else inspectBlackKey(key);
+			playKeyTouch(key);
+			onConstructTap?.(key.letter, key.octave);
+		} else inspectKey(key);
 	}
 
 	/**
@@ -471,31 +425,21 @@
 	}
 
 	/**
-	 * Pointerdown press cue + haptic (D-11) + optional `onPress` hook.
-	 * The press cue and haptic fire in either active mode (interactive or
-	 * inspect); `onPress` stays interactive-only per its contract. Since the
-	 * G1 UAT fix, the key's own touch SOUND no longer lives here - it fires
-	 * from the activation choke point (`playKeyTouch`, on click/Enter/Space)
-	 * for every active mode except inspect, which already sounds its note via
-	 * `emitInspect`. `onPress` is now a plain, audio-free hook callers may use
-	 * for anything else keyed to the pointerdown moment specifically. The
-	 * octave is derived from key position (base octave 4, one per 7 white
-	 * keys) so consumers can turn letter + octave into a concrete pitch.
+	 * Pointerdown press cue + haptic (D-11) + optional `onPress` hook, which
+	 * stays interactive-only per its contract and carries no sound: the key's
+	 * own touch sound fires from `activateKey` instead.
 	 */
-	function handlePointerDown(letter: string, octave: number) {
-		pressedKey = { letter, octave };
+	function handlePointerDown(key: BoardKey) {
+		pressedKey = { letter: key.letter, octave: key.octave };
 		triggerHapticPulse();
-		if (interactive) onPress?.(letter, octave);
-	}
-
-	/** Octave of a black key by the white-key index it follows (same 7-key span as its white neighbour). */
-	function octaveForBlackAfterWhiteIndex(afterWhiteIndex: number): number {
-		return octaveForWhiteIndex(afterWhiteIndex);
+		if (interactive) onPress?.(key.letter, key.octave);
 	}
 
 	/** Clears the transient pressed state on release/cancel/leave (D-11). */
-	function clearPressed(letter: string, octave: number) {
-		if (pressedKey?.letter === letter && pressedKey?.octave === octave) pressedKey = undefined;
+	function clearPressed(key: BoardKey) {
+		if (pressedKey?.letter === key.letter && pressedKey?.octave === key.octave) {
+			pressedKey = undefined;
+		}
 	}
 
 	function keyAriaLabel(letter: string): string {
@@ -510,28 +454,6 @@
 	const blackKeyPatterns: BlackKeyPattern[] = $derived(blackKeysForOctaves(effectiveOctaves));
 
 	const whiteKeyWidthPct = $derived(100 / whiteLetters.length);
-	const blackKeyWidthPct = $derived(whiteKeyWidthPct * 0.6);
-
-	interface WhiteKey {
-		index: number;
-		letter: string;
-		leftPct: number;
-		note: SpelledNote | undefined;
-	}
-
-	interface BlackKey {
-		/**
-		 * Fractional key position (afterWhiteIndex + 1) used for ascending-order
-		 * comparison and octave derivation. Board-absolute in BOTH layouts: a
-		 * stacked row's black key counts from the board's first white key, not
-		 * its row's, or every row-2 black key would report octave 4.
-		 */
-		position: number;
-		leftPct: number;
-		sharpLetter: string;
-		flatLetter: string;
-		note: SpelledNote | undefined;
-	}
 
 	// $derived (not plain const): the key/note assignment must recompute when
 	// `notes` or the effective octave count changes, or every lookup/relayout
@@ -542,51 +464,87 @@
 		assignNotesToKeys(notes, whiteLetters, blackKeyPatterns)
 	);
 
-	function noteAtWhiteIndex(index: number): SpelledNote | undefined {
-		for (const [note, candidate] of noteAssignment) {
-			if (candidate.kind === 'white' && candidate.keyIndex === index) return note;
-		}
-		return undefined;
+	function whiteKeyId(whiteIndex: number): string {
+		return `white-${whiteIndex}`;
 	}
 
-	function noteAtBlackIndex(blackIndex: number): SpelledNote | undefined {
-		for (const [note, candidate] of noteAssignment) {
-			if (candidate.kind === 'black' && candidate.keyIndex === blackIndex) return note;
-		}
-		return undefined;
+	function blackKeyId(afterWhiteIndex: number): string {
+		return `black-${afterWhiteIndex}`;
 	}
 
-	const whiteKeys: WhiteKey[] = $derived(
-		whiteLetters.map((letter, index) => ({
-			index,
-			letter,
-			leftPct: index * whiteKeyWidthPct,
-			note: noteAtWhiteIndex(index)
-		}))
-	);
+	/** Each key's highlighted note, by key id. Should two notes share a key, the first keeps it. */
+	const noteByKeyId: Map<string, SpelledNote> = $derived.by(() => {
+		const byKey = new Map<string, SpelledNote>();
+		for (const [note, candidate] of noteAssignment) {
+			const id =
+				candidate.kind === 'white'
+					? whiteKeyId(candidate.keyIndex)
+					: blackKeyId(blackKeyPatterns[candidate.keyIndex].afterWhiteIndex);
+			if (!byKey.has(id)) byKey.set(id, note);
+		}
+		return byKey;
+	});
 
-	const blackKeys: BlackKey[] = $derived(
-		blackKeyPatterns.map(({ afterWhiteIndex, sharpLetter, flatLetter }, blackIndex) => ({
-			position: afterWhiteIndex + 1,
-			leftPct: (afterWhiteIndex + 1) * whiteKeyWidthPct - blackKeyWidthPct / 2,
-			sharpLetter,
-			flatLetter,
-			note: noteAtBlackIndex(blackIndex)
-		}))
-	);
+	/**
+	 * Lays out one row of keys, white keys first so black keys paint over
+	 * them. Positions are percentages of the row's own width, but `startWhiteIndex`
+	 * keeps every key's identity board-absolute: a stacked second row's keys
+	 * still take the board's octave and assigned note (counting from the row
+	 * instead once made every row-2 black key report octave 4).
+	 */
+	function layoutRow(
+		rowWhiteLetters: string[],
+		rowBlackKeys: BlackKeyPattern[],
+		startWhiteIndex: number
+	): BoardKey[] {
+		const whiteWidthPct = 100 / rowWhiteLetters.length;
+		const blackWidthPct = whiteWidthPct * 0.6;
+		const whites = rowWhiteLetters.map((letter, localIndex): BoardKey => {
+			const index = startWhiteIndex + localIndex;
+			return {
+				id: whiteKeyId(index),
+				kind: 'white',
+				letter,
+				octave: octaveForWhiteIndex(index),
+				leftPct: localIndex * whiteWidthPct,
+				widthPct: whiteWidthPct,
+				note: noteByKeyId.get(whiteKeyId(index))
+			};
+		});
+		const blacks = rowBlackKeys.map(({ afterWhiteIndex, sharpLetter, flatLetter }): BoardKey => {
+			const boardAfterWhiteIndex = startWhiteIndex + afterWhiteIndex;
+			return {
+				id: blackKeyId(boardAfterWhiteIndex),
+				kind: 'black',
+				letter: sharpLetter,
+				flatLetter,
+				octave: octaveForWhiteIndex(boardAfterWhiteIndex),
+				leftPct: (afterWhiteIndex + 1) * whiteWidthPct - blackWidthPct / 2,
+				widthPct: blackWidthPct,
+				note: noteByKeyId.get(blackKeyId(boardAfterWhiteIndex))
+			};
+		});
+		return [...whites, ...blacks];
+	}
 
 	/**
 	 * Two-row wrap (replaces horizontal scrolling, LOCKED user decision):
 	 * whenever the measured container width falls under the current span's
 	 * fingertip floor, the board renders as two stacked mini-keyboards instead
-	 * of one row scrolling sideways. `measuredWidth === undefined` (no
-	 * ResizeObserver, e.g. jsdom, or the `octaves` prop overriding self-
-	 * measurement) always renders unstacked, matching the component's existing
-	 * "unmeasurable -> desktop-safe default" convention and keeping every
-	 * pre-existing jsdom test byte-identical.
+	 * of one row scrolling sideways. An unmeasured board (no width yet, or no
+	 * ResizeObserver) always renders unstacked, the desktop-safe default.
 	 */
 	const stacked = $derived(
 		measuredWidth !== undefined && shouldStackRows(effectiveOctaves, measuredWidth)
+	);
+
+	/** The board's keys: one row, or a narrow phone's two stacked rows, each sized to its own key count. */
+	const rows: BoardKey[][] = $derived(
+		stacked
+			? splitBoardIntoRows(effectiveOctaves).map((row) =>
+					layoutRow(row.whiteLetters, row.blackKeys, row.startWhiteIndex)
+				)
+			: [layoutRow(whiteLetters, blackKeyPatterns, 0)]
 	);
 
 	/**
@@ -694,14 +652,11 @@
 	 *   exactly the case a one-octave board hits once a note wraps back into
 	 *   the span (D-02).
 	 *
-	 * Badges are keyed by the `SpelledNote` OBJECT (never by key index/kind):
-	 * the `board` snippet renders stacked rows from `BlackKey` objects whose
-	 * `position` is board-absolute but carries no black-key index, so
-	 * an index key would silently miss every stacked black key. The note
-	 * object is the same identity `noteAssignment` uses. If two undrawn gaps
-	 * somehow arrived at the same physical key, the later `Map.set` wins
-	 * (deterministic, and unreachable for a chord with distinct pitch
-	 * classes).
+	 * Badges are keyed by the `SpelledNote` OBJECT, the same identity
+	 * `noteAssignment` uses, so a badge finds its key on either layout. If two
+	 * undrawn gaps somehow arrived at the same physical key, the later
+	 * `Map.set` wins (deterministic, and unreachable for a chord with distinct
+	 * pitch classes).
 	 */
 	const railLayout: { gaps: TickGap[]; badges: Map<SpelledNote, string> } = $derived.by(() => {
 		if (!showIntervalTicks || notes.length < 2) return { gaps: [], badges: new Map() };
@@ -754,79 +709,6 @@
 	const intervalGaps: TickGap[] = $derived(railLayout.gaps);
 	const gapBadges: Map<SpelledNote, string> = $derived(railLayout.badges);
 
-	interface KeyboardRowView {
-		/** This row's own white keys, indexed locally (0-based within the row). */
-		whiteKeys: WhiteKey[];
-		/** This row's own black keys, indexed locally (0-based within the row). */
-		blackKeys: BlackKey[];
-		/** This row's own white-key-count-derived percentage widths. */
-		whiteKeyWidthPct: number;
-		blackKeyWidthPct: number;
-	}
-
-	/**
-	 * Builds each stacked row's OWN white/black key view: local `leftPct`
-	 * percentages computed from THAT row's white-letter count (7 for row 1, up
-	 * to 8 for row 2), so each row independently satisfies the fingertip floor
-	 * at the measured container width. Note lookup still goes through the
-	 * single, unsplit `noteAssignment` map via each row's absolute index
-	 * (`startWhiteIndex` offset for white keys, the row's own already-
-	 * re-indexed `blackKeys` pattern plus that offset for black keys) - the
-	 * assignment itself is never recomputed per row, only WHERE an
-	 * already-assigned key is rendered changes.
-	 */
-	const rows: KeyboardRowView[] = $derived.by(() => {
-		if (!stacked) return [];
-
-		return splitBoardIntoRows(effectiveOctaves).map((row) => {
-			const rowWhiteKeyWidthPct = 100 / row.whiteLetters.length;
-			const rowBlackKeyWidthPct = rowWhiteKeyWidthPct * 0.6;
-
-			const rowWhiteKeys: WhiteKey[] = row.whiteLetters.map((letter, localIndex) => {
-				const absoluteIndex = row.startWhiteIndex + localIndex;
-				return {
-					index: absoluteIndex,
-					letter,
-					leftPct: localIndex * rowWhiteKeyWidthPct,
-					note: noteAtWhiteIndex(absoluteIndex)
-				};
-			});
-
-			const rowBlackKeys: BlackKey[] = row.blackKeys.map(
-				({ afterWhiteIndex, sharpLetter, flatLetter }, localBlackIndex) => {
-					const absoluteAfterWhiteIndex = afterWhiteIndex + row.startWhiteIndex;
-					// The row's own black-key list was already re-indexed by
-					// `splitBoardIntoRows` (afterWhiteIndex relative to the row),
-					// but `noteAtBlackIndex` looks up by the FULL BOARD's black-key
-					// array index, which for row 2 continues after row 1's 5
-					// entries. Row 1's blackIndex is already absolute (starts at
-					// 0); row 2's needs `firstRowWhiteCount`-worth of black keys
-					// (always 5, one octave's pattern) added back.
-					const absoluteBlackIndex =
-						row.startWhiteIndex === 0
-							? localBlackIndex
-							: blackKeysForOctaves(effectiveOctaves).findIndex(
-									(pattern) => pattern.afterWhiteIndex === absoluteAfterWhiteIndex
-								);
-					return {
-						position: absoluteAfterWhiteIndex + 1,
-						leftPct: (afterWhiteIndex + 1) * rowWhiteKeyWidthPct - rowBlackKeyWidthPct / 2,
-						sharpLetter,
-						flatLetter,
-						note: noteAtBlackIndex(absoluteBlackIndex)
-					};
-				}
-			);
-
-			return {
-				whiteKeys: rowWhiteKeys,
-				blackKeys: rowBlackKeys,
-				whiteKeyWidthPct: rowWhiteKeyWidthPct,
-				blackKeyWidthPct: rowBlackKeyWidthPct
-			};
-		});
-	});
-
 	/**
 	 * Reveal chord-strike pulse (Phase 16, HEAR-01, T-16-03): flips off then
 	 * on whenever `pulseToken` changes to a new value, so the shared
@@ -836,8 +718,8 @@
 	 * boundary needed between the off write and the on write; the 200ms
 	 * timer matches `.pulse-once`'s own animation duration and clears the
 	 * flag once the cycle finishes. Any prior timer is cleared before
-	 * scheduling a new one (mirrors this file's existing clearTimeout
-	 * discipline), so a rapid re-bump or unmount can never pile up timers.
+	 * scheduling a new one, so a rapid re-bump or unmount can never pile up
+	 * timers.
 	 */
 	let pulsing = $state(false);
 	let pulseRestartTimer: ReturnType<typeof setTimeout> | undefined;
@@ -864,226 +746,89 @@
 		};
 	});
 
-	function roleClass(role: IntervalRole | undefined): string {
-		return role ? `piano-keyboard__key--${role}` : '';
-	}
-
 	/**
-	 * Selected/pending hatch treatment applies only in interactive mode, only
-	 * when the key has no interval-role highlight (selected and
-	 * revealed-correct are mutually exclusive per UI-SPEC), so a merely-
-	 * selected key never fights with the four reserved interval-color fills.
+	 * Whether a `{ letter, octave }` prop entry names this physical key:
+	 * same octave and same CHROMA, never the same letter string. An entry
+	 * carries the chord's own spelling (e.g. "E♭" from spellChord) while an
+	 * unassigned black key only offers its generic sharp name ("D♯"), so
+	 * letter equality would silently miss every flat-spelled entry.
 	 */
-	function selectedClass(letter: string, role: IntervalRole | undefined): string {
-		return interactive && !role && selected?.has(letter) ? 'piano-keyboard__key--selected' : '';
-	}
-
-	/**
-	 * Wrong-answer gray fill (Sketch 001 Variant A): only applies when this
-	 * key has no interval-role highlight — revealed-correct notes always keep
-	 * their interval color, never gray, so a wrong key and a colored key are
-	 * mutually exclusive (mirrors `selectedClass`'s `!role` guard).
-	 */
-	function wrongClass(letter: string, role: IntervalRole | undefined): string {
-		return !role && wrongLetters?.has(letter) ? 'piano-keyboard__key--wrong' : '';
-	}
-
-	/**
-	 * Reveal stamp beat (shared `stamp-in` keyframe lives in app.css): fires on
-	 * every interval-colored key and every wrong-fill key once feedback mode
-	 * is on (`wrongLetters` defined, even as an empty set), so the whole
-	 * reveal lands together.
-	 */
-	function stampedClass(letter: string, role: IntervalRole | undefined): string {
-		if (wrongLetters === undefined) return '';
-		return role || wrongLetters.has(letter) ? 'piano-keyboard__key--stamped' : '';
-	}
-
-	/**
-	 * Press-down cue (D-11): additive to every other treatment above (interval
-	 * color, wrong fill, selected hatch) - a key can be pressed at the same
-	 * time as any of those, never replacing them. Active-mode only
-	 * (interactive or inspect), since display-mode keys have no pointer
-	 * handlers to set `pressedLetter`.
-	 */
-	function pressedClass(letter: string, octave: number): string {
-		return keysActive && pressedKey?.letter === letter && pressedKey?.octave === octave
-			? 'piano-keyboard__key--pressed'
-			: '';
-	}
-
-	/**
-	 * Construct-mode wrong-tap flash (Phase 12, D-06): transient and
-	 * octave-specific, unlike `wrongClass`'s permanent, letter-only
-	 * `wrongLetters` semantic. Reuses the same `.piano-keyboard__key--wrong`
-	 * CSS rule verbatim - only this key's own letter+octave match flags it, so
-	 * a same-letter duplicate key at a different octave never flashes.
-	 */
-	function flashWrongClass(letter: string, octave: number): string {
-		return flashWrongKey?.letter === letter && flashWrongKey?.octave === octave
-			? 'piano-keyboard__key--wrong'
-			: '';
-	}
-
-	/**
-	 * Reveal chord-strike pulse (Phase 16, HEAR-01): applies the shared
-	 * `pulse-once` keyframe class (app.css) to every role-lit key while
-	 * `pulsing` is active, following `stampedClass`'s role-gated shape.
-	 * Never applies to a roleless (wrong/selected) key, per the UI-SPEC
-	 * mutual-exclusion note.
-	 */
-	function pulseClass(letter: string, role: IntervalRole | undefined): string {
-		return pulsing && role ? 'pulse-once' : '';
-	}
-
-	/**
-	 * Study-mode arpeggio "not yet sounded" dim state (Phase 16, HEAR-02):
-	 * mirrors `selectedClass`'s `!role` guard shape but INVERTED - applies
-	 * only WHEN there IS a role AND `pendingKeys` contains an entry whose
-	 * letter AND octave both match this exact physical key (mirroring
-	 * `flashWrongClass`'s own letter+octave equality check), since pending
-	 * only ever dims an already-role-lit key, never an unlit one, and a
-	 * same-letter duplicate key at a different octave stays unaffected
-	 * unless its own { letter, octave } is listed. The caller must pass the
-	 * ASSIGNED note's own correctly-spelled letter (`key.note?.letter`), not
-	 * the physical key's generic label (`key.letter`/`key.sharpLetter`) -
-	 * `pendingKeys` is built from `earnedNotes`' own spelling (e.g. "B♭"),
-	 * which for a black key never equals its generic `sharpLetter` ("A♯"),
-	 * and for an enharmonic-wrapped note (e.g. E♯ landing on the F key,
-	 * keyboardLayout's chroma fallback) never equals the white key's own
-	 * base letter either.
-	 */
-	function pendingClass(letter: string, octave: number, role: IntervalRole | undefined): string {
-		// Octave-agnostic on a ONE-octave board (260730-q3f): callers build
-		// `pendingKeys` from the ascending audio voicing, whose upper notes sit in
-		// octave 5, but a one-octave span has no octave-5 key - those notes wrap
-		// back into the visible octave (assignNotesToKeys' D-02 branch). Comparing
-		// the octave there would silently never match, so the arpeggio roll would
-		// show every wrapped note lit from the start instead of dimmed. Two-octave
-		// boards keep the strict letter+octave match, which is what makes a scale's
-		// duplicate tonic un-dim one octave at a time.
-		const matchesOctave = (candidate: number) => effectiveOctaves === 1 || candidate === octave;
-		return role && pendingKeys?.some((k) => k.letter === letter && matchesOctave(k.octave))
-			? 'piano-keyboard__key--pending'
-			: '';
-	}
-
-	/**
-	 * The ghostKeys entry matching this physical key, compared by CHROMA (0-11)
-	 * plus octave — never by letter string. A ghost entry carries the chord's
-	 * own spelled letter (e.g. "E♭" from spellChord), while an unassigned black
-	 * key only offers its generic `sharpLetter` ("D♯"), so letter-string
-	 * equality silently fails for every flat-spelled root/fifth (the project's
-	 * "grade/match by chroma, never letter strings" rule exists for exactly
-	 * this). Chroma comparison makes enharmonic spellings meet on the same key.
-	 */
-	function ghostEntryFor(
-		letter: string,
-		octave: number
-	): { letter: string; octave: number; marker: string; tone?: GhostTone } | undefined {
-		if (!ghostKeys?.length) return undefined;
-		const keyChroma = Note.chroma(toAsciiAccidentals(letter));
-		if (keyChroma === undefined) return undefined;
-		return ghostKeys.find(
-			(k) => Note.chroma(toAsciiAccidentals(k.letter)) === keyChroma && k.octave === octave
-		);
-	}
-
-	/**
-	 * Ghost-hatch "optional note" treatment (Phase 25, sketch 019 synthesis,
-	 * SK-019): matches by chroma+octave (see ghostEntryFor) but keeps
-	 * `pendingClass`'s guard shape INVERTED on the role — applies only when
-	 * there is NO role (like `selectedClass`'s `!role` guard), since a ghost
-	 * key is "allowed but not required" and never fights with the four
-	 * reserved interval-color fills. Octave-specific like
-	 * `flashWrongClass`/`pendingClass`, so a same-letter duplicate key at a
-	 * different octave is unaffected unless its own { letter, octave } is
-	 * listed.
-	 */
-	function ghostClass(letter: string, octave: number, role: IntervalRole | undefined): string {
-		return !role && ghostEntryFor(letter, octave) ? 'piano-keyboard__key--ghost' : '';
-	}
-
-	/** The matching (by chroma+octave) ghostKeys entry's tiny mono marker ("R"/"5"), or undefined when this key has none. */
-	function ghostMarker(letter: string, octave: number): string | undefined {
-		return ghostEntryFor(letter, octave)?.marker;
-	}
-
-	/**
-	 * The ghost entry's `tone` as a data attribute, so the marker and the key
-	 * outline can be styled per flag from CSS alone. Only emitted for a key
-	 * that is actually rendering as a ghost (the `!role` guard), and only for
-	 * a non-default tone, so every existing caller's DOM is unchanged.
-	 */
-	function ghostTone(
-		letter: string,
-		octave: number,
-		role: IntervalRole | undefined
-	): GhostTone | undefined {
-		if (role) return undefined;
-		const tone = ghostEntryFor(letter, octave)?.tone;
-		return tone && tone !== 'plain' ? tone : undefined;
-	}
-
-	/**
-	 * The `focusKeys` ring class for this physical key, matched by CHROMA +
-	 * octave and NOT role-gated (see the prop's own note: the clash partner is
-	 * always a role-filled chord tone). A key listed twice takes the clash
-	 * ring, since the point of a clash ring is that it never goes unseen.
-	 */
-	function focusClass(letter: string, octave: number): string {
-		if (!focusKeys?.length) return '';
-		const keyChroma = Note.chroma(toAsciiAccidentals(letter));
-		if (keyChroma === undefined) return '';
-		const matches = focusKeys.filter(
-			(k) => Note.chroma(toAsciiAccidentals(k.letter)) === keyChroma && k.octave === octave
-		);
-		if (matches.length === 0) return '';
-		return matches.some((k) => k.kind === 'clash')
-			? 'piano-keyboard__key--clash-ring'
-			: 'piano-keyboard__key--focus-ring';
-	}
-
-	/**
-	 * Whether this physical key is the one identified by `bassHint`, compared
-	 * by CHROMA + octave (same idiom as `ghostEntryFor`) — never by letter
-	 * string, so an enharmonic-spelled bassHint letter lands on the same
-	 * physical black key as its sharp spelling.
-	 */
-	function bassHintEntryFor(letter: string, octave: number): boolean {
-		if (!bassHint) return false;
-		const keyChroma = Note.chroma(toAsciiAccidentals(letter));
-		if (keyChroma === undefined) return false;
+	function namesKey(entry: { letter: string; octave: number }, key: BoardKey): boolean {
+		const keyChroma = chromaOf(spellingOf(key));
 		return (
-			Note.chroma(toAsciiAccidentals(bassHint.letter)) === keyChroma && bassHint.octave === octave
+			keyChroma !== undefined && entry.octave === key.octave && chromaOf(entry.letter) === keyChroma
 		);
 	}
 
 	/**
-	 * Bass ink-ring class (Phase 35, INV-01). Deliberate deviation from every
-	 * other gated-prop convention in this file (`ghostClass`/`selectedClass`/
-	 * `pendingClass`): NOT gated on `!role` — the ring must layer on top of a
-	 * role fill, a ghost hatch, or a plain key, since "which of the 4
-	 * already-colored notes is the bass" is the pedagogy this prop exists to
-	 * teach.
+	 * Every mark a key carries, from every prop that can mark it. Three rules
+	 * decide how marks combine:
+	 *
+	 * - The four interval-colour fills (`--{role}`) are reserved: the selected
+	 *   hatch, the wrong fill and the ghost hatch apply only to a key with no
+	 *   role, so a revealed chord tone is never grey or hatched.
+	 * - Pending, pulse and stamped only ever touch a role-lit key (stamped also
+	 *   a wrong one), and the press cue, focus ring and bass ring layer on top of
+	 *   anything.
+	 * - Pressed, flashWrongKey and pending compare letter AND octave, so a
+	 *   same-letter key in the other octave is unaffected; ghost, focus and bass
+	 *   compare by chroma and octave (`namesKey`).
 	 */
-	function bassHintClass(letter: string, octave: number): string {
-		return bassHintEntryFor(letter, octave) ? 'piano-keyboard__key--bass-ring' : '';
-	}
-
-	/** The literal "B" badge text when this key matches `bassHint`, else undefined (mirrors `ghostMarker`'s data-attribute idiom). */
-	function bassBadge(letter: string, octave: number): string | undefined {
-		return bassHintEntryFor(letter, octave) ? 'B' : undefined;
+	function keyMarks(key: BoardKey) {
+		const role = key.note?.role;
+		const ghost = ghostKeys?.find((entry) => namesKey(entry, key));
+		const ghostTone = role ? undefined : ghost?.tone;
+		const focus = focusKeys?.filter((entry) => namesKey(entry, key)) ?? [];
+		const bass = bassHint ? namesKey(bassHint, key) : false;
+		// `pendingKeys` is built from the earned notes' own spelling (B♭, never
+		// the key's A♯). On a ONE-octave board it ignores the octave (260730-q3f):
+		// callers build it from the ascending audio voicing, whose upper notes sit
+		// in octave 5, but a one-octave span has no octave-5 key - those notes wrap
+		// back into the visible octave, so an octave match would never fire and the
+		// arpeggio roll would show every wrapped note lit from the start. Two-octave
+		// boards keep the strict match, which is what makes a scale's duplicate
+		// tonic un-dim one octave at a time.
+		const pending =
+			role &&
+			pendingKeys?.some(
+				(entry) =>
+					entry.letter === spellingOf(key) &&
+					(effectiveOctaves === 1 || entry.octave === key.octave)
+			);
+		return {
+			class: [
+				'piano-keyboard__key',
+				`piano-keyboard__key--${key.kind}`,
+				role && `piano-keyboard__key--${role}`,
+				interactive && !role && selected?.has(key.letter) && 'piano-keyboard__key--selected',
+				!role && wrongLetters?.has(key.letter) && 'piano-keyboard__key--wrong',
+				wrongLetters !== undefined &&
+					(role || wrongLetters.has(key.letter)) &&
+					'piano-keyboard__key--stamped',
+				keysActive &&
+					pressedKey?.letter === key.letter &&
+					pressedKey?.octave === key.octave &&
+					'piano-keyboard__key--pressed',
+				flashWrongKey?.letter === key.letter &&
+					flashWrongKey?.octave === key.octave &&
+					'piano-keyboard__key--wrong',
+				pulsing && role && 'pulse-once',
+				pending && 'piano-keyboard__key--pending',
+				!role && ghost && 'piano-keyboard__key--ghost',
+				bass && 'piano-keyboard__key--bass-ring',
+				focus.some((entry) => entry.kind === 'clash')
+					? 'piano-keyboard__key--clash-ring'
+					: focus.length > 0 && 'piano-keyboard__key--focus-ring'
+			],
+			ghostMarker: ghost?.marker,
+			/** Only a non-default tone is written, so the outline can be styled per flag from CSS alone. */
+			ghostTone: ghostTone === 'plain' ? undefined : ghostTone,
+			bassBadge: bass ? 'B' : undefined
+		};
 	}
 </script>
 
-{#snippet board(
-	boardWhiteKeys: WhiteKey[],
-	boardBlackKeys: BlackKey[],
-	boardWhiteKeyWidthPct: number,
-	boardBlackKeyWidthPct: number,
-	boardMinWidthPx: number | undefined
-)}
+{#snippet board(keys: BoardKey[], minWidthPx: number | undefined)}
 	<!--
 		The board carries a px min-width floor and the wrapper above scrolls when the
 		container cannot supply it: the 44px fingertip floor at two octaves, the lower
@@ -1102,161 +847,58 @@
 	-->
 	<div
 		class="piano-keyboard__board"
-		style={boardMinWidthPx !== undefined ? `min-width: ${boardMinWidthPx}px;` : undefined}
+		style={minWidthPx !== undefined ? `min-width: ${minWidthPx}px;` : undefined}
 	>
-	{#each boardWhiteKeys as key (key.index)}
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -- role is dynamically 'button' whenever tabindex is set (both gated by `interactive`) -->
-		<div
-			class="piano-keyboard__key piano-keyboard__key--white {roleClass(
-				key.note?.role
-			)} {selectedClass(key.letter, key.note?.role)} {wrongClass(
-				key.letter,
-				key.note?.role
-			)} {stampedClass(key.letter, key.note?.role)} {pressedClass(
-				key.letter,
-				octaveForWhiteIndex(key.index)
-			)} {flashWrongClass(key.letter, octaveForWhiteIndex(key.index))} {pulseClass(
-				key.letter,
-				key.note?.role
-			)} {pendingClass(
-				key.note?.letter ?? key.letter,
-				octaveForWhiteIndex(key.index),
-				key.note?.role
-			)} {ghostClass(
-				key.note?.letter ?? key.letter,
-				octaveForWhiteIndex(key.index),
-				key.note?.role
-			)} {bassHintClass(
-				key.note?.letter ?? key.letter,
-				octaveForWhiteIndex(key.index)
-			)} {focusClass(key.note?.letter ?? key.letter, octaveForWhiteIndex(key.index))}"
-			style="left: {key.leftPct}%; width: {boardWhiteKeyWidthPct}%;"
-			role={keysActive ? 'button' : undefined}
-			tabindex={keysActive ? 0 : undefined}
-			aria-pressed={interactive ? (selected?.has(key.letter) ?? false) : undefined}
-			aria-label={keysActive ? keyAriaLabel(key.letter) : undefined}
-			data-ghost={ghostMarker(key.note?.letter ?? key.letter, octaveForWhiteIndex(key.index))}
-			data-ghost-tone={ghostTone(
-				key.note?.letter ?? key.letter,
-				octaveForWhiteIndex(key.index),
-				key.note?.role
-			)}
-			data-bass={bassBadge(key.note?.letter ?? key.letter, octaveForWhiteIndex(key.index))}
-			onclick={keysActive ? () => activateWhiteKey(key) : undefined}
-			onkeydown={keysActive
-				? (event: KeyboardEvent) => handleKeydown(event, () => activateWhiteKey(key))
-				: undefined}
-			onpointerdown={keysActive
-				? () => handlePointerDown(key.letter, octaveForWhiteIndex(key.index))
-				: undefined}
-			onpointerup={keysActive
-				? () => clearPressed(key.letter, octaveForWhiteIndex(key.index))
-				: undefined}
-			onpointerleave={keysActive
-				? () => clearPressed(key.letter, octaveForWhiteIndex(key.index))
-				: undefined}
-			onpointercancel={keysActive
-				? () => clearPressed(key.letter, octaveForWhiteIndex(key.index))
-				: undefined}
-		>
-			{#if key.note}
-				{@const gapBadge = gapBadgeFor(key.note)}
-				{#if showIntervalBadges}
-					<span class="piano-keyboard__ivbadge">{intervalBadgeFor(key.note)}</span>
+		{#each keys as key (key.id)}
+			{const marks = $derived(keyMarks(key))}
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -- role is dynamically 'button' whenever tabindex is set (both gated by `keysActive`) -->
+			<div
+				class={marks.class}
+				style="left: {key.leftPct}%; width: {key.widthPct}%;"
+				role={keysActive ? 'button' : undefined}
+				tabindex={keysActive ? 0 : undefined}
+				aria-pressed={interactive ? (selected?.has(key.letter) ?? false) : undefined}
+				aria-label={keysActive ? keyAriaLabel(key.letter) : undefined}
+				data-ghost={marks.ghostMarker}
+				data-ghost-tone={marks.ghostTone}
+				data-bass={marks.bassBadge}
+				onclick={keysActive ? () => activateKey(key) : undefined}
+				onkeydown={keysActive
+					? (event: KeyboardEvent) => handleKeydown(event, () => activateKey(key))
+					: undefined}
+				onpointerdown={keysActive ? () => handlePointerDown(key) : undefined}
+				onpointerup={keysActive ? () => clearPressed(key) : undefined}
+				onpointerleave={keysActive ? () => clearPressed(key) : undefined}
+				onpointercancel={keysActive ? () => clearPressed(key) : undefined}
+			>
+				{#if key.note}
+					{const gapBadge = $derived(gapBadges.get(key.note))}
+					{#if showIntervalBadges}
+						<span
+							class={[
+								'piano-keyboard__ivbadge',
+								key.kind === 'black' && 'piano-keyboard__ivbadge--black'
+							]}
+						>
+							{intervalBadgeFor(key.note)}
+						</span>
+					{/if}
+					{#if gapBadge}
+						<span
+							class={[
+								'piano-keyboard__gapbadge',
+								key.kind === 'black' && 'piano-keyboard__gapbadge--black'
+							]}
+							aria-hidden="true">{gapBadge}</span
+						>
+					{/if}
+					<NoteLabel letter={key.note.letter} solfege={key.note.solfege} highlighted />
+				{:else if wrongLetters?.has(key.letter)}
+					<span class="piano-keyboard__wrong-mark" aria-hidden="true">✕</span>
+					<span class="sr-only">extra note</span>
 				{/if}
-				{#if gapBadge}
-					<span class="piano-keyboard__gapbadge" aria-hidden="true">{gapBadge}</span>
-				{/if}
-				<NoteLabel letter={key.note.letter} solfege={key.note.solfege} highlighted />
-			{:else if wrongLetters?.has(key.letter)}
-				<span class="piano-keyboard__wrong-mark" aria-hidden="true">✕</span>
-				<span class="sr-only">extra note</span>
-			{/if}
-		</div>
-	{/each}
-	{#each boardBlackKeys as key, i (i)}
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -- role is dynamically 'button' whenever tabindex is set (both gated by `interactive`) -->
-		<div
-			class="piano-keyboard__key piano-keyboard__key--black {roleClass(
-				key.note?.role
-			)} {selectedClass(key.sharpLetter, key.note?.role)} {wrongClass(
-				key.sharpLetter,
-				key.note?.role
-			)} {stampedClass(key.sharpLetter, key.note?.role)} {pressedClass(
-				key.sharpLetter,
-				octaveForBlackAfterWhiteIndex(key.position - 1)
-			)} {flashWrongClass(
-				key.sharpLetter,
-				octaveForBlackAfterWhiteIndex(key.position - 1)
-			)} {pulseClass(key.sharpLetter, key.note?.role)} {pendingClass(
-				key.note?.letter ?? key.sharpLetter,
-				octaveForBlackAfterWhiteIndex(key.position - 1),
-				key.note?.role
-			)} {ghostClass(
-				key.note?.letter ?? key.sharpLetter,
-				octaveForBlackAfterWhiteIndex(key.position - 1),
-				key.note?.role
-			)} {bassHintClass(
-				key.note?.letter ?? key.sharpLetter,
-				octaveForBlackAfterWhiteIndex(key.position - 1)
-			)} {focusClass(
-				key.note?.letter ?? key.sharpLetter,
-				octaveForBlackAfterWhiteIndex(key.position - 1)
-			)}"
-			style="left: {key.leftPct}%; width: {boardBlackKeyWidthPct}%;"
-			role={keysActive ? 'button' : undefined}
-			tabindex={keysActive ? 0 : undefined}
-			aria-pressed={interactive ? (selected?.has(key.sharpLetter) ?? false) : undefined}
-			aria-label={keysActive ? keyAriaLabel(key.sharpLetter) : undefined}
-			data-ghost={ghostMarker(
-				key.note?.letter ?? key.sharpLetter,
-				octaveForBlackAfterWhiteIndex(key.position - 1)
-			)}
-			data-ghost-tone={ghostTone(
-				key.note?.letter ?? key.sharpLetter,
-				octaveForBlackAfterWhiteIndex(key.position - 1),
-				key.note?.role
-			)}
-			data-bass={bassBadge(
-				key.note?.letter ?? key.sharpLetter,
-				octaveForBlackAfterWhiteIndex(key.position - 1)
-			)}
-			onclick={keysActive ? () => activateBlackKey(key) : undefined}
-			onkeydown={keysActive
-				? (event: KeyboardEvent) => handleKeydown(event, () => activateBlackKey(key))
-				: undefined}
-			onpointerdown={keysActive
-				? () => handlePointerDown(key.sharpLetter, octaveForBlackAfterWhiteIndex(key.position - 1))
-				: undefined}
-			onpointerup={keysActive
-				? () => clearPressed(key.sharpLetter, octaveForBlackAfterWhiteIndex(key.position - 1))
-				: undefined}
-			onpointerleave={keysActive
-				? () => clearPressed(key.sharpLetter, octaveForBlackAfterWhiteIndex(key.position - 1))
-				: undefined}
-			onpointercancel={keysActive
-				? () => clearPressed(key.sharpLetter, octaveForBlackAfterWhiteIndex(key.position - 1))
-				: undefined}
-		>
-			{#if key.note}
-				{@const gapBadge = gapBadgeFor(key.note)}
-				{#if showIntervalBadges}
-					<span class="piano-keyboard__ivbadge piano-keyboard__ivbadge--black">
-						{intervalBadgeFor(key.note)}
-					</span>
-				{/if}
-				{#if gapBadge}
-					<span class="piano-keyboard__gapbadge piano-keyboard__gapbadge--black" aria-hidden="true"
-						>{gapBadge}</span
-					>
-				{/if}
-				<NoteLabel letter={key.note.letter} solfege={key.note.solfege} highlighted />
-			{:else if wrongLetters?.has(key.sharpLetter)}
-				<span class="piano-keyboard__wrong-mark" aria-hidden="true">✕</span>
-				<span class="sr-only">extra note</span>
-			{/if}
-		</div>
-	{/each}
+			</div>
+		{/each}
 	</div>
 {/snippet}
 
@@ -1269,14 +911,8 @@
 >
 	{#if stacked}
 		<div class="piano-keyboard__rows">
-			{#each rows as row, rowIndex (rowIndex)}
-				{@render board(
-					row.whiteKeys,
-					row.blackKeys,
-					row.whiteKeyWidthPct,
-					row.blackKeyWidthPct,
-					undefined
-				)}
+			{#each rows as keys, rowIndex (rowIndex)}
+				{@render board(keys, undefined)}
 			{/each}
 		</div>
 	{:else}
@@ -1314,7 +950,7 @@
 				{/each}
 			</div>
 		{/if}
-		{@render board(whiteKeys, blackKeys, whiteKeyWidthPct, blackKeyWidthPct, boardFloorPx)}
+		{@render board(rows[0], boardFloorPx)}
 	{/if}
 </div>
 

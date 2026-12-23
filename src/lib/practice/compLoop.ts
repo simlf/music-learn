@@ -253,8 +253,8 @@ export interface CompScaleGhost {
  *
  * Every scale note is emitted, chord tones included, and nothing here
  * consults what the loop is striking: `PianoKeyboard` already suppresses the
- * hatch and the marker on any key it is role-filling (`ghostClass`/`ghostTone`
- * are gated on `!role`, and the marker CSS hangs off the ghost class), so a
+ * hatch and the marker on any key it is role-filling (its `keyMarks` gates
+ * both on `!role`, and the marker CSS hangs off the ghost class), so a
  * comped key draws its interval fill alone and every other key carrying that
  * pitch class - the octave twin the comp did not reach - hatches as the scale
  * note it is. Filtering by pitch class here would take the hatch away in

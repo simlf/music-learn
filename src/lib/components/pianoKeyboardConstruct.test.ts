@@ -111,7 +111,7 @@ describe('PianoKeyboard construct mode (constructable + onConstructTap + flashWr
 		expect(onConstructTap).toHaveBeenCalledWith('C', 4);
 		expect(onInspect).not.toHaveBeenCalled();
 		// Construct mode's own choke-point sound still fires (G1); it's
-		// emitInspect specifically that never runs here, since inspect loses to
+		// inspectKey specifically that never runs here, since inspect loses to
 		// construct.
 		expect(playNoteMock).toHaveBeenCalledWith('C4');
 	});
