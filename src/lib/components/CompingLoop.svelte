@@ -635,7 +635,7 @@
 					data-current={bar.index === barIndex ? 'true' : undefined}
 				>
 					{#if bar.roman}<span class="text-label font-mono">{bar.roman}</span>{/if}
-					<span class="text-body">{bar.symbol}</span>
+					<span class="font-chord text-body">{bar.symbol}</span>
 				</div>
 			{/each}
 		</div>

@@ -304,7 +304,7 @@
 					data-testid="disambig-chip-minor"
 					onclick={() => pickAmbiguityCandidate(ambiguity!.minorSymbol)}
 				>
-					{ambiguity.minorSymbol}
+					<span class="font-chord">{ambiguity.minorSymbol}</span>
 					{t('home.disambig.chip-minor-prefix')}{t('home.disambig.chip-minor-suffix')}
 				</button>
 				<button
@@ -313,7 +313,7 @@
 					data-testid="disambig-chip-major"
 					onclick={() => pickAmbiguityCandidate(ambiguity!.majorSymbol)}
 				>
-					{ambiguity.majorSymbol}
+					<span class="font-chord">{ambiguity.majorSymbol}</span>
 					{t('home.disambig.chip-major-prefix')}{t('home.disambig.chip-major-suffix')}
 				</button>
 			</div>

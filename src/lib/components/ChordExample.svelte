@@ -44,7 +44,7 @@
 {#if chord.recognized}
 	<div class="chord-example flex flex-col gap-4" data-testid="chord-example">
 		<div class="flex items-center justify-between gap-4">
-			<span class="text-heading font-serif font-bold">{displayName}</span>
+			<span class="text-heading font-chord">{displayName}</span>
 			<Button type="button" variant="ghost" onclick={hearIt}>{t('theory.hearIt')}</Button>
 		</div>
 

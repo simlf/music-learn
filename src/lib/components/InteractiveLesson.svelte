@@ -352,7 +352,7 @@
 			<p class="text-body mt-2" style="color: var(--color-paper); opacity: 0.85;">
 				{t('theory.lesson.handoff.body')}
 			</p>
-			<p class="text-heading mt-4 font-serif">{seeds.join(' · ')}</p>
+			<p class="text-heading font-chord mt-4">{seeds.join(' · ')}</p>
 			<div class="handoff-cta mt-4">
 				<Button href="/practice">{t('theory.lesson.handoff.cta')}</Button>
 			</div>

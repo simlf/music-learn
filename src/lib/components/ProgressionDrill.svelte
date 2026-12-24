@@ -562,7 +562,7 @@
 						aria-label={`${t('progressions.aria.nameChoice')} ${choice}`}
 						onclick={() => pickName(choice)}
 					>
-						<span class="font-serif text-heading font-bold">{choice}</span>
+						<span class="font-chord text-heading">{choice}</span>
 					</Button>
 				{/each}
 			</div>

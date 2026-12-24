@@ -429,7 +429,7 @@
 				{#each draft.chips as chip, index (index)}
 					<button
 						type="button"
-						class="chip border-ink cursor-pointer border-2 font-mono"
+						class="chip border-ink cursor-pointer border-2 font-chord"
 						aria-label={`${t('songs.page.aria.removePrefix')} ${chip}`}
 						onclick={() => removeChip(index)}
 					>

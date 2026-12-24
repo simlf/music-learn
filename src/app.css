@@ -1,24 +1,60 @@
 @import 'tailwindcss';
 
+@font-face {
+	font-family: 'Petaluma Script';
+	/* The unmodified file as released. Its licence reserves the name
+	   "Petaluma", so subsetting or converting it (a Modified Version) would
+	   force a rename: ship the OTF whole. */
+	src: url('/fonts/petaluma/PetalumaScript.otf') format('opentype');
+	/* One weight on disk. Declaring the full range stops the browser from
+	   synthesising a smeared bold wherever bold text meets this face. */
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'League Gothic';
+	src: url('/fonts/leaguegothic/LeagueGothic.ttf') format('truetype');
+	font-display: swap;
+}
+
 @theme {
-	/* Print Shop palette (DESIGN-01). The palette's tan lives on below as
-	   --color-fifth (same #a89a7f): it is only ever used as an interval
-	   color, so there is no separate palette token for it. */
-	--color-paper: #f2ecdd;
-	--color-paper-bright: #faf6ea;
-	--color-ink: #221e17;
-	--color-vermilion: #c8502e;
+	/* The sleeve look: paper, ink, pencil, hairline and tint carry the
+	   surfaces; there are no shadows and corners stay sharp. */
+	--color-paper: #f3f0e8;
+	--color-paper-bright: #ffffff;
+	--color-ink: #0c0c0c;
+	/* Pencil grey is DECORATIVE: 2.2:1 on paper, under the text floor. Use it
+	   for outlines, rules and not-yet-known bars, never for words anyone must
+	   read; --color-muted is the readable grey. */
+	--color-pencil: #a8a39a;
+	--color-hairline: #dcd8cf;
+	--color-tint: #efece4;
+	/* Darkened from the root tone's #c8502e (3.97:1 on paper) so vermilion
+	   TEXT clears 4.5:1; --color-root keeps the fixed tone value. */
+	--color-vermilion: #b5461f;
 	--color-mustard: #f0c948;
 	--color-verdigris: #3e7d6b;
-	/* Darkened from #7d7462 on 2026-07-29. The old value measured 3.92:1 on
-	   --color-paper and 4.28:1 on --color-paper-bright, both under the 4.5:1
-	   WCAG AA floor that applies to muted body text (12px bold is not "large
-	   text": the bold threshold is 18.66px). This value clears 4.67:1 and
-	   5.09:1 respectively, on the same hue. See tests/e2e/contrast.spec.ts. */
-	--color-muted: #716856;
+	/* 4.72:1 on paper, 4.55:1 on --color-tint (the lowest pairing; text on
+	   tint must not go lighter). See tests/e2e/contrast.spec.ts. */
+	--color-muted: #6f6a60;
 	/* --color-faint is decorative only (rules, dividers, disabled affordances).
 	   It is deliberately below the text floor and must not carry body copy. */
-	--color-faint: #9a907f;
+	--color-faint: #a8a39a;
+
+	/* Tune colour: the one colour a tune takes. It fills the Today header, the
+	   primary button and the lit bar. Set --color-tune on any ancestor to
+	   re-skin that subtree; every tune picks from the fixed palette below. */
+	--color-tune: #1c3faa;
+	--color-on-tune: #ffffff;
+	/* The palette is kept clear of the four chord-tone colours (root, third,
+	   fifth, seventh), and every entry carries white text at AA.
+	   src/lib/ui/tunePalette.test.ts holds both rules. */
+	--color-tune-blue: #1c3faa;
+	--color-tune-plum: #7b2d5b;
+	--color-tune-brown: #6b3f1d;
+	--color-tune-petrol: #0f5a78;
+	--color-tune-violet: #4a3a8f;
 
 	/* Interval color language (DESIGN-02 — app-wide, fixed forever) */
 	--color-root: #c8502e;
@@ -59,17 +95,25 @@
 	   ink text. */
 	--color-on-root: #ffffff;
 	--color-on-third: #ffffff;
-	--color-on-fifth: #221e17;
-	--color-on-seventh: #221e17;
+	--color-on-fifth: #0c0c0c;
+	--color-on-seventh: #0c0c0c;
 	--color-on-second: #ffffff;
 	--color-on-fourth: #ffffff;
 	--color-on-sixth: #ffffff;
 
-	/* System font stacks — no webfonts */
+	/* Interface text is the system sans in sentence case. Chord symbols take
+	   --font-chord (Petaluma Script, the plan's chord_symbols=hand); the
+	   fallback is Georgia so a failed font load still reads as a chord.
+	   Tune titles take --font-display (League Gothic). */
 	--font-sans:
 		-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-	--font-serif: Georgia, 'Times New Roman', serif;
-	--font-mono: 'Courier New', Courier, monospace;
+	--font-chord: 'Petaluma Script', Georgia, 'Times New Roman', serif;
+	--font-display: 'League Gothic', 'Avenir Next Condensed', 'Arial Narrow', Impact, sans-serif;
+	/* The old serif and monospace roles are gone from the look. The names stay
+	   so the ~70 files that still say font-serif / font-mono keep compiling;
+	   both resolve to the sans until the closing sweep removes the classes. */
+	--font-serif: var(--font-sans);
+	--font-mono: var(--font-sans);
 
 	/* Spacing scale (DESIGN-01 — multiples of 4). Keep --spacing-2xl even
 	   though no rule references it directly: a named max-w-* utility spelled
@@ -91,7 +135,7 @@
 	--text-label: 12px;
 	--text-label--line-height: 1.4;
 	--text-label--font-weight: 700;
-	--text-label--letter-spacing: 0.14em;
+	--text-label--letter-spacing: 0;
 
 	--text-heading: 20px;
 	--text-heading--line-height: 1.2;
@@ -121,6 +165,17 @@ body {
 	background-color: var(--color-paper);
 	color: var(--color-ink);
 	font-family: var(--font-sans);
+}
+
+/* Hairline rules are the default border: a bare `border` utility draws a
+   1px line in --color-hairline instead of currentColor. A component that
+   wants emphasis sets its own colour (ink) explicitly. */
+@layer base {
+	*,
+	::before,
+	::after {
+		border-color: var(--color-hairline);
+	}
 }
 
 :root {

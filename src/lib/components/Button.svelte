@@ -3,9 +3,9 @@
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 
 	/**
-	 * Print Shop button. Primary: vermilion fill, offset ink shadow. Ghost:
-	 * transparent, ink border only. Both press into the paper on active
-	 * (translate + reduced shadow) per DESIGN-01.
+	 * Button. Primary: solid fill in the tune colour (--color-tune, which a
+	 * tune sets on an ancestor), no shadow. Ghost: transparent with an ink
+	 * hairline. Both dim slightly while pressed; nothing moves.
 	 *
 	 * Pass `href` to render a real `<a>` (e.g. "Start a Drill" / "Practice
 	 * Now" navigating to /drills) instead of a `<button>`, keeping the exact
@@ -64,16 +64,14 @@
 		font-size: var(--text-body);
 		font-weight: 700;
 		padding: var(--spacing-sm) var(--spacing-md);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		cursor: pointer;
 		/* 44px minimum touch target (Phase 1 exception), load-bearing for
 		   single-glyph ghost content (helper buttons, recent chips) where
 		   word-length padding alone isn't guaranteed to clear it. */
 		min-height: 44px;
 		min-width: 44px;
-		transition:
-			transform 120ms ease-out,
-			box-shadow 120ms ease-out;
+		transition: opacity 120ms ease-out;
 	}
 
 	/* An anchor is inline by default, which ignores min-height; a flex box
@@ -86,23 +84,17 @@
 	}
 
 	.ps-button--primary {
-		background-color: var(--color-vermilion);
-		color: var(--color-paper);
-		box-shadow: 3px 3px 0 var(--color-ink);
+		background-color: var(--color-tune);
+		border-color: var(--color-tune);
+		color: var(--color-on-tune);
 	}
 
 	.ps-button--ghost {
 		background-color: transparent;
 		color: var(--color-ink);
-		box-shadow: none;
 	}
 
-	.ps-button--primary:active {
-		transform: translate(2px, 2px);
-		box-shadow: 1px 1px 0 var(--color-ink);
-	}
-
-	.ps-button--ghost:active {
-		transform: translate(2px, 2px);
+	.ps-button:active {
+		opacity: 0.8;
 	}
 </style>

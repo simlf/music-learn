@@ -209,13 +209,12 @@
 			<LocaleToggle />
 		</div>
 	</div>
-	<div class="hidden sm:flex flex-wrap gap-x-2 gap-y-1 md:gap-4">
+	<div class="hidden sm:flex flex-wrap gap-x-2 gap-y-1 md:gap-3">
 		{#each navLinks as link (link.href)}
 			<a
 				href={link.href}
 				class="masthead__link text-label font-mono uppercase"
 				class:masthead__link--active={isActiveLink(page.url.pathname, link.href)}
-				style="letter-spacing: 0.08em;"
 				aria-label={mastheadAriaLabel(link)}
 			>
 				{t(link.labelKey)}{#if badgeFor(link.href) > 0}<span

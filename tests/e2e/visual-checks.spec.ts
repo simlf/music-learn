@@ -46,10 +46,10 @@ for (const [label, viewport] of [
 	test.describe(`hub accent and layout at ${label} width`, () => {
 		test.use({ viewport });
 
-		test(`the active nav item is ink on paper and the Practice start button is vermilion (${label})`, async ({
+		test(`the active nav item is ink on paper and the Practice start button is the tune colour (${label})`, async ({
 			page
 		}) => {
-			// app.css reserves vermilion for practice reward/warning; the nav's active item is ink fill.
+			// The primary Button fills with the tune colour; the nav's active item is ink fill.
 			await skipPlacement(page);
 			for (const hub of HUBS) {
 				await page.goto(hub.path);
@@ -68,9 +68,9 @@ for (const [label, viewport] of [
 				if (hub.name === 'practice') {
 					const start = page.getByRole('button', { name: 'Start practice' });
 					await expect(start).toBeVisible();
-					const vermilion = await tokenColour(page, '--color-vermilion');
+					const tune = await tokenColour(page, '--color-tune');
 					const fill = await start.evaluate((el) => getComputedStyle(el).backgroundColor);
-					expect(fill.replace(/\s/g, ''), 'Start practice fill').toBe(vermilion.replace(/\s/g, ''));
+					expect(fill.replace(/\s/g, ''), 'Start practice fill').toBe(tune.replace(/\s/g, ''));
 				}
 				await page.screenshot({
 					path: `${SCREENSHOT_DIR}/hub-accent-${label}-${hub.name}.png`,

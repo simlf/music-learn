@@ -19,3 +19,12 @@ The clef, notehead and rest outlines in `src/lib/homework/smufl.ts` come from
 Media Technologies GmbH, licensed under the
 [SIL Open Font License 1.1](https://openfontlicense.org/). Only a handful of
 glyphs are baked in as SVG paths; the font file is not shipped.
+
+## Fonts
+
+`static/fonts/petaluma/PetalumaScript.otf` is Petaluma Script by Steinberg
+Media Technologies GmbH (Reserved Font Name "Petaluma"), and
+`static/fonts/leaguegothic/LeagueGothic.ttf` is League Gothic by The League
+Gothic Project Authors. Both are licensed under the
+[SIL Open Font License 1.1](https://openfontlicense.org/) and shipped unmodified
+with their licence files (`OFL.txt`, and Petaluma's `FONTLOG.txt`) beside them.

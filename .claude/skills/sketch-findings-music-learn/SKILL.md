@@ -6,6 +6,8 @@ description: Validated design decisions, CSS patterns, and visual direction from
 <context>
 ## Project: music-learn
 
+**Superseded look:** the sleeve look in `AGENTS.md` and `src/app.css` (paper and ink, hairlines, no shadows, system sans, chord symbols in Petaluma Script through `font-chord`, a tune colour on the primary button) replaces the Print Shop look described below. Where this file calls Print Shop "locked", names a serif `ChordGlyph` or says `sources/themes/default.css` mirrors `src/app.css`, follow `AGENTS.md` instead. The interval colours and the layout findings still stand.
+
 Print Shop identity (locked by 01-UI-SPEC): letterpress paper/ink palette, zero radius, mono status register, interval color language (root vermilion, third verdigris, fifth tan, seventh mustard) reserved for revealed/correct notes, ink-hatch for selected/pending keys. Sketches explore drill surfaces within that contract, phone-first per Phase 9.
 
 Reference points: the app itself (src/routes/drills, PianoKeyboard.svelte) — sketches evolve existing surfaces.

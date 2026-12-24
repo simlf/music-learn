@@ -72,7 +72,7 @@ test('the due-count badge on the Practice tab meets WCAG AA', async ({ page }) =
  * `--color-muted` carries body copy in 13 files, and every one of them was
  * under the floor. That is why the shared token moved rather than the chip.
  *
- * `--color-faint` (#9a907f) is deliberately still below the floor. It is
+ * `--color-faint` (#a8a39a) is deliberately still below the floor. It is
  * decorative only (rules, dividers, disabled affordances) and must never carry
  * body copy. If a future change puts text on it, that text needs its own token.
  */

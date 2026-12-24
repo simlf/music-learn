@@ -414,7 +414,7 @@
 							{/each}
 						</span>
 					{:else}
-						<span class="font-serif text-heading font-bold">{choice}</span>
+						<span class="font-chord text-heading">{choice}</span>
 					{/if}
 				</Button>
 			{/each}

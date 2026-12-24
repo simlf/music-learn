@@ -2,6 +2,10 @@ import { tags } from '@lezer/highlight';
 import { HighlightStyle } from '@codemirror/language';
 import { EditorView } from '@codemirror/view';
 
+// Code is edited in a real monospace face: the app's --font-mono token is an
+// alias of the sans now, so the editor cannot read it.
+const CODE_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
 /**
  * Syntax colouring and editor chrome for CompingLoop.svelte's live-code
  * panel (StrudelEditor.svelte), restyled from the app's own tokens (app.css)
@@ -44,7 +48,7 @@ export const strudelEditorTheme = EditorView.theme({
 		color: 'var(--color-ink)',
 		backgroundColor: 'var(--color-paper-bright)',
 		border: '2px solid var(--color-ink)',
-		fontFamily: 'var(--font-mono)'
+		fontFamily: CODE_FONT
 	},
 	'.cm-content': {
 		padding: '8px',
@@ -52,7 +56,7 @@ export const strudelEditorTheme = EditorView.theme({
 		minHeight: '4.5rem'
 	},
 	'.cm-scroller': {
-		fontFamily: 'var(--font-mono)'
+		fontFamily: CODE_FONT
 	},
 	'&.cm-focused': {
 		outline: 'none'

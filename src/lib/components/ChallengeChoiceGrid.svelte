@@ -53,7 +53,7 @@
 						{/each}
 					</span>
 				{:else}
-					<span class="font-serif text-heading font-bold">{labelFor(choice)}</span>
+					<span class="font-chord text-heading">{labelFor(choice)}</span>
 				{/if}
 			</Button>
 		</div>

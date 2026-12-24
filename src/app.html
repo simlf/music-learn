@@ -3,8 +3,16 @@
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
+		<!-- Preloaded so the chord face is in before the first chord paints; a late swap-in moves layout by a few pixels. -->
+		<link
+			rel="preload"
+			href="%sveltekit.assets%/fonts/petaluma/PetalumaScript.otf"
+			as="font"
+			type="font/otf"
+			crossorigin
+		/>
 		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
-		<meta name="theme-color" content="#221e17" />
+		<meta name="theme-color" content="#0c0c0c" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="black" />
