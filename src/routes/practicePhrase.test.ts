@@ -160,6 +160,8 @@ describe('a phrase-led round on /practice', () => {
 
 	// Source: goal: right after a miss is Hard. The miss itself grades Again, the retry Hard.
 	it('grades a phrase chord Again on a miss and Hard on its right retry', async () => {
+		// The retry's gap is rng-drawn; pin it to the minimum so it lands inside the round's budget.
+		vi.spyOn(Math, 'random').mockReturnValue(0);
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
