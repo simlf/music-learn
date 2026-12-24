@@ -24,18 +24,18 @@
 	--color-paper: #f3f0e8;
 	--color-paper-bright: #ffffff;
 	--color-ink: #0c0c0c;
-	/* Pencil grey is DECORATIVE: 2.4:1 on paper, under the text floor. Use it
+	/* Pencil grey is DECORATIVE: 2.2:1 on paper, under the text floor. Use it
 	   for outlines, rules and not-yet-known bars, never for words anyone must
 	   read; --color-muted is the readable grey. */
 	--color-pencil: #a8a39a;
 	--color-hairline: #dcd8cf;
 	--color-tint: #efece4;
-	/* Darkened from the root tone's #c8502e (4.30:1 on paper) so vermilion
+	/* Darkened from the root tone's #c8502e (3.97:1 on paper) so vermilion
 	   TEXT clears 4.5:1; --color-root keeps the fixed tone value. */
 	--color-vermilion: #b5461f;
 	--color-mustard: #f0c948;
 	--color-verdigris: #3e7d6b;
-	/* 5.11:1 on paper, 4.55:1 on --color-tint (the lowest pairing; text on
+	/* 4.72:1 on paper, 4.55:1 on --color-tint (the lowest pairing; text on
 	   tint must not go lighter). See tests/e2e/contrast.spec.ts. */
 	--color-muted: #6f6a60;
 	/* --color-faint is decorative only (rules, dividers, disabled affordances).

@@ -36,7 +36,7 @@
 				aria-label={chipAriaLabel(symbol)}
 				onclick={() => onselect(symbol)}
 			>
-				<span class="font-mono text-label">{symbol}</span>
+				<span class="font-chord text-label">{symbol}</span>
 			</Button>
 		{/each}
 	</div>

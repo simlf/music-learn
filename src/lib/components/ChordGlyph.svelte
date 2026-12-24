@@ -69,8 +69,6 @@
 		position: relative;
 		display: inline-block;
 		font-family: var(--font-chord);
-		/* Petaluma Script ships one weight; bold would be synthesised. */
-		font-weight: 400;
 		font-size: var(--text-display);
 		line-height: var(--text-display--line-height);
 		color: var(--color-ink);

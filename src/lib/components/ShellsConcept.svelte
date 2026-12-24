@@ -81,7 +81,7 @@
 	}
 
 	.symbol {
-		font-weight: 700;
+		font-family: var(--font-chord);
 	}
 
 	.roman,

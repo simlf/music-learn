@@ -311,7 +311,7 @@
 				variant={seventhPick.symbol === shape.symbol ? 'primary' : 'ghost'}
 				onclick={() => (seventhPick = shape)}
 			>
-				{shape.symbol}
+				<span class="font-chord">{shape.symbol}</span>
 			</Button>
 		{/each}
 	</div>
@@ -341,7 +341,7 @@
 			>
 				<span class="anchor-pick flex flex-col items-center">
 					<span class="text-label font-mono">{chord.roman}</span>
-					<span>{chord.symbol}</span>
+					<span class="font-chord">{chord.symbol}</span>
 				</span>
 			</Button>
 		{/each}
@@ -402,7 +402,7 @@
 			>
 				<span class="anchor-pick flex flex-col items-center">
 					<span class="text-label font-mono">{bar.roman}</span>
-					<span>{bar.symbol}</span>
+					<span class="font-chord">{bar.symbol}</span>
 				</span>
 			</Button>
 		{/each}
