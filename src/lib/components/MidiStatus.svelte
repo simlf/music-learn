@@ -176,7 +176,6 @@
 		-->
 		<span
 			class="midi-status midi-status--connected text-label font-mono uppercase"
-			style="letter-spacing: 0.08em;"
 			data-testid="midi-status"
 			data-midi-state={state.kind}
 			aria-hidden="true"
@@ -187,7 +186,6 @@
 		<button
 			type="button"
 			class="midi-status midi-status--action text-label font-mono uppercase"
-			style="letter-spacing: 0.08em;"
 			data-testid="midi-status"
 			data-midi-state={state.kind}
 			aria-label={ariaLabel()}
