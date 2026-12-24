@@ -59,6 +59,28 @@ export function consumeSongPlaythrough(): SongPlaythroughSeed | null {
  */
 const PLAYTHROUGH_MODE: Mode = 'see-play';
 
+/**
+ * The see-play card a handoff question grades: the deck's own when it has one,
+ * else a fresh card for a chord the deck has never seen in this mode.
+ */
+export function seePlayCardFor(
+	factId: string,
+	existingCardsByKey: ReadonlyMap<string, CardRecord>,
+	now: Date
+): CardRecord {
+	return (
+		existingCardsByKey.get(`${factId}:${PLAYTHROUGH_MODE}`) ??
+		({
+			...newCard(now),
+			factId,
+			factKind: 'chord-formula',
+			mode: PLAYTHROUGH_MODE,
+			lastRating: null,
+			masteryDayCount: 0
+		} satisfies CardRecord)
+	);
+}
+
 export interface PlaythroughBuild {
 	items: CardedQueueItem[];
 	/** Symbols resolveDrillableSymbol could not match to any catalog fact (PLAY-03) - counted rather than crashing the run. */
@@ -97,16 +119,7 @@ export function buildPlaythroughItems(
 
 		let card = cardByFactId.get(factId);
 		if (card === undefined) {
-			card =
-				existingCardsByKey.get(`${factId}:${PLAYTHROUGH_MODE}`) ??
-				({
-					...newCard(now),
-					factId,
-					factKind: 'chord-formula',
-					mode: PLAYTHROUGH_MODE,
-					lastRating: null,
-					masteryDayCount: 0
-				} satisfies CardRecord);
+			card = seePlayCardFor(factId, existingCardsByKey, now);
 			cardByFactId.set(factId, card);
 		}
 

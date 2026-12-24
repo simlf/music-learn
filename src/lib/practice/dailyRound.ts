@@ -215,13 +215,15 @@ export async function composeDailyRound(
 	const lowMastery = isLowMasterySession(cardedItems.map((item) => item.card));
 
 	const seedFactIds = new Set(options.seededItems.map((item) => item.factId));
-	const seedItemIds = new Set(options.seededItems.map((item) => item.id));
+	// A seed replaces the due card of the SAME fact and mode, whatever id the
+	// host gave it (a phrase gives each occurrence its own id).
+	const seedCardKeys = new Set(options.seededItems.map((item) => `${item.factId}:${item.mode}`));
 	const seedSymbols = new Set(
 		options.seededItems.flatMap((item) => (item.symbol === undefined ? [] : [item.symbol]))
 	);
 	const dedupedCarded = cardedItems.filter((item) => !seedFactIds.has(item.factId));
 	const droppedStillDue = cardedItems.filter(
-		(item) => seedFactIds.has(item.factId) && !seedItemIds.has(item.id)
+		(item) => seedFactIds.has(item.factId) && !seedCardKeys.has(`${item.factId}:${item.mode}`)
 	).length;
 
 	const plan = planRound(dedupedCarded, syntheticItems, options.target, rng, {

@@ -9,6 +9,13 @@
 		type CardedQueueItem
 	} from '$lib/practice/practiceQueue';
 	import { composeDailyRound } from '$lib/practice/dailyRound';
+	import {
+		leadWithPhrase,
+		markPhrasePlayed,
+		isPhraseItem,
+		phraseRating,
+		type PhraseLead
+	} from '$lib/practice/phraseRound';
 	import { nameItVariantFor } from '$lib/drills/generateQuestion';
 	import { chooseStartTier, getLevelState } from '$lib/practice/levelState';
 	import { remainingIntroBudget, trickleSpentToday } from '$lib/srs/introBudget';
@@ -141,6 +148,9 @@
 	 * 12-question target.
 	 */
 	let roundTarget = $state(0);
+	/** The phrase leading this round (null when none), and the phrase questions missed so far: a right answer after a miss grades Hard, not Good. */
+	let phraseLead: PhraseLead | null = null;
+	let missedPhraseIds = new Set<string>();
 	let roundSize = $state(0);
 	let seededCount = $state(0);
 	let waiting = $state(0);
@@ -487,6 +497,7 @@
 		pageState = 'loading';
 		seededCount = 0;
 		isPlaythrough = false;
+		phraseLead = null;
 		try {
 			// Before the one-shot seed channels are drained: asking first
 			// destroys nothing, whereas load() past this point consumes them.
@@ -502,9 +513,22 @@
 
 			const seededItems = await buildSeededItems();
 
+			answeredEarlier = answeredToday();
+			const baseTarget = extraRound ? DAILY_TARGET : remainingDailyTarget();
+			/**
+			 * The phrase of the tune on the stand leads the round and counts toward
+			 * the day's target. Built BEFORE loadDueWithIntroduction because the
+			 * chords it introduces spend the day's introduction budget, which is
+			 * what that call reads to decide how much the composed half may add.
+			 */
+			phraseLead = await leadWithPhrase({ baseTarget });
+			missedPhraseIds = new Set();
+			const phraseItems: CardedQueueItem[] = phraseLead?.phrase.items ?? [];
+			const composedTarget = phraseLead?.composedTarget ?? baseTarget;
+
 			const dueBase = await loadDueWithIntroduction();
 			const due = applySongFilter(dueBase, songFilterOn, provenanceIndex);
-			if (due.length === 0 && seededItems.length === 0) {
+			if (due.length === 0 && seededItems.length === 0 && phraseItems.length === 0) {
 				// MD-02: distinguish "the filter hid everything" from "truly
 				// nothing due" - dueBase is only non-empty here when
 				// applySongFilter actually restricted the set.
@@ -518,8 +542,6 @@
 				return;
 			}
 
-			answeredEarlier = answeredToday();
-			const composedTarget = extraRound ? DAILY_TARGET : remainingDailyTarget();
 			/**
 			 * B1: bound the round to what the DAY still owes, not to the whole due
 			 * set. composeDailyRound (practice/dailyRound.ts) selects the carded
@@ -546,12 +568,13 @@
 			 */
 			const composed = await composeDailyRound(due, {
 				target: composedTarget,
-				seededItems,
+				// Phrase facts are held out of the composed half by factId, as seeds are.
+				seededItems: [...seededItems, ...phraseItems],
 				songFilterOn,
 				provenanceIndex
 			});
 
-			if (composed.empty && seededItems.length === 0) {
+			if (composed.empty && seededItems.length === 0 && phraseItems.length === 0) {
 				// Every due card belonged to a family this surface cannot render
 				// - nothing practiceable is due right now. Before W1 this branch
 				// could fire while 84 genuinely-due scale-degree cards sat
@@ -562,8 +585,9 @@
 			}
 
 			currentTier = getLevelState().currentTier;
-			queue = [...seededItems, ...composed.round];
-			roundTarget = composedTarget + seededItems.length * SEED_QUESTION_BUDGET;
+			queue = [...seededItems, ...phraseItems, ...composed.round];
+			roundTarget =
+				composedTarget + phraseItems.length + seededItems.length * SEED_QUESTION_BUDGET;
 			roundSize = queue.length;
 			seededCount = seededItems.length;
 			waiting = composed.waiting;
@@ -929,7 +953,13 @@
 			return;
 		}
 		await gradeGuard.run(async () => {
-			const rating = correct ? Rating.Good : Rating.Again;
+			const phraseQuestion = isPhraseItem(item);
+			const rating = phraseQuestion
+				? phraseRating({ correct, missedBefore: missedPhraseIds.has(item.id) })
+				: correct
+					? Rating.Good
+					: Rating.Again;
+			if (phraseQuestion && !correct) missedPhraseIds.add(item.id);
 			const durationMs = elapsedSinceQuestionStart(questionShownAt);
 			// CR-01: capture the CardRecord recordGrade actually persisted and
 			// re-enqueue THAT (not the stale pre-grade snapshot still held by
@@ -958,6 +988,12 @@
 					: queueItem
 			);
 			queue = advanceHybridQueue(refreshedQueue, rating, RETRY_OPTIONS);
+			// The phrase is played once every one of its questions is resolved
+			// (a miss's retry keeps it in the queue), and the next one starts after it.
+			if (phraseLead !== null && !queue.some(isPhraseItem)) {
+				markPhrasePlayed(phraseLead);
+				phraseLead = null;
+			}
 			questionShownAt = startQuestionClock();
 			cardEpoch += 1;
 			maybeFinishRound();
