@@ -16,8 +16,9 @@ describe('ChordGlyph (stamped / pulseToken)', () => {
 		expect(glyph?.className).not.toContain('chord-glyph--stamped');
 		expect(glyph?.className).not.toContain('pulse-once');
 
-		// The look has no print shadow: the chord symbol is rendered once.
-		expect(container.querySelectorAll('.chord-glyph__shadow')).toHaveLength(0);
+		// The chord symbol is drawn once: the whole glyph reads exactly "Cm7",
+		// so any duplicate layer under any class would make this "Cm7Cm7".
+		expect(glyph?.textContent?.replace(/\s+/g, '')).toBe('Cm7');
 		expect(getByTestId('chord-glyph-text').textContent?.replace(/\s+/g, '')).toBe('Cm7');
 
 		const text = container.querySelector('.chord-glyph__text');

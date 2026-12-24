@@ -1406,14 +1406,14 @@
 						{#if seedableMisses.includes(item)}
 							<button
 								type="button"
-								class="missed-chip font-serif font-bold"
+								class="missed-chip font-chord"
 								aria-label={t('practice.end.fixChipAria').replace('{SYMBOL}', item)}
 								onclick={() => void fixMisses([item])}
 							>
 								{item}
 							</button>
 						{:else}
-							<span class="font-serif font-bold">{item}</span>
+							<span class="font-chord">{item}</span>
 						{/if}
 					{/each}
 				</div>

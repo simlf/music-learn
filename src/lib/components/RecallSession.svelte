@@ -1266,7 +1266,7 @@
 						aria-label={`${t('recall.aria.answer-prefix')} ${choice}`}
 						onclick={() => handleHearNameChoice(choice)}
 					>
-						<span class="font-serif text-heading font-bold">{choice}</span>
+						<span class="font-chord text-heading">{choice}</span>
 					</Button>
 				{/each}
 			</div>

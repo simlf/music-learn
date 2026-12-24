@@ -404,7 +404,7 @@
 				<ul class="mt-2">
 					{#each dangerCardList as card (card.factId + '|' + card.mode)}
 						<li class="mt-2" data-testid="danger-card">
-							<span class="font-serif text-body">{dangerCardLabel(card)}</span>
+							<span class="font-chord text-body">{dangerCardLabel(card)}</span>
 							<span class="text-label ml-2 font-mono uppercase">
 								{t('progress.calibration.danger.meta')
 									.replace('{N}', String(card.wrongCount))

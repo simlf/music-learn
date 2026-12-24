@@ -2,10 +2,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Source: MUL-24's approved plan, look-foundation: "each tune takes one colour
-// from a short fixed palette kept clear of the four chord-tone colours" and
-// "text contrast meets WCAG AA". The palette and the tones are read from
-// src/app.css, the single owner of every colour value.
+// Rules: each tune takes one colour from a short fixed palette kept clear of
+// the four chord-tone colours, and text contrast meets WCAG AA. The palette
+// and the tones are read from src/app.css, the owner of every colour value.
 const css = readFileSync(resolve(process.cwd(), 'src/app.css'), 'utf8');
 
 function token(name: string): string {

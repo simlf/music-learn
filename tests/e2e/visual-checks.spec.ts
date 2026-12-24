@@ -49,7 +49,7 @@ for (const [label, viewport] of [
 		test(`the active nav item is ink on paper and the Practice start button is the tune colour (${label})`, async ({
 			page
 		}) => {
-			// The primary Button fills with the tune colour (MUL-24 look); the nav's active item is ink fill.
+			// The primary Button fills with the tune colour; the nav's active item is ink fill.
 			await skipPlacement(page);
 			for (const hub of HUBS) {
 				await page.goto(hub.path);

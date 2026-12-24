@@ -6,6 +6,9 @@
 	   "Petaluma", so subsetting or converting it (a Modified Version) would
 	   force a rename: ship the OTF whole. */
 	src: url('/fonts/petaluma/PetalumaScript.otf') format('opentype');
+	/* One weight on disk. Declaring the full range stops the browser from
+	   synthesising a smeared bold wherever bold text meets this face. */
+	font-weight: 100 900;
 	font-display: swap;
 }
 
@@ -16,13 +19,11 @@
 }
 
 @theme {
-	/* Look foundation (MUL-24): the "sleeve" look is the default and sits in
-	   this block; [data-look='sheet'] and [data-look='club'] below only
-	   override values. Paper, ink, pencil, hairline and tint carry the
+	/* The sleeve look: paper, ink, pencil, hairline and tint carry the
 	   surfaces; there are no shadows and corners stay sharp. */
-	--color-paper: #faf9f6;
+	--color-paper: #f3f0e8;
 	--color-paper-bright: #ffffff;
-	--color-ink: #16140f;
+	--color-ink: #0c0c0c;
 	/* Pencil grey is DECORATIVE: 2.4:1 on paper, under the text floor. Use it
 	   for outlines, rules and not-yet-known bars, never for words anyone must
 	   read; --color-muted is the readable grey. */
@@ -46,9 +47,9 @@
 	   re-skin that subtree; every tune picks from the fixed palette below. */
 	--color-tune: #1c3faa;
 	--color-on-tune: #ffffff;
-	/* The palette is kept clear of the four chord-tone colours and of the
-	   three extension tones, and every entry carries white text at AA. The
-	   test src/lib/ui/tunePalette.test.ts holds both rules. */
+	/* The palette is kept clear of the four chord-tone colours (root, third,
+	   fifth, seventh), and every entry carries white text at AA.
+	   src/lib/ui/tunePalette.test.ts holds both rules. */
 	--color-tune-blue: #1c3faa;
 	--color-tune-plum: #7b2d5b;
 	--color-tune-brown: #6b3f1d;
@@ -94,8 +95,8 @@
 	   ink text. */
 	--color-on-root: #ffffff;
 	--color-on-third: #ffffff;
-	--color-on-fifth: #16140f;
-	--color-on-seventh: #16140f;
+	--color-on-fifth: #0c0c0c;
+	--color-on-seventh: #0c0c0c;
 	--color-on-second: #ffffff;
 	--color-on-fourth: #ffffff;
 	--color-on-sixth: #ffffff;
@@ -175,32 +176,6 @@ body {
 	::after {
 		border-color: var(--color-hairline);
 	}
-}
-
-/*
- * The other two looks only override values; <html data-look> picks one and
- * the default (no attribute) is sleeve. "sheet" is the plain lead sheet: ink
- * as the tune colour. "club" is the dark look with a brass accent.
- */
-[data-look='sheet'] {
-	--color-tune: #16140f;
-	--color-on-tune: #faf9f6;
-}
-
-[data-look='club'] {
-	--color-paper: #15120e;
-	--color-paper-bright: #261f15;
-	--color-ink: #f1e7d0;
-	--color-pencil: #6f6757;
-	--color-hairline: #352e23;
-	--color-tint: #261f15;
-	--color-muted: #a69d8b;
-	--color-faint: #6f6757;
-	/* Brass, with dark text: 8.6:1. */
-	--color-tune: #dba848;
-	--color-on-tune: #15120e;
-	/* vermilion text on the dark paper needs a lighter value to clear 4.5:1. */
-	--color-vermilion: #e0714d;
 }
 
 :root {

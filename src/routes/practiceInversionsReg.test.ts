@@ -121,11 +121,11 @@ async function completeBuildIt(letters: string[]): Promise<void> {
 	await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 }
 
-/** Reads the currently-rendered voicing item's target symbol off its own target-glyph ChordGlyph shadow (mirrors currentInversionSymbol below): the voicing draw is rng-sampled (sampleVoicingItems), so which symbol renders when is not catalog-order-stable. */
+/** Reads the currently-rendered voicing item's target symbol off its own target-glyph ChordGlyph text (mirrors currentInversionSymbol below): the voicing draw is rng-sampled (sampleVoicingItems), so which symbol renders when is not catalog-order-stable. */
 function currentVoicingSymbol(): string {
 	const glyph = screen.getByTestId('target-glyph');
-	const shadow = glyph.querySelector('[data-testid="chord-glyph-text"]');
-	return (shadow?.textContent ?? '').replace(/\s+/g, '');
+	const text = glyph.querySelector('[data-testid="chord-glyph-text"]');
+	return (text?.textContent ?? '').replace(/\s+/g, '');
 }
 
 /** Drives an embedded ShellVoicingDrill round for whichever symbol is rendered: the chord's card is pre-seeded to State.Review, so the drill mounts straight into 'drill' stage. */
@@ -210,7 +210,7 @@ const INVERSION_NAME_TO_INDEX: Record<string, number> = {
 	'3rd inversion': 3
 };
 
-/** Reads the currently-rendered inversion item's target symbol straight off ChordGlyph's shadow text (e.g. "Cm7") - generic, no assumption about which symbol/index the real syntheticInversionItems drew. */
+/** Reads the currently-rendered inversion item's target symbol straight off ChordGlyph text (e.g. "Cm7") - generic, no assumption about which symbol/index the real syntheticInversionItems drew. */
 function currentInversionSymbol(): string {
 	return (screen.getByTestId('chord-glyph-text').textContent ?? '').replace(/\s+/g, '');
 }

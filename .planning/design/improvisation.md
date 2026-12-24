@@ -171,7 +171,7 @@ He was right on all three, and the third was literally true. The keyboard marked
 
 **What the panel is now.** One question, one board, one caption.
 
-1. **The scale choice** stays, rebuilt in the app's own labelled-chip-group idiom (a mono field label over `Button` chips, vermilion when picked) rather than a bare row: the same control grammar as the comping loop's FORME / TON / TEMPO.
+1. **The scale choice** stays, rebuilt in the app's own labelled-chip-group idiom (a short field label over `Button` chips, the selected one in the primary tune colour) rather than a bare row: the same control grammar as the comping loop's FORME / TON / TEMPO.
 2. **One primary action: "play the scale over the chord".** The chord is struck once and HELD (`playNotesOverChord`'s `sustainChord`) while the scale walks over the top, each note lighting on the board as it sounds (`onStep`). Ten seconds, no reading, and the sound matches what the copy has always claimed the left hand is doing.
 3. **Tap any key and hear the verdict.** The keyboard is the input: tapping sounds that note over the held chord and fills ONE caption slot with what it is. Any key, not only the offered ones: `verdictForLetter` extends the engine's single clash rule past the scale, so a player who tries a note the panel never mentioned still gets a specific answer instead of silence.
 4. **The prose is a caption, revealed on demand.** Every sentence PR #75 wrote survives; what changed is that the player sees the one that applies to the note he just heard, with the nuance ("not forbidden, fine in passing") behind a fold. The panel went from about 1385px of printed explanation to about 610px of instrument.
