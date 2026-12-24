@@ -70,22 +70,36 @@ function localDay(now: Date): string {
 	return `${now.getFullYear()}-${month}-${day}`;
 }
 
+function claimedToday(now: Date): Set<string> {
+	const stored = readJson(INTRO_LEDGER_KEY);
+	if (
+		typeof stored === 'object' &&
+		stored !== null &&
+		(stored as { date?: unknown }).date === localDay(now) &&
+		Array.isArray((stored as { factIds?: unknown }).factIds)
+	) {
+		return new Set(
+			(stored as { factIds: unknown[] }).factIds.filter((id): id is string => typeof id === 'string')
+		);
+	}
+	return new Set<string>();
+}
+
+/** The chords a phrase has already introduced today: they cost no further intake when the page reloads. */
+export function introducedToday(now: Date): ReadonlySet<string> {
+	return claimedToday(now);
+}
+
 /**
  * Records `factIds` as introduced today and returns only those not already
  * on today's ledger, so the caller spends the introduction budget once per
  * chord per day. A ledger from another day reads as empty.
  */
 export function claimIntroductions(factIds: readonly string[], now: Date): string[] {
-	const today = localDay(now);
-	const stored = readJson(INTRO_LEDGER_KEY);
-	const ledger =
-		typeof stored === 'object' &&
-		stored !== null &&
-		(stored as { date?: unknown }).date === today &&
-		Array.isArray((stored as { factIds?: unknown }).factIds)
-			? new Set((stored as { factIds: unknown[] }).factIds.filter((id): id is string => typeof id === 'string'))
-			: new Set<string>();
+	const ledger = claimedToday(now);
 	const fresh = [...new Set(factIds)].filter((id) => !ledger.has(id));
-	if (fresh.length > 0) writeJson(INTRO_LEDGER_KEY, { date: today, factIds: [...ledger, ...fresh] });
+	if (fresh.length > 0) {
+		writeJson(INTRO_LEDGER_KEY, { date: localDay(now), factIds: [...ledger, ...fresh] });
+	}
 	return fresh;
 }

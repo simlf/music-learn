@@ -1,13 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CardRecord } from '$lib/srs/deck';
-import { MAX_NEW_CARDS_PER_DAY, remainingIntroBudget } from '$lib/srs/introBudget';
+import {
+	MAX_NEW_CARDS_PER_DAY,
+	consumeIntroBudget,
+	remainingIntroBudget,
+	trickleSpentToday
+} from '$lib/srs/introBudget';
+import { DUE_BACKLOG_GATE_FACTS } from './practiceQueue';
 import { Rating } from '$lib/srs/scheduler';
 import { DAILY_TARGET } from './dailySession';
 
 const getAllCardsMock = vi.fn<() => Promise<CardRecord[]>>();
+const getDueCardsMock = vi.fn<() => Promise<CardRecord[]>>();
 vi.mock('$lib/srs/deck', async (importOriginal) => ({
 	...(await importOriginal<typeof import('$lib/srs/deck')>()),
-	getAllCards: () => getAllCardsMock()
+	getAllCards: () => getAllCardsMock(),
+	getDueCards: () => getDueCardsMock()
 }));
 
 const { SONG_PRESETS, songFromPreset } = await import('./presets');
@@ -28,6 +36,8 @@ beforeEach(() => {
 	localStorage.clear();
 	getAllCardsMock.mockReset();
 	getAllCardsMock.mockResolvedValue([]);
+	getDueCardsMock.mockReset();
+	getDueCardsMock.mockResolvedValue([]);
 });
 
 function putBossaOnTheStand(): string {
@@ -68,7 +78,7 @@ describe('phraseRating', () => {
 describe('leadWithPhrase', () => {
 	it('leads with the first phrase of the tune on the stand and cuts the composed budget', async () => {
 		putBossaOnTheStand();
-		const lead = await leadWithPhrase({ baseTarget: DAILY_TARGET, now: NOW });
+		const lead = await leadWithPhrase({ baseTarget: DAILY_TARGET, roundBars: 8, now: NOW });
 		expect(lead?.phrase.items.map((i) => i.symbol)).toEqual(['Cm7', 'Fm7', 'Dm7b5', 'G7', 'Cm7']);
 		expect(lead?.phrase.items.every(isPhraseItem)).toBe(true);
 		expect(lead?.composedTarget).toBe(DAILY_TARGET - 5);
@@ -77,11 +87,13 @@ describe('leadWithPhrase', () => {
 	it('spends the day introduction budget for each chord the phrase introduces, once a day', async () => {
 		putBossaOnTheStand();
 		expect(remainingIntroBudget(NOW)).toBe(MAX_NEW_CARDS_PER_DAY);
-		await leadWithPhrase({ baseTarget: DAILY_TARGET, now: NOW });
+		await leadWithPhrase({ baseTarget: DAILY_TARGET, roundBars: 8, now: NOW });
 		// Cm7, Fm7, Dm7b5, G7 are new to an empty deck
 		expect(remainingIntroBudget(NOW)).toBe(MAX_NEW_CARDS_PER_DAY - 4);
-		await leadWithPhrase({ baseTarget: DAILY_TARGET, now: NOW });
+		const again = await leadWithPhrase({ baseTarget: DAILY_TARGET, roundBars: 8, now: NOW });
 		expect(remainingIntroBudget(NOW)).toBe(MAX_NEW_CARDS_PER_DAY - 4);
+		// The reload keeps the whole phrase: its chords are already introduced today.
+		expect(again?.phrase.items).toHaveLength(5);
 	});
 
 	it('spends nothing for chords the deck already holds', async () => {
@@ -90,8 +102,38 @@ describe('leadWithPhrase', () => {
 			(symbol) => ({ factId: `chord-formula:${symbol}`, mode: 'formula', masteryDayCount: 0 }) as CardRecord
 		);
 		getAllCardsMock.mockResolvedValue(held);
-		await leadWithPhrase({ baseTarget: DAILY_TARGET, now: NOW });
+		await leadWithPhrase({ baseTarget: DAILY_TARGET, roundBars: 8, now: NOW });
 		expect(remainingIntroBudget(NOW)).toBe(MAX_NEW_CARDS_PER_DAY);
+	});
+
+	// Source: review finding: the phrase keeps the deck's ten-a-day intake and its backlog gate.
+	it('stops the phrase before the first new chord past what is left of the day intake', async () => {
+		putBossaOnTheStand();
+		consumeIntroBudget(MAX_NEW_CARDS_PER_DAY - 2, NOW);
+		const lead = await leadWithPhrase({ baseTarget: DAILY_TARGET, roundBars: 8, now: NOW });
+		expect(lead?.phrase.items.map((i) => i.symbol)).toEqual(['Cm7', 'Fm7']);
+		expect(remainingIntroBudget(NOW)).toBe(0);
+	});
+
+	it('leads with no phrase when the day intake is spent and its first chord is new', async () => {
+		putBossaOnTheStand();
+		consumeIntroBudget(MAX_NEW_CARDS_PER_DAY, NOW);
+		expect(await leadWithPhrase({ baseTarget: DAILY_TARGET, now: NOW })).toBeNull();
+	});
+
+	it('introduces one chord, once, on a day over the backlog gate', async () => {
+		putBossaOnTheStand();
+		const backlog = Array.from({ length: DUE_BACKLOG_GATE_FACTS + 1 }, (_, i) => ({
+			factId: `chord-formula:backlog${i}`,
+			factKind: 'chord-formula',
+			mode: 'formula',
+			masteryDayCount: 0
+		})) as CardRecord[];
+		getDueCardsMock.mockResolvedValue(backlog);
+		const lead = await leadWithPhrase({ baseTarget: DAILY_TARGET, roundBars: 8, now: NOW });
+		expect(lead?.phrase.items.map((i) => i.symbol)).toEqual(['Cm7']);
+		expect(remainingIntroBudget(NOW)).toBe(MAX_NEW_CARDS_PER_DAY - 1);
+		expect(trickleSpentToday(NOW)).toBe(true);
 	});
 
 	it('moves on to the next phrase once one is marked played', async () => {
@@ -99,7 +141,7 @@ describe('leadWithPhrase', () => {
 		const first = await leadWithPhrase({ baseTarget: DAILY_TARGET, now: NOW });
 		markPhrasePlayed({ songId: id, phrase: first!.phrase });
 		const second = await leadWithPhrase({ baseTarget: DAILY_TARGET, now: NOW });
-		expect(second?.phrase.startBar).toBe(8);
+		expect(second?.phrase.startBar).toBe(4);
 	});
 
 	it('leads with nothing when no song is active, or the day has no question budget left', async () => {
@@ -113,7 +155,7 @@ describe('leadWithPhrase', () => {
 describe('a phrase-led round', () => {
 	it('keeps the phrase chords out of the composed half and counts their due cards as waiting', async () => {
 		putBossaOnTheStand();
-		const lead = (await leadWithPhrase({ baseTarget: DAILY_TARGET, now: NOW }))!;
+		const lead = (await leadWithPhrase({ baseTarget: DAILY_TARGET, roundBars: 8, now: NOW }))!;
 		const dueCards = ['Cm7', 'Am7'].map(
 			(symbol) =>
 				({

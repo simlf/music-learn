@@ -22,8 +22,8 @@ import type { Song } from './songs';
  * catalog is skipped and counted, never asked.
  */
 
-/** The plan card's round_bars default. */
-export const DEFAULT_ROUND_BARS = 8;
+/** The round_bars the plan card was approved with (4, a row), the builders' default. */
+export const DEFAULT_ROUND_BARS = 4;
 
 export interface PhraseOptions {
 	song: Song;
@@ -32,6 +32,14 @@ export interface PhraseOptions {
 	/** The bar after the last phrase played in this tune (0 when none has been). */
 	afterBar?: number;
 	roundBars?: number;
+	/**
+	 * How many chords the deck has no card for the phrase may introduce: it ends
+	 * before the first new chord past this, so a phrase never introduces more
+	 * than the day's intake allows. Unlimited when omitted.
+	 */
+	maxNewChords?: number;
+	/** Facts that cost no intake because an earlier build of today's phrase already introduced them. */
+	freeFactIds?: ReadonlySet<string>;
 	now?: Date;
 }
 
@@ -91,17 +99,27 @@ export function buildPhrase(options: PhraseOptions): Phrase {
 	const introduced = new Set<string>();
 	const cardByFactId = new Map<string, CardRecord>();
 	let skipped = 0;
+	const maxNew = options.maxNewChords ?? Number.POSITIVE_INFINITY;
 	let previousFactId: string | undefined;
-	for (const bar of bars.slice(startBar, endBar)) {
-		for (const symbol of bar) {
+	let cutAt = -1;
+	let paid = 0;
+	for (let barIndex = startBar; barIndex < endBar && cutAt === -1; barIndex += 1) {
+		for (const symbol of bars[barIndex]) {
 			const factId = chordFactId(symbol);
 			if (factId === undefined) {
 				skipped += 1;
 				continue;
 			}
 			if (factId === previousFactId) continue;
+			const isNew = !knownFacts.has(factId) && !introduced.has(factId);
+			const costsIntake = isNew && !options.freeFactIds?.has(factId);
+			if (costsIntake && paid >= maxNew) {
+				cutAt = barIndex;
+				break;
+			}
 			previousFactId = factId;
-			if (!knownFacts.has(factId)) introduced.add(factId);
+			if (isNew) introduced.add(factId);
+			if (costsIntake) paid += 1;
 
 			// One card per fact, shared by every occurrence: a chord that recurs in
 			// the span is a second question about the same card (see AGENTS.md on
@@ -124,5 +142,12 @@ export function buildPhrase(options: PhraseOptions): Phrase {
 		}
 	}
 
-	return { items, startBar, endBar, introducedFactIds: [...introduced], skipped };
+	if (items.length === 0) return EMPTY_PHRASE;
+	return {
+		items,
+		startBar,
+		endBar: cutAt === -1 ? endBar : cutAt,
+		introducedFactIds: [...introduced],
+		skipped
+	};
 }

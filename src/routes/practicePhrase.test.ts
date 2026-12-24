@@ -42,7 +42,9 @@ const remainingIntroBudgetMock = vi.fn();
 const consumeIntroBudgetMock = vi.fn();
 vi.mock('$lib/srs/introBudget', () => ({
 	remainingIntroBudget: (...args: unknown[]) => remainingIntroBudgetMock(...args),
-	consumeIntroBudget: (...args: unknown[]) => consumeIntroBudgetMock(...args)
+	consumeIntroBudget: (...args: unknown[]) => consumeIntroBudgetMock(...args),
+	trickleSpentToday: () => false,
+	consumeTrickle: () => {}
 }));
 
 const recordPracticeAnswerMock = vi.fn();
@@ -73,7 +75,7 @@ function makeUnrelatedCard(): CardRecord {
 	};
 }
 
-/** A due card for an arbitrary fact, standing in for a full FSRS pool a play-through must never touch. */
+/** A due card for an arbitrary fact: the interval reviews here are the composed half the phrase-led round draws. */
 function makeDueCard(factId: string, factKind: CardRecord['factKind'], mode: CardRecord['mode']): CardRecord {
 	return {
 		...newCard(NOW),
@@ -107,7 +109,7 @@ beforeEach(() => {
 		lastRating: rating,
 		gradeCount: ((card as CardRecord & { gradeCount?: number }).gradeCount ?? 0) + 1
 	}));
-	remainingIntroBudgetMock.mockReset().mockReturnValue(0);
+	remainingIntroBudgetMock.mockReset().mockReturnValue(10);
 	consumeIntroBudgetMock.mockReset();
 	recordPracticeAnswerMock.mockReset();
 });
@@ -118,13 +120,8 @@ afterEach(() => {
 });
 
 
-const BOSSA_PHRASE_KEYS = [
-	['C key', 'D♯ key', 'G key', 'A♯ key'], // Cm7
-	['F key', 'G♯ key', 'C key', 'D♯ key'], // Fm7
-	['D key', 'F key', 'G♯ key', 'C key'], // Dm7b5
-	['G key', 'B key', 'D key', 'F key'], // G7
-	['C key', 'D♯ key', 'G key', 'A♯ key'] // Cm7 again
-];
+const CM7_KEYS = ['C key', 'D♯ key', 'G key', 'A♯ key'];
+const FM7_KEYS = ['F key', 'G♯ key', 'C key', 'D♯ key'];
 
 function twelveDueIntervals(): CardRecord[] {
 	return ['m2', 'M2', 'm3', 'M3', 'P4', 'TT', 'P5', 'm6', 'M6', 'm7', 'M7', 'P8'].map((short) =>
@@ -144,33 +141,55 @@ describe('a phrase-led round on /practice', () => {
 	it('asks the tune phrase first in sheet order, graded Good through recordGrade, and keeps the round at 12', async () => {
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
-		// 5 phrase questions + 7 composed = the 12 of a normal day, 5 reviews left waiting
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('12 TODAY · 5 WAITING');
+		// 2 phrase questions (Cm7, Fm7: the 4-bar default) + 10 composed = the 12 of a normal day
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('12 TODAY · 2 WAITING');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
-		for (const keys of BOSSA_PHRASE_KEYS) {
-			await pressKeys(keys);
-		}
+		await pressKeys(CM7_KEYS);
+		await pressKeys(FM7_KEYS);
 
 		expect(recordGradeMock.mock.calls.map(([card, rating]) => [card.factId, card.mode, rating])).toEqual([
 			['chord-formula:Cm7', 'see-play', Rating.Good],
-			['chord-formula:Fm7', 'see-play', Rating.Good],
-			['chord-formula:Dm7b5', 'see-play', Rating.Good],
-			['chord-formula:G7', 'see-play', Rating.Good],
-			['chord-formula:Cm7', 'see-play', Rating.Good]
+			['chord-formula:Fm7', 'see-play', Rating.Good]
 		]);
 		// The next question is the first composed review, not another phrase chord.
 		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('INTERVAL');
-		// The phrase is played: the next one starts at bar 8.
-		expect(JSON.parse(localStorage.getItem('music-learn:phrase-cursor') ?? '{}')).toEqual({ [songId]: 8 });
+		// The phrase is played: the next one starts at bar 4.
+		expect(JSON.parse(localStorage.getItem('music-learn:phrase-cursor') ?? '{}')).toEqual({ [songId]: 4 });
 	});
 
-	it('spends the introduction budget for the four chords the phrase introduces before the due cards load', async () => {
+	// Source: goal: right after a miss is Hard. The miss itself grades Again, the retry Hard.
+	it('grades a phrase chord Again on a miss and Hard on its right retry', async () => {
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
-		expect(consumeIntroBudgetMock).toHaveBeenCalledWith(4, expect.any(Date));
+		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
+
+		await pressKeys(['D key', 'F key', 'A key']); // a wrong Cm7
+		await pressKeys(FM7_KEYS);
+		const cm7Grades = () =>
+			recordGradeMock.mock.calls.filter(([card]) => card.factId === 'chord-formula:Cm7');
+		// Only the Cm7 retry is a chord question left; everything else is an interval review.
+		for (let i = 0; i < 12 && cm7Grades().length < 2 && !screen.queryByTestId('session-end-card'); i++) {
+			if (screen.queryByTestId('practice-chord-drill') === null) {
+				const choices = screen.getAllByRole('button', { name: /^Answer: / });
+				await fireEvent.click(choices[choices.length - 1]);
+				await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+			} else {
+				await pressKeys(CM7_KEYS);
+			}
+		}
+
+		expect(cm7Grades().map(([, rating]) => rating)).toEqual([Rating.Again, Rating.Hard]);
+	});
+
+	it('spends the introduction budget for the two chords the phrase introduces before the due cards load', async () => {
+		render(PracticePage);
+		await screen.findByTestId('practice-pre-start');
+		expect(consumeIntroBudgetMock).toHaveBeenCalledWith(2, expect.any(Date));
+		// The phrase reads the due set first (call 0) to size its intake; the round's own
+		// due load (call 1) must come after the phrase has spent it.
 		expect(consumeIntroBudgetMock.mock.invocationCallOrder[0]).toBeLessThan(
-			getDueCardsMock.mock.invocationCallOrder[0]
+			getDueCardsMock.mock.invocationCallOrder[1]
 		);
 	});
 

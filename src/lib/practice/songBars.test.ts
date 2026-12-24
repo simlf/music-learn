@@ -41,9 +41,19 @@ describe('songBars', () => {
 describe('preset bars', () => {
 	const preset = (id: string) => SONG_PRESETS.find((p) => p.presetId === id)!;
 
-	it('every preset flattens its bars to its chord list, one or two chords a bar', () => {
+	// The chord counts are the presets' lengths before bars existed, so a saved copy or a play-through still holds the same chords.
+	it('every preset keeps the chords it had before bars, one or two to a bar', () => {
+		expect(SONG_PRESETS.map((p) => [p.presetId, p.chordSymbols.length])).toEqual([
+			['autumn-leaves-gm', 35],
+			['autumn-leaves-em', 35],
+			['blue-bossa-cm', 16],
+			['take-the-a-train-c', 32],
+			['summertime-am', 21],
+			['all-of-me-c', 33],
+			['fly-me-to-the-moon-c', 37]
+		]);
+		expect(SONG_PRESETS[2].chordSymbols.slice(0, 6)).toEqual(['Cm7', 'Cm7', 'Fm7', 'Fm7', 'Dm7b5', 'G7']);
 		for (const p of SONG_PRESETS) {
-			expect(p.bars.flat()).toEqual([...p.chordSymbols]);
 			expect(p.bars.every((bar) => bar.length >= 1 && bar.length <= 2)).toBe(true);
 		}
 	});

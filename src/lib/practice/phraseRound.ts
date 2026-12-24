@@ -1,8 +1,9 @@
-import { getAllCards } from '$lib/srs/deck';
-import { consumeIntroBudget } from '$lib/srs/introBudget';
+import { getAllCards, getDueCards } from '$lib/srs/deck';
+import { consumeIntroBudget, consumeTrickle } from '$lib/srs/introBudget';
 import { Rating } from '$lib/srs/scheduler';
 import { buildPhrase, DEFAULT_ROUND_BARS, type Phrase } from './phrase';
-import { claimIntroductions, phraseCursor, setPhraseCursor, standSong } from './phraseState';
+import { claimIntroductions, introducedToday, phraseCursor, setPhraseCursor, standSong } from './phraseState';
+import { introAllowance } from './reviewLoad';
 import { listSongs } from './songs';
 
 /**
@@ -59,10 +60,15 @@ export interface PhraseLeadOptions {
  * no tune on the stand, the tune fully in ink, or no question budget left
  * today (a spent day stays the opt-in the pre-start card offers).
  *
+ * The phrase keeps the deck's intake: it ends before the first new chord past
+ * what loadDueWithIntroduction would grant today (none when the budget is
+ * spent or the backlog gate has used its trickle), and a phrase whose first
+ * new chord cannot fit is no phrase.
+ *
  * Call BEFORE reviewLoad.loadDueWithIntroduction: that call reads the
  * remaining budget, so what the phrase spent here is what the composed half
  * may still introduce. Spending is once per chord per day (a reload that
- * rebuilds the same phrase spends nothing more).
+ * rebuilds the same phrase spends nothing more, and its chords stay free).
  */
 export async function leadWithPhrase(options: PhraseLeadOptions): Promise<PhraseLead | null> {
 	const now = options.now ?? new Date();
@@ -71,9 +77,14 @@ export async function leadWithPhrase(options: PhraseLeadOptions): Promise<Phrase
 	if (song === undefined) return null;
 
 	const cards = await getAllCards();
+	// The phrase introduces only what loadDueWithIntroduction would have: the
+	// same ten-a-day intake and backlog gate, read from the same due set.
+	const allowance = introAllowance(await getDueCards(now), now);
 	const phrase = buildPhrase({
 		song,
 		cards,
+		maxNewChords: allowance.facts,
+		freeFactIds: introducedToday(now),
 		afterBar: phraseCursor(song.id),
 		roundBars: options.roundBars ?? DEFAULT_ROUND_BARS,
 		now
@@ -81,7 +92,10 @@ export async function leadWithPhrase(options: PhraseLeadOptions): Promise<Phrase
 	if (phrase.items.length === 0) return null;
 
 	const spent = claimIntroductions(phrase.introducedFactIds, now);
-	if (spent.length > 0) consumeIntroBudget(spent.length, now);
+	if (spent.length > 0) {
+		if (allowance.trickle) consumeTrickle(spent.length, now);
+		else consumeIntroBudget(spent.length, now);
+	}
 
 	return {
 		songId: song.id,

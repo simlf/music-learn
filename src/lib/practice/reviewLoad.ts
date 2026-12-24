@@ -64,22 +64,41 @@ export const BACKLOG_TRICKLE_FACTS = 1;
  */
 export async function loadDueWithIntroduction(now: Date = new Date()): Promise<CardRecord[]> {
 	const preDue = await getDueCards(now);
-	const remaining = remainingIntroBudget(now);
-	if (remaining <= 0) return preDue;
-	if (backlogFactCount(preDue) > DUE_BACKLOG_GATE_FACTS) {
-		if (trickleSpentToday(now)) return preDue;
-		const trickled = await introduceNewCards(
-			Math.min(remaining, BACKLOG_TRICKLE_FACTS),
-			now,
-			undefined,
-			{ deferKinds: ['scale-degree'] }
-		);
+	const allowance = introAllowance(preDue, now);
+	if (allowance.facts <= 0) return preDue;
+	if (allowance.trickle) {
+		const trickled = await introduceNewCards(allowance.facts, now, undefined, {
+			deferKinds: ['scale-degree']
+		});
 		if (trickled > 0) consumeTrickle(trickled, now);
 	} else {
-		const introduced = await introduceNewCards(remaining, now);
+		const introduced = await introduceNewCards(allowance.facts, now);
 		if (introduced > 0) consumeIntroBudget(introduced, now);
 	}
 	return getDueCards(now);
+}
+
+/**
+ * How many new facts today's intake still grants against the due set
+ * `preDue`, and whether they are the over-backlog trickle (spent with
+ * consumeTrickle) or ordinary intake (consumeIntroBudget). This is the one
+ * rule loadDueWithIntroduction follows, exported so anything else that
+ * introduces material before it (the tune's phrase) stays inside the same
+ * ten-a-day intake and backlog gate instead of adding to them.
+ */
+export function introAllowance(
+	preDue: CardRecord[],
+	now: Date = new Date()
+): { facts: number; trickle: boolean } {
+	const remaining = remainingIntroBudget(now);
+	if (remaining <= 0) return { facts: 0, trickle: false };
+	if (backlogFactCount(preDue) > DUE_BACKLOG_GATE_FACTS) {
+		return {
+			facts: trickleSpentToday(now) ? 0 : Math.min(remaining, BACKLOG_TRICKLE_FACTS),
+			trickle: true
+		};
+	}
+	return { facts: remaining, trickle: false };
 }
 
 /**
