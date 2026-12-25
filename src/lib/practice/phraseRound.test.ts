@@ -23,6 +23,7 @@ const { saveSong } = await import('./songs');
 const {
 	PHRASE_COMPOSED_FLOOR,
 	composedTargetAfterPhrase,
+	phraseQuestionCap,
 	isPhraseItem,
 	leadWithPhrase,
 	markPhrasePlayed,
@@ -46,22 +47,19 @@ function putBossaOnTheStand(): string {
 	return song.id;
 }
 
-// Source: goal part 4: the phrase counts toward DAILY_TARGET with a floor of four composed questions.
-describe('composedTargetAfterPhrase', () => {
-	it('takes the phrase out of the day, so the round stays near the target', () => {
+// Source: goal part 4 and the captain's answer on a late same-day round: the phrase counts inside what the day owes, cut or skipped to leave four composed reviews.
+describe('what the day owes, shared by the phrase and the composed floor', () => {
+	it('takes the phrase out of the day, so the round stays at the target', () => {
 		expect(composedTargetAfterPhrase(DAILY_TARGET, 5)).toBe(7);
-	});
-
-	it('never leaves fewer than four composed questions, however long the phrase', () => {
-		expect(PHRASE_COMPOSED_FLOOR).toBe(4);
-		expect(composedTargetAfterPhrase(DAILY_TARGET, 10)).toBe(4);
-		expect(composedTargetAfterPhrase(DAILY_TARGET, 14)).toBe(4);
-		expect(composedTargetAfterPhrase(3, 6)).toBe(4);
-	});
-
-	it('leaves the composed budget alone when there is no phrase', () => {
 		expect(composedTargetAfterPhrase(DAILY_TARGET, 0)).toBe(DAILY_TARGET);
-		expect(composedTargetAfterPhrase(0, 0)).toBe(0);
+	});
+
+	it('caps the phrase so four composed reviews always fit beside it', () => {
+		expect(PHRASE_COMPOSED_FLOOR).toBe(4);
+		expect(phraseQuestionCap(DAILY_TARGET)).toBe(8);
+		expect(phraseQuestionCap(7)).toBe(3);
+		expect(phraseQuestionCap(2)).toBe(0);
+		expect(phraseQuestionCap(0)).toBe(0);
 	});
 });
 
@@ -103,6 +101,22 @@ describe('leadWithPhrase', () => {
 		);
 		getAllCardsMock.mockResolvedValue(held);
 		await leadWithPhrase({ baseTarget: DAILY_TARGET, roundBars: 8, now: NOW });
+		expect(remainingIntroBudget(NOW)).toBe(MAX_NEW_CARDS_PER_DAY);
+	});
+
+	it('cuts the phrase to the room a partly spent day leaves beside four reviews', async () => {
+		putBossaOnTheStand();
+		// 7 questions owed: 3 for the phrase (Cm7, Fm7, Dm7b5), 4 composed; G7 in bar 5 waits.
+		const lead = await leadWithPhrase({ baseTarget: 7, roundBars: 8, now: NOW });
+		expect(lead?.phrase.items.map((i) => i.symbol)).toEqual(['Cm7', 'Fm7', 'Dm7b5']);
+		expect(lead?.phrase.endBar).toBe(5);
+		expect(lead?.composedTarget).toBe(4);
+	});
+
+	it('leads with no phrase when the day owes less than a question plus four reviews', async () => {
+		putBossaOnTheStand();
+		// 10 of 12 done: 2 owed
+		expect(await leadWithPhrase({ baseTarget: 2, now: NOW })).toBeNull();
 		expect(remainingIntroBudget(NOW)).toBe(MAX_NEW_CARDS_PER_DAY);
 	});
 

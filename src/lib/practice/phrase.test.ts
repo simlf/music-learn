@@ -137,4 +137,11 @@ describe('buildPhrase', () => {
 		});
 		expect(symbols(free.items)).toEqual(['Cm7', 'Fm7']);
 	});
+
+	it('ends before the first question past the question cap', () => {
+		const phrase = buildPhrase({ song: bossa(), cards: [], roundBars: 8, maxQuestions: 3, now: NOW });
+		expect(symbols(phrase.items)).toEqual(['Cm7', 'Fm7', 'Dm7b5']);
+		// G7 is the fourth question, in bar 5: the next phrase picks the tune up from there.
+		expect(phrase.endBar).toBe(5);
+	});
 });

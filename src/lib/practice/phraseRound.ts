@@ -12,18 +12,27 @@ import { listSongs } from './songs';
  *
  * The phrase COUNTS toward the day's question budget rather than riding on
  * top of it (seeds ride on top because the user asked for a chord; the phrase
- * is the app's proposal), so a round stays near DAILY_TARGET. The composed
- * half of the round (due reviews) keeps a floor so a long phrase never
- * crowds the rest of the deck out of a day entirely.
+ * is the app's proposal), so a round never holds more than the day owes. The
+ * composed half of the round (due reviews) keeps a floor of
+ * PHRASE_COMPOSED_FLOOR questions, which the phrase is cut to leave room for.
  */
 
 /** Composed (due-review) questions a phrase-led round keeps at least. */
 export const PHRASE_COMPOSED_FLOOR = 4;
 
+/**
+ * The most questions a phrase may ask against `baseTarget`, what the day
+ * still owes: the phrase and the floor of composed reviews must both fit
+ * inside it, so a round never holds more than the day owes. Zero when they
+ * cannot both fit (a late visit on a nearly spent day): no phrase then.
+ */
+export function phraseQuestionCap(baseTarget: number): number {
+	return Math.max(0, baseTarget - PHRASE_COMPOSED_FLOOR);
+}
+
 /** The composed half's question budget once a phrase of `phraseQuestions` questions leads the round. */
 export function composedTargetAfterPhrase(baseTarget: number, phraseQuestions: number): number {
-	if (phraseQuestions <= 0) return baseTarget;
-	return Math.max(PHRASE_COMPOSED_FLOOR, baseTarget - phraseQuestions);
+	return Math.max(0, baseTarget - phraseQuestions);
 }
 
 /**
@@ -72,7 +81,10 @@ export interface PhraseLeadOptions {
  */
 export async function leadWithPhrase(options: PhraseLeadOptions): Promise<PhraseLead | null> {
 	const now = options.now ?? new Date();
-	if (options.baseTarget <= 0) return null;
+	// The phrase counts inside what the day owes and leaves the composed floor
+	// its questions, so it is cut to the room there is, or skipped.
+	const questionCap = phraseQuestionCap(options.baseTarget);
+	if (questionCap <= 0) return null;
 	const song = standSong(listSongs());
 	if (song === undefined) return null;
 
@@ -83,6 +95,7 @@ export async function leadWithPhrase(options: PhraseLeadOptions): Promise<Phrase
 	const phrase = buildPhrase({
 		song,
 		cards,
+		maxQuestions: questionCap,
 		maxNewChords: allowance.facts,
 		freeFactIds: introducedToday(now),
 		afterBar: phraseCursor(song.id),

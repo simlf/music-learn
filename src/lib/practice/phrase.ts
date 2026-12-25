@@ -32,6 +32,8 @@ export interface PhraseOptions {
 	/** The bar after the last phrase played in this tune (0 when none has been). */
 	afterBar?: number;
 	roundBars?: number;
+	/** The most questions the phrase may ask: it ends before the first question past this. Unlimited when omitted. */
+	maxQuestions?: number;
 	/**
 	 * How many chords the deck has no card for the phrase may introduce: it ends
 	 * before the first new chord past this, so a phrase never introduces more
@@ -100,6 +102,7 @@ export function buildPhrase(options: PhraseOptions): Phrase {
 	const cardByFactId = new Map<string, CardRecord>();
 	let skipped = 0;
 	const maxNew = options.maxNewChords ?? Number.POSITIVE_INFINITY;
+	const maxQuestions = options.maxQuestions ?? Number.POSITIVE_INFINITY;
 	let previousFactId: string | undefined;
 	let cutAt = -1;
 	let paid = 0;
@@ -111,6 +114,10 @@ export function buildPhrase(options: PhraseOptions): Phrase {
 				continue;
 			}
 			if (factId === previousFactId) continue;
+			if (items.length >= maxQuestions) {
+				cutAt = barIndex;
+				break;
+			}
 			const isNew = !knownFacts.has(factId) && !introduced.has(factId);
 			const costsIntake = isNew && !options.freeFactIds?.has(factId);
 			if (costsIntake && paid >= maxNew) {
