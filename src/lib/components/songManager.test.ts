@@ -1,6 +1,8 @@
 import { render, screen, within, fireEvent, cleanup } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { saveSong, type Song } from '$lib/practice/songs';
+import { listSongs, saveSong, type Song } from '$lib/practice/songs';
+import { SONG_PRESETS, songFromPreset } from '$lib/practice/presets';
+import { songBars } from '$lib/practice/songBars';
 import { consumeSongPlaythrough } from '$lib/practice/songPlaythrough';
 import { consumeCompSongSeed } from '$lib/practice/compSongSeed';
 
@@ -89,5 +91,35 @@ describe('SongManager per-song actions', () => {
 
 		expect(screen.queryByTestId('save-song')).not.toBeInTheDocument();
 		expect(within(row).getByTestId('song-toggle')).toHaveAttribute('aria-checked', 'true');
+	});
+});
+
+// Source: review finding: editing a saved tune (even a rename) must keep its bars and chart marks.
+describe('SongManager editing a saved preset tune', () => {
+	it('keeps its bars and chart marks through a rename', async () => {
+		const autumn = SONG_PRESETS[0];
+		saveSong(songFromPreset(autumn));
+		render(SongManager);
+
+		await fireEvent.click(screen.getAllByRole('button', { name: /Autumn Leaves/ })[0]);
+		await fireEvent.input(screen.getByTestId('name-input'), { target: { value: 'Autumn Leaves (mine)' } });
+		await fireEvent.click(screen.getByTestId('save-song'));
+
+		const [saved] = listSongs();
+		expect(saved.name).toBe('Autumn Leaves (mine)');
+		expect(songBars(saved)).toEqual(autumn.bars);
+		expect(saved).toMatchObject({ composer: 'Joseph Kosma', feel: 'swing', tempo: 120, presetId: 'autumn-leaves-gm' });
+	});
+
+	it('reads a tune whose chords were edited as one bar per chord, not as stale bars', async () => {
+		saveSong(songFromPreset(SONG_PRESETS.find((p) => p.presetId === 'blue-bossa-cm')!));
+		render(SongManager);
+		await fireEvent.click(screen.getAllByRole('button', { name: /Blue Bossa/ })[0]);
+		await fireEvent.click(screen.getAllByRole('button', { name: /remove/i })[0]);
+		await fireEvent.click(screen.getByTestId('save-song'));
+
+		const [saved] = listSongs();
+		expect(saved.chordSymbols).toHaveLength(15);
+		expect(songBars(saved)).toHaveLength(15);
 	});
 });

@@ -213,7 +213,11 @@
 		if (entry.trim() !== '' && !commitToken(entry)) return;
 		if (draft.name.trim() === '' || draft.chips.length === 0) return;
 
+		// An edit keeps what the draft has no field for (bars and chart marks);
+		// songBars drops bars that no longer match the edited chord list.
+		const edited = draft.id === null ? undefined : songs.find((existing) => existing.id === draft?.id);
 		const song: Song = {
+			...edited,
 			id: draft.id ?? crypto.randomUUID(),
 			name: draft.name.trim(),
 			chordSymbols: [...draft.chips],

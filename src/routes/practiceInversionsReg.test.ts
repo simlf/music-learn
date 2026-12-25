@@ -32,6 +32,13 @@ const getAllCardsMock = vi.fn();
 const recordGradeMock = vi.fn();
 const getCardMock = vi.fn();
 
+// These tests own the song filter's steering of the due cards; the phrase that
+// an active song now leads a round with has its own tests (phraseRound.test.ts).
+vi.mock('$lib/practice/phraseRound', async (importOriginal) => ({
+	...(await importOriginal<typeof import('$lib/practice/phraseRound')>()),
+	leadWithPhrase: async () => null
+}));
+
 vi.mock('$lib/srs/deck', () => ({
 	introduceNewCards: (...args: unknown[]) => introduceNewCardsMock(...args),
 	getDueCards: (...args: unknown[]) => getDueCardsMock(...args),

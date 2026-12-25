@@ -13,11 +13,13 @@
  * migration and the user can edit their copy freely.
  */
 
+import type { Bar, ChartMarks } from './songBars';
+
 const STORAGE_KEY = 'music-learn:songs';
 
 export type SongSource = 'preset' | 'custom';
 
-export interface Song {
+export interface Song extends ChartMarks {
 	/** crypto.randomUUID() for custom songs; presets get a copy with a fresh id when added. */
 	id: string;
 	/** User-facing name, e.g. "Autumn Leaves (my arrangement)". */
@@ -37,6 +39,12 @@ export interface Song {
 	active: boolean;
 	/** Back-reference to the preset it was copied from, e.g. 'autumn-leaves-gm'. Optional. */
 	presetId?: string;
+	/**
+	 * Bar boundaries over `chordSymbols`: each bar holds one or two symbols and
+	 * together they flatten to `chordSymbols`. Absent on songs saved before bars
+	 * existed; read through songBars(), which falls back to one bar per symbol.
+	 */
+	bars?: Bar[];
 }
 
 /**

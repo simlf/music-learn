@@ -197,6 +197,22 @@ export function tierMastered(
 }
 
 /**
+ * The facts this deck KNOWS: any card of the fact, in any mode, with
+ * `masteryDayCount` at or past `threshold` (MASTERY_DAY_COUNT distinct local
+ * days of correct recall). This one definition is what the tier climb reads
+ * (tierMasteryCount) and what a chart bar's ink reads (ink.ts), so a chord
+ * counts as known in the tune the same way it counts toward the next tier.
+ */
+export function masteredFactIds(
+	cards: readonly CardRecord[],
+	threshold: number = MASTERY_DAY_COUNT
+): Set<string> {
+	return new Set(
+		cards.filter((card) => card.masteryDayCount >= threshold).map((card) => card.factId)
+	);
+}
+
+/**
  * How many of `tier`'s chord symbols are mastered (any mode, same rule as
  * tierMastered, which reads it) out of how many the tier holds. Exposed so the
  * practice page's tier path draws its progress bar from the very count the
@@ -208,9 +224,7 @@ export function tierMasteryCount(
 	threshold: number = MASTERY_DAY_COUNT
 ): { mastered: number; total: number } {
 	const symbols = itemsForTier(tier);
-	const masteredIds = new Set(
-		cards.filter((card) => card.masteryDayCount >= threshold).map((card) => card.factId)
-	);
+	const masteredIds = masteredFactIds(cards, threshold);
 	const mastered = symbols.filter((symbol) => masteredIds.has(chordFormulaFactId(symbol))).length;
 	return { mastered, total: symbols.length };
 }
