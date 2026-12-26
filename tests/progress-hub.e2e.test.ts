@@ -9,9 +9,7 @@ import { resetStatsCache } from '$lib/practice/statsCache';
  * Phase 29-05 (REG-02): the settings and Tunes smoke test. Guards the
  * composition built in 29-04 (the Stats|Recall|Level section switch, each
  * section's core affordances, the shared song-filter write contract, and the
- * data-review-dock gating), which the existing per-surface suites
- * (progress.e2e, songs.e2e, coverage) do not exercise since they render the
- * old /progress, /songs, /recall routes, which now redirect, rather than the settings page.
+ * data-review-dock gating).
  *
  * Mock scaffolding is copied verbatim from tests/progress.e2e.test.ts (the
  * stats section's own dependencies) plus the empty `$lib/srs/deck` mock
