@@ -123,7 +123,7 @@
 
 	/**
 	 * Accessible name for a tab. With a badge showing, the count is folded
-	 * into the name ("Practice, 3 due") because the visible badge itself is
+	 * into the name ("Today, 3 due") because the visible badge itself is
 	 * aria-hidden decoration. Without one, this returns the plain label for
 	 * the bottom bar and `undefined` for the masthead, whose links take their
 	 * name from their own text.

@@ -128,13 +128,12 @@ test.describe('bottom tab bar', () => {
 });
 
 /*
- * WR-10. The masthead MIDI chip renders at EVERY viewport width (unlike the
- * locale toggle, which is wrapped in a desktop-only container), so on a
- * Web-MIDI-capable phone it is a real finger target. Its stylesheet only
+ * WR-10. The MIDI chip in settings' device row renders at EVERY viewport width,
+ * so on a Web-MIDI-capable phone it is a real finger target. Its stylesheet only
  * guarantees the vertical half: `min-height: 44px` pins the height, while the
  * width is content-driven and capped at `max-width: 18ch` with an ellipsis. The
- * narrow phone is the case worth pinning, because that is where the masthead is
- * tightest and where its width clamp has to hold.
+ * narrow phone is the case worth pinning, because that is where the settings
+ * page is tightest and where its width clamp has to hold.
  */
 test.describe('settings MIDI chip', () => {
 	test.use({ viewport: PHONE_NARROW, permissions: ['midi'] });
@@ -169,17 +168,16 @@ test.describe('settings MIDI chip', () => {
 
 	/*
 	 * The chip's width clamp exists so a rogue or verbose USB descriptor cannot
-	 * shove the masthead around, so the masthead must not gain horizontal scroll
-	 * at the narrowest supported width.
+	 * widen the settings page, so the page must not gain horizontal scroll at the
+	 * narrowest supported width.
 	 */
-	test('does not give the masthead horizontal overflow', async ({ page }) => {
+	test('does not give the settings page horizontal overflow', async ({ page }) => {
 		await page.goto('/settings');
 		await expect(page.getByTestId('midi-status')).toBeVisible();
 
 		const overflow = await page.evaluate(() => {
-			const masthead = document.querySelector('[data-testid="masthead"]');
-			if (!masthead) return null;
-			return { scrollWidth: masthead.scrollWidth, clientWidth: masthead.clientWidth };
+			const page = document.documentElement;
+			return { scrollWidth: page.scrollWidth, clientWidth: page.clientWidth };
 		});
 
 		expect(overflow).not.toBeNull();

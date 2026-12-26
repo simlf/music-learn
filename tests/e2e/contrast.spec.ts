@@ -107,7 +107,7 @@ test('the streak chip has not regressed further', async ({ page }) => {
 });
 
 /**
- * WR-10. The masthead MIDI chip is a SECOND `--color-muted`-on-paper masthead
+ * WR-10. The settings MIDI chip is a SECOND `--color-muted`-on-paper
  * chip at `text-label` size, sitting on the exact surface where that pairing
  * already shipped below WCAG AA once and survived five rounds of manual visual
  * UAT (see the streak-chip note above). It measures fine today; this is the

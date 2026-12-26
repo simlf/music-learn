@@ -30,8 +30,8 @@
 
 	/**
 	 * Phase 29-04: the /progress stats body (PROG-02, PROG-03), extracted
-	 * verbatim into a bare fragment so the Progress hub can compose it
-	 * alongside RecallPanel and SongManager. The first true network
+	 * verbatim into a bare fragment so the settings page can compose it
+	 * alongside RecallPanel and TierSettings. The first true network
 	 * round-trip in the UI - fetches server-computed per-item accuracy
 	 * stats and the daily streak, rendering a streak hero card above the
 	 * Weakest Spots shortlist and a full stats table, with real

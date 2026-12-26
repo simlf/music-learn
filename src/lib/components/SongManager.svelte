@@ -26,9 +26,8 @@
 
 	/**
 	 * Phase 29-02: `heading` gates only the list-view page heading + subtitle
-	 * (the internal `/songs` title). Default true keeps `/songs` byte-identical;
-	 * the Progress hub passes false to avoid a duplicate title under its own
-	 * shared hub title.
+	 * (the page title and subtitle). Default true shows them; the Tunes page
+	 * passes false because it draws its own title.
 	 */
 	let { heading = true }: { heading?: boolean } = $props();
 

@@ -3,7 +3,7 @@
 	import { connectMidi, midiState, type MidiConnectionState } from '$lib/midi/midi.svelte';
 
 	/**
-	 * The masthead MIDI chip (MIDI-01/MIDI-04, Phase 38 Plan 03).
+	 * The MIDI chip in settings' device row (MIDI-01/MIDI-04, Phase 38 Plan 03).
 	 *
 	 * Renders the live Web MIDI connection state from `$lib/midi/midi.svelte`.
 	 * It renders NOTHING AT ALL when the state is `unsupported`, which is how
@@ -25,16 +25,14 @@
 	 * `onDestroy` teardown: the stale-promise guard for an in-flight connect
 	 * lives in that module's own `intent` counter, not here.
 	 *
-	 * Placement tradeoff: the chip is visible at every viewport width rather
-	 * than wrapped in a desktop-only container (unlike `LocaleToggle`), because
-	 * MIDI-01 puts no viewport condition on seeing the connection state, and
-	 * the masthead row already wraps. Consequence: on a Web-MIDI-capable phone
-	 * the masthead grows to fit a 44px touch target; on a browser without Web
-	 * MIDI the masthead is byte-identical to today.
+	 * Placement: the chip is visible at every viewport width rather
+	 * than wrapped in a desktop-only container, because MIDI-01 puts no viewport
+	 * condition on seeing the connection state. The device row wraps, so a 44px
+	 * touch target never forces horizontal scroll on a phone.
 	 */
 
 	// Layout guard (T-38-10): a rogue or verbose USB descriptor must not be
-	// able to shove the masthead around, so the displayed name is always
+	// able to widen the settings page, so the displayed name is always
 	// clamped, independent of the `.midi-status` CSS `max-width`/ellipsis
 	// belt-and-braces below.
 	const MAX_NAME_CHARS = 24;
@@ -113,7 +111,7 @@
 	/**
 	 * The id of the recovery-guidance node, referenced by `aria-describedby`
 	 * when blocked. A plain constant rather than a generated id because the
-	 * masthead renders exactly one MIDI chip per document.
+	 * settings page renders exactly one MIDI chip per document.
 	 */
 	const HELP_ID = 'midi-status-help';
 
@@ -207,7 +205,7 @@
 
 <style>
 	/* min-height sits on the shared class, not only on the button, so the
-	   masthead height stays identical across every state (span vs button)
+	   row height stays identical across every state (span vs button)
 	   and the chip never causes a layout shift when the connection changes. */
 	.midi-status {
 		display: inline-flex;

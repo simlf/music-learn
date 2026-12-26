@@ -6,8 +6,8 @@ import type { LocaleDict } from './index';
  * IDENTICAL in en and fr - "MUSIC LEARN" is a proper noun and never
  * translates (locked in 20-UI-SPEC.md).
  *
- * The nav set is exactly the four hubs the masthead and bottom tab bar render
- * (`NAV_LINKS` in `+layout.svelte`): Lookup, Practice, Learn, Progress. The
+ * The nav set is exactly the tabs the masthead and bottom tab bar render
+ * (`NAV_LINKS` in `+layout.svelte`): Today, Tunes, Book. The
  * pre-consolidation ten-link nav labels (`nav.drills`, `nav.more`,
  * `nav.build`, `nav.recall`, `nav.scales`, `nav.songs`, `nav.theory`,
  * `nav.progressions`, `nav.voicings`) and `chrome.sheet.close` (the deleted
@@ -16,8 +16,8 @@ import type { LocaleDict } from './index';
  *
  * `nav.due.aria` (B7) carries TWO placeholders: {LABEL} takes the tab's own
  * translated label and {N} the due-card count, so the badged tab's accessible
- * name reads "Practice, 3 due" / "Pratiquer, 3 à revoir" without hardcoding
- * the word Practice in a second place.
+ * name reads "Today, 3 due" / "Aujourd'hui, 3 à revoir" without hardcoding
+ * the word Today in a second place.
  *
  * `midi.status.*` (MIDI-01/MIDI-04, Phase 38 Plan 03) is the masthead MIDI
  * chip's copy for `MidiStatus.svelte`'s seven non-unsupported connection
