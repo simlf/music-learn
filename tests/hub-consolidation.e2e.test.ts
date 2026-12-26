@@ -232,11 +232,12 @@ describe('Topology: Today, Tunes and Book, no More, on desktop and phone (HUB-01
 
 		const masthead = within(screen.getByTestId('masthead'));
 		const links = masthead.getAllByRole('link');
-		expect(links.map((link) => link.textContent?.trim())).toEqual([
+		// Settings is an icon-only button named by its aria-label.
+		expect(links.map((link) => link.getAttribute('aria-label') ?? link.textContent?.trim())).toEqual([
 			'Today',
 			'Tunes',
 			'Book',
-			'Settings'
+			'Open settings'
 		]);
 		expect(masthead.queryByRole('link', { name: /more/i })).not.toBeInTheDocument();
 		expect(masthead.queryByRole('button', { name: /more/i })).not.toBeInTheDocument();
