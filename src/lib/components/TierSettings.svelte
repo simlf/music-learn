@@ -6,12 +6,11 @@
 	import { introAllowance } from '$lib/practice/reviewLoad';
 	import { availableTierIds, type TierId } from '$lib/practice/tiers';
 	import { markTierSeen, tierPath, type TierPath as TierPathData } from '$lib/practice/tierPath';
-		import { getAllCards, getDueCards } from '$lib/srs/deck';
+	import { getAllCards, getDueCards } from '$lib/srs/deck';
 	import { t } from '$lib/i18n/locale.svelte';
 
 	/**
-	 * The tier ladder and its Change control, which used to sit on Practice's
-	 * pre-start card and now live in settings. Changing the tier applies at
+	 * The tier ladder and its Change control. Changing the tier applies at
 	 * once with no confirmation; the round is planned the next time Today
 	 * starts one.
 	 */

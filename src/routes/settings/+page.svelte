@@ -9,9 +9,8 @@
 
 	/**
 	 * Settings, behind the one button in the header: the level (tier ladder and
-	 * its Change control), language, MIDI, and what used to be the Progress hub
-	 * (stats with the sound toggle and the sync key, and the recall review and
-	 * map). Only the active section is mounted, which keeps the recall review
+	 * its Change control), language, MIDI, and the progress views (stats with
+	 * the sound toggle and the sync key, and the recall review and map). Only the active section is mounted, which keeps the recall review
 	 * dock's fixed-bottom coupling correct: it must never stay visible over
 	 * another section.
 	 */

@@ -55,13 +55,13 @@ afterAll(() => {
 });
 
 describe('MidiStatus renders MIDI chrome once Web MIDI is detected (MIDI-04 positive control)', () => {
-	it('renders the masthead midi-status chip, in its idle state, with requestMIDIAccess present', () => {
+	it('shows the settings midi-status chip in its idle state, with requestMIDIAccess present', () => {
 		const emptyChildren = createRawSnippet(() => ({
 			render: () => '<div></div>'
 		}));
 
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
-		// The chip moved from the masthead to settings; the layout's initMidi() still drives it.
+		// The layout's initMidi() drives the chip that settings shows.
 		render(MidiStatus);
 
 		const chip = screen.getByTestId('midi-status');

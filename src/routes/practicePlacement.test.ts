@@ -191,7 +191,7 @@ describe('tier control in settings', () => {
 		await tick();
 	}
 
-	// Moved from the Stats block's tests: every tier is offered, mastery gates who reaches one.
+	// Every tier is offered, mastery gates who reaches one.
 	it('offers all six tiers, every one enabled', async () => {
 		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
 		render(TierSettings);

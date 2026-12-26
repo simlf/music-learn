@@ -5,8 +5,7 @@
 	/**
 	 * Tunes: every saved tune with its ink count, one of them on the stand
 	 * (the tune Today plays), and the manager's add, edit and preset shelf.
-	 * The manager is the one that used to sit under Progress, unchanged
-	 * inside; its rows gained the ink count and the stand choice.
+	 * Each manager row carries the ink count and the stand choice.
 	 */
 </script>
 
