@@ -98,6 +98,7 @@ test.describe('screenshot capture', () => {
 	] as const) {
 		test(`captures the nav pages at ${label} width`, async ({ page }) => {
 			await page.setViewportSize(viewport);
+			await skipPlacement(page);
 			for (const hub of HUBS) {
 				await page.goto(hub.path);
 				await expect(page.getByRole('heading', { level: 1, name: hub.heading })).toBeVisible();

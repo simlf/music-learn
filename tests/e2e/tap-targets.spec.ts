@@ -118,7 +118,7 @@ test.describe('bottom tab bar', () => {
 		await expect(page.getByTestId('bottom-tab-bar')).toBeVisible();
 
 		const boxes = await boxesOf(page, '.bottom-tab-bar__item');
-		expect(boxes).toHaveLength(4);
+		expect(boxes).toHaveLength(3);
 
 		for (const [index, box] of boxes.entries()) {
 			expect(box.width, `tab ${index} width`).toBeGreaterThanOrEqual(FINGERTIP_PX);
@@ -833,7 +833,7 @@ for (const locale of ['en', 'fr']) {
 					truncated: element.scrollWidth > element.clientWidth
 				}))
 			);
-			expect(labels).toHaveLength(4);
+			expect(labels).toHaveLength(3);
 			for (const label of labels) {
 				expect(label.fontSize, `${label.text} font`).toBeGreaterThanOrEqual(MIN_TEXT_PX);
 				expect(label.truncated, `${label.text} truncated`).toBe(false);
@@ -859,15 +859,15 @@ for (const width of [768, 1280, 1440]) {
 		test('are at least 44px tall and the unwrapped masthead stays one 44px row', async ({
 			page
 		}) => {
+			await skipPlacement(page);
 			await page.goto('/');
 			const links = await boxesOf(page, '.masthead__link');
-			expect(links).toHaveLength(4);
+			expect(links).toHaveLength(3);
 			for (const box of links) expect(box.height).toBeGreaterThanOrEqual(FINGERTIP_PX);
 
-			const chip = await page.getByTestId('midi-status').boundingBox();
 			const masthead = await page.getByTestId('masthead').boundingBox();
 			const padding = width >= 768 ? 16 * 2 : 8 * 2;
-			expect(masthead!.height).toBeLessThanOrEqual(Math.max(chip!.height, FINGERTIP_PX) + padding + 2);
+			expect(masthead!.height).toBeLessThanOrEqual(FINGERTIP_PX + padding + 2);
 		});
 	});
 }

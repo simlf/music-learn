@@ -64,7 +64,8 @@
 		max-width: none;
 		max-height: 92vh;
 		overflow-y: auto;
-		padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
+		/* 8px sides: the inline keyboard's eight white keys must each stay 44px wide at 375px. */
+		padding: 12px 8px calc(24px + env(safe-area-inset-bottom));
 		border: 0;
 		border-top: 1px solid var(--color-ink);
 		color: var(--color-ink);
@@ -78,6 +79,7 @@
 		.sheet {
 			margin: auto;
 			width: min(44rem, 100%);
+			padding-inline: 16px;
 			border: 1px solid var(--color-ink);
 		}
 	}
