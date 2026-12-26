@@ -2,7 +2,7 @@ import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * B7: the Practice tab's due-count badge. Two properties matter beyond the
+ * B7: the Today tab's due-count badge. Two properties matter beyond the
  * count itself:
  *  - it reads through the EXISTING scheduler gateway (getDueCards), never a
  *    second due-date query;

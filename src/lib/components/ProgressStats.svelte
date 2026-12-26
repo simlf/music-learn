@@ -123,7 +123,7 @@
 	});
 
 	/**
-	 * Cache-first, background-refresh load (29-REVIEW WR-01): the Progress hub
+	 * Cache-first, background-refresh load (29-REVIEW WR-01): the settings page
 	 * mounts exactly one section at a time, so switching Stats -> Recall ->
 	 * Stats destroys and recreates this component on every return trip. A
 	 * cache hit renders the last-known-good stats/streak immediately (no

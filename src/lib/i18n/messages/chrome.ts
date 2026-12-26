@@ -19,8 +19,8 @@ import type { LocaleDict } from './index';
  * name reads "Today, 3 due" / "Aujourd'hui, 3 à revoir" without hardcoding
  * the word Today in a second place.
  *
- * `midi.status.*` (MIDI-01/MIDI-04, Phase 38 Plan 03) is the masthead MIDI
- * chip's copy for `MidiStatus.svelte`'s seven non-unsupported connection
+ * `midi.status.*` (MIDI-01/MIDI-04, Phase 38 Plan 03) is the copy of the MIDI
+ * chip in settings, for `MidiStatus.svelte`'s seven non-unsupported connection
  * states (the eighth, `unsupported`, renders no chip at all, so it needs no
  * string here). `noDevice` ("never saw a device this session") and
  * `disconnected` ("was connected, then unplugged") are deliberately two
