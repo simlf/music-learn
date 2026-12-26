@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  * mounted on every recognized result.
  */
 
-const { default: Page } = await import('./+page.svelte');
+const { default: Page } = await import('./LookupPanel.svelte');
 
 function renderPage() {
 	return render(Page);

@@ -13,7 +13,7 @@ import type { LocaleDict } from './index';
 export const learn = {
 	en: {
 		// /learn page
-		'learn.page.title': 'Learn',
+		'learn.page.title': 'Book',
 		'learn.page.subtitle':
 			"Read the theory, explore the major scale, and see how any chord's intervals stack.",
 
@@ -113,7 +113,7 @@ export const learn = {
 	},
 	fr: {
 		// (Same structure, French translations)
-		'learn.page.title': 'Apprendre',
+		'learn.page.title': 'Livre',
 		'learn.page.subtitle':
 			"Lis la théorie, explore la gamme majeure et vois comment les intervalles de n'importe quel accord s'empilent.",
 		'learn.section.theory.label': 'Théorie',

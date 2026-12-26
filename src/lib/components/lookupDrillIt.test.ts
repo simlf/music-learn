@@ -24,7 +24,7 @@ vi.mock('$app/navigation', () => ({
 	afterNavigate: vi.fn()
 }));
 
-const { default: Page } = await import('./+page.svelte');
+const { default: Page } = await import('./LookupPanel.svelte');
 
 function renderPage() {
 	return render(Page);

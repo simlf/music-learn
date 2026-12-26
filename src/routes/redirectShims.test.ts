@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 /**
  * Redirect shim assertions (Phase 30 HUB-05 / HUB-03): each of the 8 old
  * routes (/drills, /build, /voicings, /progressions -> /practice; /scales,
- * /theory -> /learn; /recall, /songs -> /progress) is now a thin
+ * /theory -> /learn; /recall, /progress -> /settings; /songs -> /tunes) is now a thin
  * prerender-safe +page.ts whose load() throws a 308 redirect to its
  * absorbing hub.
  *
@@ -66,17 +66,24 @@ describe('Redirect shims (Phase 30 HUB-03)', () => {
 		expect(redirectError.location).toBe('/learn');
 	});
 
-	it('/recall redirects to /progress', async () => {
+	it('/recall redirects to /settings', async () => {
 		const { load } = await import('./recall/+page');
 		const redirectError = captureRedirect(load);
 		expect(redirectError.status).toBe(308);
-		expect(redirectError.location).toBe('/progress');
+		expect(redirectError.location).toBe('/settings');
 	});
 
-	it('/songs redirects to /progress', async () => {
+	it('/progress redirects to /settings', async () => {
+		const { load } = await import('./progress/+page');
+		const redirectError = captureRedirect(load);
+		expect(redirectError.status).toBe(308);
+		expect(redirectError.location).toBe('/settings');
+	});
+
+	it('/songs redirects to /tunes', async () => {
 		const { load } = await import('./songs/+page');
 		const redirectError = captureRedirect(load);
 		expect(redirectError.status).toBe(308);
-		expect(redirectError.location).toBe('/progress');
+		expect(redirectError.location).toBe('/tunes');
 	});
 });

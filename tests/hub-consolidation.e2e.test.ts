@@ -158,10 +158,11 @@ vi.mock('$lib/practice/practiceQueue', async (importOriginal) => {
 });
 
 import RootLayout from '../src/routes/+layout.svelte';
-import LookupPage from '../src/routes/+page.svelte';
+import LookupPage from '../src/lib/components/LookupPanel.svelte';
 import PracticePage from '../src/routes/practice/+page.svelte';
 import LearnPage from '../src/routes/learn/+page.svelte';
-import ProgressPage from '../src/routes/progress/+page.svelte';
+import ProgressPage from '../src/routes/settings/+page.svelte';
+import TunesPage from '../src/routes/tunes/+page.svelte';
 
 const NOW = new Date('2026-07-25T12:00:00Z');
 
@@ -224,32 +225,32 @@ afterEach(() => {
 	localStorage.clear();
 });
 
-describe('Topology: exactly 4 hubs, no More, on desktop and phone (HUB-01)', () => {
-	it('desktop masthead exposes exactly Lookup/Practice/Learn/Progress and no More control', () => {
+describe('Topology: Today, Tunes and Book, no More, on desktop and phone (HUB-01)', () => {
+	it('desktop masthead exposes exactly Today/Tunes/Book plus the settings button and no More control', () => {
 		const emptyChildren = createRawSnippet(() => ({ render: () => '<div></div>' }));
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
 
 		const masthead = within(screen.getByTestId('masthead'));
 		const links = masthead.getAllByRole('link');
 		expect(links.map((link) => link.textContent?.trim())).toEqual([
-			'Lookup',
-			'Practice',
-			'Learn',
-			'Progress'
+			'Today',
+			'Tunes',
+			'Book',
+			'Settings'
 		]);
 		expect(masthead.queryByRole('link', { name: /more/i })).not.toBeInTheDocument();
 		expect(masthead.queryByRole('button', { name: /more/i })).not.toBeInTheDocument();
 	});
 
-	it('phone bottom tab bar exposes the same 4 hubs and no More button', () => {
+	it('phone bottom tab bar exposes the same 3 tabs and no More button', () => {
 		const emptyChildren = createRawSnippet(() => ({ render: () => '<div></div>' }));
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
 
 		const bar = within(screen.getByTestId('bottom-tab-bar'));
-		expect(bar.getByRole('link', { name: 'Lookup' })).toHaveAttribute('href', '/');
-		expect(bar.getByRole('link', { name: 'Practice' })).toHaveAttribute('href', '/practice');
-		expect(bar.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn');
-		expect(bar.getByRole('link', { name: 'Progress' })).toHaveAttribute('href', '/progress');
+		expect(bar.getByRole('link', { name: 'Today' })).toHaveAttribute('href', '/');
+		expect(bar.getByRole('link', { name: 'Tunes' })).toHaveAttribute('href', '/tunes');
+		expect(bar.getByRole('link', { name: 'Book' })).toHaveAttribute('href', '/learn');
+		expect(bar.getAllByRole('link')).toHaveLength(3);
 		expect(bar.queryByRole('button', { name: /more/i })).not.toBeInTheDocument();
 		expect(bar.queryByRole('link', { name: /more/i })).not.toBeInTheDocument();
 	});
@@ -279,8 +280,8 @@ const REDIRECTS: { target: string; load: () => Promise<{ load: () => unknown }> 
 	{ target: '/practice', load: () => import('../src/routes/progressions/+page') },
 	{ target: '/learn', load: () => import('../src/routes/scales/+page') },
 	{ target: '/learn', load: () => import('../src/routes/theory/+page') },
-	{ target: '/progress', load: () => import('../src/routes/recall/+page') },
-	{ target: '/progress', load: () => import('../src/routes/songs/+page') }
+	{ target: '/settings', load: () => import('../src/routes/recall/+page') },
+	{ target: '/tunes', load: () => import('../src/routes/songs/+page') }
 ];
 
 describe('Redirects: all 8 old routes 308-redirect to their absorbing hub (HUB-03)', () => {
@@ -366,10 +367,10 @@ describe('Learn: theory + Explore + interval reference on one surface (REG-01)',
 });
 
 describe('Progress: stats + recall map + a real song-filter write (REG-01)', () => {
-	it('shows Stats by default, reveals the recall map via Recall, and writes the song filter via Songs', async () => {
+	it('shows Stats by default, reveals the recall map via Recall, and writes the song filter on Tunes', async () => {
 		render(ProgressPage);
 
-		const tabs = within(screen.getByRole('group', { name: /progress hub sections/i }));
+		const tabs = within(screen.getByRole('group', { name: /settings sections/i }));
 		expect(tabs.getByRole('button', { name: /stats/i })).toHaveAttribute('aria-pressed', 'true');
 		expect(screen.getByTestId('practice-settings')).toBeInTheDocument();
 
@@ -378,7 +379,8 @@ describe('Progress: stats + recall map + a real song-filter write (REG-01)', () 
 		await fireEvent.click(modeToggle.getByRole('button', { name: 'Map' }));
 		await waitFor(() => expect(screen.getByTestId('recall-map-grid')).toBeInTheDocument());
 
-		await fireEvent.click(tabs.getByRole('button', { name: /songs/i }));
+		cleanup();
+		render(TunesPage);
 		expect(readSongFilter()).toBe(false);
 		const bar = within(screen.getByTestId('song-filter-toggle-bar'));
 		await fireEvent.click(bar.getByRole('button'));

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openLookup } from './helpers';
 
 /**
  * The mic check panel's start/stop/teardown lifecycle with microphone
@@ -22,8 +23,7 @@ test.use({
 });
 
 async function lookUpCm7(page: import('@playwright/test').Page): Promise<void> {
-	await page.goto('/');
-	await page.getByTestId('starter-chord').first().click();
+	await openLookup(page, 'Cm7');
 	await expect(page.getByTestId('chord-result')).toBeVisible();
 	await expect(page.getByTestId('mic-check-panel')).toBeVisible();
 }
@@ -50,5 +50,5 @@ test('navigating away while listening does not leave the app in a broken state',
 	// Route away entirely (SvelteKit unmounts the panel; onDestroy tears down
 	// the stream/AudioContext). The destination page must render fine.
 	await page.goto('/learn');
-	await expect(page.getByRole('heading', { name: 'Learn' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Book' })).toBeVisible();
 });

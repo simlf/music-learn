@@ -38,9 +38,9 @@ describe('web app manifest', () => {
 	it('is valid JSON with the required fields', () => {
 		expect(manifest.name).toBeTruthy();
 		expect(manifest.short_name).toBeTruthy();
-		// B6: the installed app launches into practice, not into the Lookup
-		// text box.
-		expect(manifest.start_url).toBe('/practice');
+		// The installed app launches into Today, the tune's chart, not into a
+		// text box or a bare practice card.
+		expect(manifest.start_url).toBe('/');
 		expect(manifest.display).toBe('standalone');
 		expect(manifest.theme_color).toBeTruthy();
 		expect(manifest.background_color).toBeTruthy();

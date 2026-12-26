@@ -35,7 +35,6 @@ import type { LocaleDict } from './index';
  */
 export const progress = {
 	en: {
-		'progress.page.title': 'Progress',
 
 		// Token-missing state.
 		'progress.standalone.heading': 'Your progress stays on this phone',
@@ -139,7 +138,6 @@ export const progress = {
 		'progress.calibration.danger.cta': 'Drill the danger cards'
 	},
 	fr: {
-		'progress.page.title': 'Progrès',
 
 		'progress.standalone.heading': 'Ta progression reste sur ce téléphone',
 		'progress.standalone.body': "Cette appli garde tout sur ton appareil : tes révisions et ta série. Rien n'est envoyé ailleurs et il n'y a aucun compte à créer.",

@@ -35,7 +35,7 @@ vi.mock('$lib/audio/audio', () => ({
 	ensureAudioReady: async () => {}
 }));
 
-const { default: Page } = await import('./+page.svelte');
+const { default: Page } = await import('./LookupPanel.svelte');
 
 function renderPage() {
 	return render(Page);

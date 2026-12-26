@@ -41,7 +41,7 @@ afterEach(() => {
 describe('/learn: hub structure and section presence', () => {
 	it('renders the Learn hub page title', () => {
 		renderPage();
-		expect(screen.getByRole('heading', { name: 'Learn' })).toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: 'Book' })).toBeInTheDocument();
 	});
 
 	it('renders the comping loop as a peer block, ahead of the lesson scroll', () => {
@@ -172,7 +172,7 @@ describe('/learn: hub structure and section presence', () => {
 	it('renders all copy in French (I18N-02)', () => {
 		setLocale('fr');
 		renderPage();
-		expect(screen.getByText('Apprendre')).toBeInTheDocument();
+		expect(screen.getByText('Livre')).toBeInTheDocument();
 	});
 
 	it('renders no em or en dashes in the page copy', () => {

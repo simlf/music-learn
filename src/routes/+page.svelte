@@ -1,467 +1,367 @@
 <script lang="ts">
-	import { afterNavigate, goto } from '$app/navigation';
-	import { shouldAutofocusLookup } from '$lib/lookup/entryFocus';
-	import { spellChord } from '$lib/theory/chord';
-	import { setDrillSeeds } from '$lib/practice/drillSeeds';
-	import { pickHint, pickSuggestionHint } from '$lib/copy/hints';
-	import { didYouMean } from '$lib/theory/didYouMean';
-	import { detectCasingAmbiguity, type CasingAmbiguity } from '$lib/lookup/casingAmbiguity';
-	import { ensureAudioReady, playChord, playNote } from '$lib/audio/audio';
-	import { intervalFromRoot, toAsciiAccidentals } from '$lib/theory/interval';
-	import { aliasLine, displaySymbol, type FormulaEntry } from '$lib/lookup/chordPresentation';
-	import { getRecentLookups, addRecentLookup } from '$lib/lookup/recentLookups';
-	import type { ChordResult } from '$lib/theory/types';
-	import PianoKeyboard, { type InspectPayload } from '$lib/components/PianoKeyboard.svelte';
-	import ChordGlyph from '$lib/components/ChordGlyph.svelte';
-	import IntervalView from '$lib/components/IntervalView.svelte';
-	import InspectRegister from '$lib/components/InspectRegister.svelte';
-	import SongHook from '$lib/components/SongHook.svelte';
-	import SongMark from '$lib/components/SongMark.svelte';
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import Button from '$lib/components/Button.svelte';
-	import RecentChipRow from '$lib/components/RecentChipRow.svelte';
-	import WhyTheseNotes from '$lib/components/WhyTheseNotes.svelte';
-	import ImproviseGuide from '$lib/components/ImproviseGuide.svelte';
-	import MicCheckPanel from '$lib/components/MicCheckPanel.svelte';
-	import { buildProvenanceIndex, songsForSymbol } from '$lib/practice/songProvenance';
-	import { t } from '$lib/i18n/locale.svelte';
-
-	/** Starter chords for the empty state (D-09): zero-friction first success. */
-	const STARTER_CHORDS = ['Cm7', 'Fmaj7', 'G7'];
-
-	/**
-	 * Built once at component init (SONG-01): the shared provenance index
-	 * driving the SongMark beside the resolved chord's name. Lookup carries
-	 * no filter control (SONG-02 is Drills/Recall only) - this index is
-	 * read-only here.
-	 */
-	const provenanceIndex = buildProvenanceIndex();
-
-	let symbol = $state('');
-	let result = $state<ChordResult | null>(null);
-	let hint = $state('');
-	let suggestion = $state<string | null>(null);
-	let recent = $state<string[]>(getRecentLookups());
-	let inputEl: HTMLInputElement | undefined = $state();
+	import PlacementChoice from '$lib/components/PlacementChoice.svelte';
+	import TuneChart from '$lib/components/TuneChart.svelte';
+	import SprintChallenge from '$lib/components/SprintChallenge.svelte';
+	import EarDuelChallenge from '$lib/components/EarDuelChallenge.svelte';
+	import KeyClimbChallenge from '$lib/components/KeyClimbChallenge.svelte';
+	import { getLevelState } from '$lib/practice/levelState';
+	import type { TierId } from '$lib/practice/tiers';
+	import { getAllCards } from '$lib/srs/deck';
+	import { localDateString } from '$lib/api/progress';
+	import { challengeOrder, challengePool, keyClimbQuality, type ChallengeId } from '$lib/practice/challenges';
+	import { setSongPlaythrough } from '$lib/practice/songPlaythrough';
+	import { setStand } from '$lib/practice/phraseState';
+	import { songFromPreset } from '$lib/practice/presets';
+	import { findSongByPresetId, listSongs, saveSong } from '$lib/practice/songs';
+	import { songBars } from '$lib/practice/songBars';
+	import { buildToday, nextTune, shelfForLevel, type ShelfEntry, type TodayView } from '$lib/practice/today';
+	import { takeUnlockMoment } from '$lib/practice/tierPath';
+	import { tuneColour } from '$lib/ui/tuneColour';
+	import { openLookup } from '$lib/ui/lookupSheet.svelte';
+	import { t, type MessageKey } from '$lib/i18n/locale.svelte';
 
 	/**
-	 * Sketch 016-B: the pending casing-disambiguation prompt, set BEFORE a
-	 * result commits when the input is genuinely ambiguous (e.g. "am7"/"AM7").
-	 * Rendered in place of the result until a chip is picked.
+	 * Today: the front door. One tune on the stand, its chart in ink and
+	 * pencil, and one button that plays the next phrase as the day's round.
+	 * The round itself runs on /practice (the button arrives there with ?go,
+	 * so no second card stands between the button and the first chord).
+	 *
+	 * A first run asks the placement question, then offers the preset shelf:
+	 * picking a tune is the first tap, Play is the second.
 	 */
-	let ambiguity = $state<CasingAmbiguity | null>(null);
 
-	/** Placeholder token substituted with the didYouMean candidate in suggestion copy. */
-	const SYMBOL_PLACEHOLDER = '{SYMBOL}';
+	type View = 'loading' | 'placement' | 'shelf' | 'tune' | 'error';
 
-	/** Splits the hint on the {SYMBOL} placeholder so the candidate can render as an inline element. */
-	function splitHintOnPlaceholder(text: string): [string, string] {
-		const index = text.indexOf(SYMBOL_PLACEHOLDER);
-		if (index === -1) {
-			return [text, ''];
-		}
-		return [text.slice(0, index), text.slice(index + SYMBOL_PLACEHOLDER.length)];
-	}
+	let view = $state<View>('loading');
+	let today = $state<TodayView | null>(null);
+	let shelf = $state<ShelfEntry[]>([]);
+	let unlocked = $state<TierId | null>(null);
+	let activeGame = $state<ChallengeId | null>(null);
+	let gameRun = $state(0);
+	let gamePool = $state<string[]>([]);
 
-	/** Selects the input's full content so the next keystroke types over it. */
-	function focusAndSelectInput() {
-		inputEl?.focus({ preventScroll: true });
-		inputEl?.select();
-	}
+	const day = localDateString();
+	const order = challengeOrder(day);
+	const climbQuality = keyClimbQuality(day, getLevelState());
 
-	/** The latest keyboard/formula inspect tap (Track C register); reset per chord. */
-	let inspectPayload = $state<InspectPayload | null>(null);
+	const GAME_NAME: Record<ChallengeId, MessageKey> = {
+		sprint: 'practice.challenge.sprint.name',
+		'ear-duel': 'practice.challenge.earDuel.name',
+		'key-climb': 'practice.challenge.keyClimb.name'
+	};
 
-	function handleInspect(payload: InspectPayload) {
-		inspectPayload = payload;
-	}
-
-	/** Tapping a formula column does the same as tapping its key: play + fill the register. */
-	function inspectFormulaEntry(entry: FormulaEntry) {
-		if (!result) return;
-		playNote(`${toAsciiAccidentals(entry.letter)}4`);
-		inspectPayload = {
-			letter: entry.letter,
-			solfege: entry.solfege,
-			octave: 4,
-			info: intervalFromRoot(result.root, entry.letter),
-			inChord: true
-		};
-	}
-
-	function showChord(input: string) {
-		// Trim once at the entry point: mobile keyboards routinely append a
-		// trailing space via autocomplete, and tonal rejects "Cm7 " outright.
-		const cleaned = input.trim();
-
-		// Sketch 016-B: intercept BEFORE committing a result when the input's
-		// m/maj casing is genuinely ambiguous (e.g. "am7"/"AM7") - the
-		// disambiguation prompt renders in place of the result until a chip is
-		// picked. A non-null ambiguity always clears any prior hint/suggestion.
-		const detected = detectCasingAmbiguity(cleaned);
-		if (detected) {
-			ambiguity = detected;
-			hint = '';
-			suggestion = null;
-			return;
-		}
-		ambiguity = null;
-
-		const spelled = spellChord(cleaned);
-		if (spelled.recognized) {
-			// Non-blocking success: replace the rendered result and clear any hint.
-			result = spelled;
-			hint = '';
-			suggestion = null;
-			inspectPayload = null;
-			recent = addRecentLookup(spelled.symbol);
-			focusAndSelectInput();
-		} else {
-			// Non-blocking error (D-08): keep the previously rendered chord visible,
-			// never clear `result` here. Try a confident single-candidate
-			// suggestion first; otherwise fall back to the existing rotating hint.
-			const candidate = didYouMean(cleaned);
-			if (candidate) {
-				suggestion = candidate;
-				hint = pickSuggestionHint();
-			} else {
-				suggestion = null;
-				hint = pickHint();
+	async function load(): Promise<void> {
+		view = 'loading';
+		try {
+			const level = getLevelState();
+			if (level.startTier === undefined) {
+				const cards = await getAllCards();
+				if (Array.isArray(cards) && cards.length === 0) {
+					view = 'placement';
+					return;
+				}
 			}
+			today = await buildToday();
+			if (today === null) {
+				shelf = shelfForLevel(getLevelState().startTier ?? getLevelState().currentTier);
+				view = 'shelf';
+				return;
+			}
+			unlocked = takeUnlockMoment(level.currentTier);
+			view = 'tune';
+		} catch {
+			view = 'error';
 		}
 	}
 
-	/** Sketch 016-B: a disambiguation chip resolves to its candidate symbol and clears the prompt. */
-	function pickAmbiguityCandidate(candidateSymbol: string) {
-		ambiguity = null;
-		showChordFromSymbol(candidateSymbol);
+	async function placed(): Promise<void> {
+		await load();
 	}
 
-	function showChordFromSymbol(input: string) {
-		symbol = input;
-		showChord(input);
+	/** Copies the preset into the saved tunes (or wakes the copy already there), puts it on the stand, and shows its chart. */
+	async function pick(entry: ShelfEntry): Promise<void> {
+		const existing = findSongByPresetId(listSongs(), entry.preset.presetId);
+		const song = existing ?? songFromPreset(entry.preset);
+		saveSong({ ...song, active: true });
+		setStand(song.id);
+		await load();
 	}
 
-	/**
-	 * Sketch 016-A: the m/maj counterpart symbol for the why-panel's folded
-	 * duo, derived (never hardcoded) by swapping only a minor-seventh/minor-
-	 * triad quality for its major reading or vice versa. Every other quality
-	 * (dominant 7, dim, ø, sus, altered...) has no meaningful m/maj
-	 * counterpart, so this returns null and the panel gracefully omits the
-	 * duo/escape hatch (WhyTheseNotes's own contract).
-	 */
-	function counterpartSymbolFor(chord: ChordResult): string | null {
-		const asciiRoot = toAsciiAccidentals(chord.root);
-		const suffix = chord.symbol.startsWith(asciiRoot) ? chord.symbol.slice(asciiRoot.length) : '';
-		if (suffix === 'm7') return `${chord.root}maj7`;
-		if (suffix === 'm') return `${chord.root}maj`;
-		if (suffix === 'maj7') return `${chord.root}m7`;
-		if (suffix === 'maj') return `${chord.root}m`;
-		return null;
+	function playGame(id: ChallengeId): void {
+		gamePool = challengePool(getLevelState());
+		gameRun += 1;
+		activeGame = id;
 	}
 
-	/** The resolved counterpart ChordResult for the why-panel's duo, or undefined when none exists. */
-	const whyCounterpartSymbol = $derived(result ? counterpartSymbolFor(result) : null);
-	const whyCounterpart = $derived.by(() => {
-		if (!whyCounterpartSymbol) return undefined;
-		const spelled = spellChord(whyCounterpartSymbol);
-		return spelled.recognized ? spelled : undefined;
-	});
-
-	/**
-	 * Plays the rendered chord through the app audio engine (D-11, Track A):
-	 * synth instantly, sampled piano once loaded. The click is the user
-	 * gesture that unlocks the audio context.
-	 */
-	function hearIt() {
-		if (!result) return;
-		void ensureAudioReady();
-		// result.notes is canonical root-position order (spellChord re-sorts a
-		// slash chord's notes into role order), so for an inversion rotate the
-		// letters until the bass leads - otherwise playChord would voice C/E as
-		// C4-E4-G4 (root position), contradicting the "E at the bottom" line.
-		// Both notes and result.bass are glyph form, so indexOf matches.
-		const letters = result.notes.map((note) => note.letter);
-		if (result.bass) {
-			const i = letters.indexOf(result.bass);
-			if (i > 0) letters.push(...letters.splice(0, i));
-		}
-		playChord(letters);
-	}
-
-	/** Seeds the resolved chord into the one-shot drill queue and navigates to /practice. */
-	function drillIt() {
-		if (!result) return;
-		setDrillSeeds([result.symbol]);
+	function playWhole(): void {
+		if (today === null) return;
+		setSongPlaythrough(today.song.name, today.song.chordSymbols);
 		void goto('/practice');
 	}
 
-	/**
-	 * Builds the slash-chord bass explanation line: the base symbol (before
-	 * the "/") and bass letter render verbatim regardless of locale per the
-	 * theory-engine symbol-immunity rule, substituted into the localized
-	 * template.
-	 */
-	function slashExplainLine(chord: ChordResult): string {
-		const base = displaySymbol(chord).split('/')[0];
-		return t('home.slash.explain').replaceAll('{BASS}', chord.bass ?? '').replaceAll('{CHORD}', base);
+	async function putNextOnStand(): Promise<void> {
+		if (today === null) return;
+		const next = nextTune(today.song);
+		if (next === undefined) return;
+		saveSong({ ...next, active: true });
+		setStand(next.id);
+		await load();
 	}
 
-	function handleSubmit(event: SubmitEvent) {
-		event.preventDefault();
-		showChord(symbol);
-	}
-
-	/** Inserts a glyph at the input's current caret position, then refocuses. */
-	function insertGlyph(glyph: string) {
-		const el = inputEl;
-		const start = el?.selectionStart ?? symbol.length;
-		const end = el?.selectionEnd ?? symbol.length;
-		symbol = symbol.slice(0, start) + glyph + symbol.slice(end);
-		const caret = start + glyph.length;
-		queueMicrotask(() => {
-			el?.focus();
-			el?.setSelectionRange(caret, caret);
-		});
-	}
-
-	/**
-	 * Focus the input so the piano-side user can type immediately, but ONLY
-	 * when Lookup was reached by a deliberate in-app navigation (B6).
-	 *
-	 * On a cold entry (`type === 'enter'`: the installed app launching, a
-	 * bookmark, a shared link) the focus is skipped, because on a phone
-	 * focusing an input pops the soft keyboard over the page before the user
-	 * has asked to type anything. Navigating here from the tab bar mid-session
-	 * still focuses, unchanged.
-	 *
-	 * preventScroll keeps the masthead in view: without it the browser scrolls
-	 * the focused input to the top and hides the nav entirely.
-	 */
-	afterNavigate(({ type }) => {
-		if (!shouldAutofocusLookup(type)) return;
-		inputEl?.focus({ preventScroll: true });
+	onMount(() => {
+		void load();
 	});
+
+	const nextSong = $derived(today === null ? undefined : nextTune(today.song));
+	const complete = $derived(
+		today !== null && today.bars.length > 0 && today.inkCount === today.bars.length
+	);
+
+	/** Bars are numbered from 1 on the button: the phrase covers startBar + 1 to endBar. */
+	const goLabel = $derived.by((): string => {
+		if (today === null) return '';
+		if (today.phrase === null) return t('today.cta.reviews');
+		return t('today.cta.play')
+			.replace('{FROM}', String(today.phrase.startBar + 1))
+			.replace('{TO}', String(today.phrase.endBar));
+	});
+
+	const thenLine = $derived.by((): string => {
+		if (today === null) return '';
+		const reviews =
+			today.reviews === 0
+				? t('today.reviews.none')
+				: today.reviews === 1
+					? t('today.reviews.one')
+					: t('today.reviews.many').replace('{N}', String(today.reviews));
+		if (today.phrase === null) return reviews;
+		const chords =
+			today.phrase.chords === 1
+				? t('today.chords.one')
+				: t('today.chords.many').replace('{N}', String(today.phrase.chords));
+		return t('today.then').replace('{CHORDS}', chords).replace('{REVIEWS}', reviews);
+	});
+
+	const goHref = $derived(today?.extra ? '/practice?go=extra' : '/practice?go=1');
+	const todayRange = $derived(
+		today?.phrase ? { start: today.phrase.startBar, end: today.phrase.endBar } : null
+	);
 </script>
 
-<main class="bg-paper text-ink min-h-screen px-2 py-8 font-sans sm:px-8">
-	<h1 class="text-heading mt-2 font-bold">{t('home.title')}</h1>
-
-	<form class="mt-8 flex items-center gap-2" onsubmit={handleSubmit}>
-		<input
-			type="text"
-			bind:value={symbol}
-			bind:this={inputEl}
-			placeholder={t('home.input.placeholder')}
-			class="border-ink bg-paper-bright min-w-0 flex-1 border-2 p-2"
-		/>
-		<Button
-			type="button"
-			variant="ghost"
-			aria-label={t('home.insert.sharp')}
-			onclick={() => insertGlyph('♯')}
-		>
-			♯
-		</Button>
-		<Button
-			type="button"
-			variant="ghost"
-			aria-label={t('home.insert.flat')}
-			onclick={() => insertGlyph('♭')}
-		>
-			♭
-		</Button>
-		<Button type="submit">{t('home.action.stamp')}</Button>
-	</form>
-
-	<RecentChipRow {recent} onselect={showChordFromSymbol} />
-
-	{#if hint}
-		<p class="bg-ink text-mustard mt-4 p-3 font-mono text-label uppercase" data-testid="error-bar">
-			{#if suggestion}
-				{@const [before, after] = splitHintOnPlaceholder(hint)}
-				{before}<button
-					type="button"
-					class="suggestion-tap underline"
-					data-testid="suggestion"
-					onclick={() => showChordFromSymbol(suggestion!)}
-				>{suggestion}</button>{after}
-			{:else}
-				{hint}
-			{/if}
-		</p>
-	{/if}
-
-	{#if ambiguity}
-		<div class="disambig mt-8" data-testid="disambig-prompt">
-			<p class="text-label font-mono uppercase" style="color: var(--color-vermilion)">
-				{t('home.disambig.heading-prefix')}{symbol}{t('home.disambig.heading-suffix')}
-			</p>
-			<p class="mt-2">{t('home.disambig.body')}</p>
-			<div class="mt-2 flex flex-wrap gap-2">
-				<button
-					type="button"
-					class="disambig-chip"
-					data-testid="disambig-chip-minor"
-					onclick={() => pickAmbiguityCandidate(ambiguity!.minorSymbol)}
-				>
-					<span class="font-chord">{ambiguity.minorSymbol}</span>
-					{t('home.disambig.chip-minor-prefix')}{t('home.disambig.chip-minor-suffix')}
-				</button>
-				<button
-					type="button"
-					class="disambig-chip"
-					data-testid="disambig-chip-major"
-					onclick={() => pickAmbiguityCandidate(ambiguity!.majorSymbol)}
-				>
-					<span class="font-chord">{ambiguity.majorSymbol}</span>
-					{t('home.disambig.chip-major-prefix')}{t('home.disambig.chip-major-suffix')}
-				</button>
+<main
+	class="today bg-paper text-ink min-h-screen font-sans"
+	style:--color-tune={today !== null && view === 'tune' ? tuneColour(today.song.presetId ?? today.song.id) : undefined}
+>
+	{#if activeGame !== null}
+		<div class="px-2 py-6 sm:px-8" data-testid="today-game">
+			<div class="mb-4">
+				<Button type="button" variant="ghost" onclick={() => (activeGame = null)}>
+					{t('today.game.back')}
+				</Button>
 			</div>
-		</div>
-	{/if}
-
-	{#if !result && !ambiguity}
-		<div class="mt-8">
-			<p class="text-heading font-bold">{t('home.empty.title')}</p>
-			<p class="text-muted mt-2">
-				{t('home.empty.body')}
-			</p>
-			<div class="mt-4 flex gap-2">
-				{#each STARTER_CHORDS as starter (starter)}
-					<Button
-						type="button"
-						variant="ghost"
-						data-testid="starter-chord"
-						onclick={() => showChordFromSymbol(starter)}
-					>
-						{starter}
-					</Button>
-				{/each}
-			</div>
-		</div>
-	{/if}
-
-	{#if result?.recognized && !ambiguity}
-		<div class="stamp mt-8" data-testid="chord-result">
-			<div class="flex items-start gap-4">
-				<ChordGlyph root={result.root} quality={displaySymbol(result).slice(result.root.length)} />
-				<SongMark songs={songsForSymbol(result.symbol, provenanceIndex)} />
-				<Button type="button" variant="ghost" onclick={hearIt}>{t('home.action.hear-it')}</Button>
-				{#if !result.bass}
-					<Button type="button" variant="ghost" data-testid="drill-it" onclick={drillIt}>
-						{t('home.action.drill-it')}
-					</Button>
+			{#key gameRun}
+				{#if activeGame === 'sprint'}
+					<SprintChallenge pool={gamePool} onAgain={() => playGame('sprint')} />
+				{:else if activeGame === 'ear-duel'}
+					<EarDuelChallenge pool={gamePool} onAgain={() => playGame('ear-duel')} />
+				{:else}
+					<KeyClimbChallenge quality={climbQuality} onAgain={() => playGame('key-climb')} />
 				{/if}
+			{/key}
+		</div>
+	{:else if view === 'loading'}
+		<p class="px-2 py-8 sm:px-8" data-testid="today-loading">{t('recall.state.loading')}</p>
+	{:else if view === 'error'}
+		<div class="px-2 py-8 sm:px-8" data-testid="today-error">
+			<p class="text-body">{t('practice.error.body')}</p>
+			<div class="mt-6">
+				<Button type="button" variant="ghost" onclick={() => void load()}>
+					{t('recall.cta.try-again')}
+				</Button>
 			</div>
+		</div>
+	{:else if view === 'placement'}
+		<div class="px-2 py-8 sm:px-8" data-testid="today-placement">
+			<PlacementChoice onChosen={placed} />
+		</div>
+	{:else if view === 'shelf'}
+		<div class="mx-auto max-w-[42rem] px-2 py-8 sm:px-8" data-testid="today-shelf">
+			<h1 class="text-heading font-bold">{t('today.shelf.heading')}</h1>
+			<p class="text-body text-muted mt-2">{t('today.shelf.hint')}</p>
+			<ul class="mt-4 flex flex-col gap-2">
+				{#each shelf as entry (entry.preset.presetId)}
+					<li>
+						<button
+							type="button"
+							class="shelf-card"
+							data-testid="today-shelf-tune"
+							onclick={() => void pick(entry)}
+						>
+							<span class="font-display shelf-name">{entry.preset.name}</span>
+							<span class="text-body text-muted">
+								{entry.preset.style ?? ''}{entry.preset.style && entry.preset.composer ? ' · ' : ''}{entry.preset.composer ?? ''}
+							</span>
+							<span class="text-body font-bold" data-testid="today-shelf-fit">
+								{t('today.shelf.fit')
+									.replace('{N}', String(entry.withinLevel))
+									.replace('{M}', String(entry.chords))}
+							</span>
+						</button>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	{:else if today !== null}
+		<header class="tune-head" data-testid="today-header">
+			<p class="text-label">{t('today.onStand')}</p>
+			<h1 class="font-display tune-title" data-testid="today-title">{today.song.name}</h1>
+			<p class="text-body" data-testid="today-ink-count">
+				{t('today.barsInInk')
+					.replace('{N}', String(today.inkCount))
+					.replace('{M}', String(today.bars.length))}
+			</p>
+			{#if today.song.style || today.song.composer}
+				<p class="text-body" data-testid="today-marks">
+					{today.song.style ?? ''}{today.song.style && today.song.composer ? ' · ' : ''}{today.song.composer ?? ''}
+				</p>
+			{/if}
+		</header>
 
-			{#if result.aliases.length > 0 && !result.bass}
-				<p class="text-label text-muted mt-2 font-mono" data-testid="alias-line">
-					{aliasLine(result)}
+		<div class="mx-auto max-w-[42rem] px-2 py-6 sm:px-8">
+			{#if unlocked !== null}
+				<p class="text-body mb-4 font-bold" data-testid="today-unlocked">
+					{t('practice.path.unlocked').replace('{NAME}', t(`progress.tier.${unlocked}.name`))}
 				</p>
 			{/if}
 
-			{#if result.bass}
-				<p class="text-label text-muted mt-2 font-mono" data-testid="slash-explain">
-					{slashExplainLine(result)}
-				</p>
-			{/if}
-
-			<div class="mt-6">
-				<PianoKeyboard
-					notes={result.notes}
-					inspectable
-					onInspect={handleInspect}
-					showIntervalBadges
-					showIntervalTicks
-				/>
-			</div>
-
-			<InspectRegister payload={inspectPayload} />
-
-			<SongHook short={inspectPayload?.info?.short ?? ''} />
-
-			<div class="mt-6">
-				<IntervalView chord={result} onInspectTone={inspectFormulaEntry} />
-			</div>
-
-			<WhyTheseNotes
-				chord={result}
-				counterpart={whyCounterpart}
-				counterpartSymbol={whyCounterpartSymbol ?? undefined}
-				onLookupCounterpart={showChordFromSymbol}
+			<TuneChart
+				bars={songBars(today.song)}
+				ink={today.ink}
+				sections={today.song.sections ?? []}
+				today={todayRange}
+				onChord={openLookup}
 			/>
 
-			<!-- Improvisation guide (design/improvisation.md shape 3): chord-scale
-			     reference attached to Lookup, where the symbol is already being
-			     decoded. Renders nothing when the quality has no honest answer.
-			     Applies to slash chords too: the scale follows the chord, not
-			     the bass. -->
-			<ImproviseGuide chord={result} />
-
-			{#if !result.bass}
-				<MicCheckPanel chord={result} />
+			{#if complete}
+				<div class="mt-6" data-testid="today-complete">
+					<p class="text-heading font-bold">{t('today.complete.heading')}</p>
+					<p class="text-body text-muted mt-1">{t('today.complete.body')}</p>
+					<div class="mt-4 flex flex-wrap gap-2">
+						<Button type="button" variant="primary" data-testid="today-whole" onclick={playWhole}>
+							{t('today.complete.whole')}
+						</Button>
+						{#if nextSong !== undefined}
+							<Button type="button" variant="ghost" data-testid="today-next" onclick={() => void putNextOnStand()}>
+								{t('today.complete.next').replace('{TUNE}', nextSong.name)}
+							</Button>
+						{:else}
+							<Button href="/tunes" variant="ghost" data-testid="today-next">
+								{t('today.complete.another')}
+							</Button>
+						{/if}
+					</div>
+				</div>
+			{:else}
+				<div class="cta">
+					<Button href={goHref} variant="primary" data-testid="today-play">{goLabel}</Button>
+					<p class="text-body text-muted mt-2" data-testid="today-then">{thenLine}</p>
+					{#if today.extra}
+						<p class="text-body text-muted" data-testid="today-extra">{t('today.extra')}</p>
+					{/if}
+				</div>
 			{/if}
+
+			<ul class="mt-6 flex flex-col gap-2">
+				<li>
+					<a class="row" href="/homework" data-testid="today-homework">
+						<span class="font-bold">{t('today.row.homework')}</span>
+					</a>
+				</li>
+				<li>
+					<button type="button" class="row" data-testid="today-game-row" onclick={() => playGame(order[0])}>
+						<span class="font-bold">{t('today.row.game')}</span>
+						<span class="text-muted">{t(GAME_NAME[order[0]])}</span>
+					</button>
+				</li>
+			</ul>
 		</div>
 	{/if}
 </main>
 
 <style>
-	/* 44px minimum touch target for the inline did-you-mean suggestion (the
-	   primary tap in the error-recovery flow, phone-first). Padding grows the
-	   hit area to the minimum; the matching negative margin keeps the error
-	   bar's visual height and text flow unchanged. */
-	.suggestion-tap {
-		min-height: 44px;
-		min-width: 44px;
-		padding: var(--spacing-sm);
-		margin: calc(-1 * var(--spacing-sm));
-		vertical-align: middle;
-		cursor: pointer;
+	.tune-head {
+		background: var(--color-tune);
+		color: var(--color-on-tune);
+		padding: 20px 16px 24px;
 	}
 
-	.stamp {
-		animation: stamp-in 240ms ease-out;
+	.tune-title {
+		font-size: 3rem;
+		line-height: 1;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+		margin: 4px 0 8px;
 	}
 
-	/* Sketch 016-B: the disambiguation prompt, vermilion-bordered so it reads
-	   as a distinct "pay attention" state from the ordinary result card. */
-	.disambig {
-		border: 2px solid var(--color-vermilion);
-		background: var(--color-paper-bright);
-		padding: var(--spacing-md);
-	}
-
-	.disambig-chip {
-		font-family: var(--font-mono);
-		font-size: var(--text-label);
-		border: 2px solid var(--color-ink);
-		padding: var(--spacing-sm);
-		cursor: pointer;
+	/* Stays in reach while a long chart scrolls: sticks just above the phone
+	   tab bar, or to the bottom edge where there is none. */
+	.cta {
+		position: sticky;
+		bottom: var(--tab-bar-clearance, 0px);
+		z-index: 5;
+		margin-top: 16px;
+		padding: 12px 0;
 		background: var(--color-paper);
+		border-top: 1px solid var(--color-hairline);
+	}
+
+	@media (min-width: 640px) {
+		.cta {
+			bottom: 0;
+		}
+	}
+
+	.cta :global(a) {
+		width: 100%;
+		min-height: 56px;
+		font-size: 1.125rem;
+	}
+
+	.row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		width: 100%;
+		min-height: 56px;
+		padding: 0 16px;
+		border: 1px solid var(--color-ink);
+		background: var(--color-paper-bright);
 		color: var(--color-ink);
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.shelf-card {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		width: 100%;
 		min-height: 44px;
-		transition:
-			background-color 150ms ease-out,
-			color 150ms ease-out;
+		padding: 12px 16px;
+		border: 1px solid var(--color-ink);
+		background: var(--color-paper-bright);
+		text-align: left;
+		cursor: pointer;
 	}
 
-	.disambig-chip:hover,
-	.disambig-chip:focus-visible {
-		background-color: var(--color-ink);
-		color: var(--color-paper);
-	}
-
-	@keyframes stamp-in {
-		0% {
-			transform: scale(0.96);
-			opacity: 0;
-		}
-		60% {
-			transform: scale(1.02);
-			opacity: 1;
-		}
-		100% {
-			transform: scale(1);
-		}
+	.shelf-name {
+		font-size: 1.75rem;
+		line-height: 1.1;
+		text-transform: uppercase;
 	}
 </style>

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+	openLookup,
 	DESKTOP,
 	exhaustIntroBudget,
 	openPracticeFamily,
@@ -60,7 +61,7 @@ const WCAG_MINIMUM_PX = 24;
 const ONE_OCTAVE_FIT_FLOOR_PX = 40;
 
 /**
- * Stamps a chord on the Lookup hub, which reveals a PianoKeyboard
+ * Opens a chord in the Lookup sheet, which reveals a PianoKeyboard
  * deterministically, then WAITS FOR THE REVEAL ANIMATION TO SETTLE.
  *
  * The settle step is load-bearing, not politeness. The lookup result animates in
@@ -73,9 +74,7 @@ const ONE_OCTAVE_FIT_FLOOR_PX = 40;
  * the transform to reach identity or it is measuring an animation, not a layout.
  */
 async function revealKeyboard(page: Page): Promise<void> {
-	await page.goto('/');
-	await page.getByRole('textbox').first().fill('Cm7');
-	await page.getByRole('button', { name: 'Stamp', exact: true }).click();
+	await openLookup(page, 'Cm7');
 	await expect(page.locator('.piano-keyboard')).toBeVisible();
 
 	await page
@@ -137,11 +136,11 @@ test.describe('bottom tab bar', () => {
  * narrow phone is the case worth pinning, because that is where the masthead is
  * tightest and where its width clamp has to hold.
  */
-test.describe('masthead MIDI chip', () => {
+test.describe('settings MIDI chip', () => {
 	test.use({ viewport: PHONE_NARROW, permissions: ['midi'] });
 
 	test('is at least 44x44 on a narrow phone', async ({ page }) => {
-		await page.goto('/');
+		await page.goto('/settings');
 
 		const chip = page.getByTestId('midi-status');
 		await expect(chip).toHaveAttribute('data-midi-state', 'idle');
@@ -153,7 +152,7 @@ test.describe('masthead MIDI chip', () => {
 	});
 
 	test('stays at least 44x44 after a connect attempt resolves', async ({ page }) => {
-		await page.goto('/');
+		await page.goto('/settings');
 
 		const chip = page.getByTestId('midi-status');
 		await chip.click();
@@ -174,7 +173,7 @@ test.describe('masthead MIDI chip', () => {
 	 * at the narrowest supported width.
 	 */
 	test('does not give the masthead horizontal overflow', async ({ page }) => {
-		await page.goto('/');
+		await page.goto('/settings');
 		await expect(page.getByTestId('midi-status')).toBeVisible();
 
 		const overflow = await page.evaluate(() => {

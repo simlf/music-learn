@@ -29,7 +29,7 @@ vi.mock('$lib/audio/audio', () => ({
 	setStudyModeEnabled: (...args: unknown[]) => setStudyModeEnabledMock(...args)
 }));
 
-const { default: ProgressPage } = await import('./progress/+page.svelte');
+const { default: ProgressPage } = await import('./settings/+page.svelte');
 
 beforeEach(() => {
 	setStudyModeEnabledMock.mockClear();

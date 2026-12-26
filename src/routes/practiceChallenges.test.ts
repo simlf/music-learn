@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PracticePage from './practice/+page.svelte';
+import TierSettings from '$lib/components/TierSettings.svelte';
 import { newCard, Rating } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
 import { answeredToday } from '$lib/practice/dailySession';
@@ -102,10 +103,10 @@ afterEach(() => {
 	localStorage.clear();
 });
 
-describe('the tier path on the pre-start card', () => {
+describe('the tier path in settings', () => {
 	it('draws every tier as a stop, the current one marked, with the tier line kept', async () => {
 		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2], startTier: 1 }));
-		render(PracticePage);
+		render(TierSettings);
 		const path = await screen.findByTestId('tier-path');
 
 		const stops = within(path).getAllByRole('listitem');
@@ -125,43 +126,12 @@ describe('the tier path on the pre-start card', () => {
 
 	it('fills the bar from the chords already known toward the next tier', async () => {
 		getAllCardsMock.mockResolvedValue(itemsForTier(1).slice(0, 6).map((s) => makeChordCard(s, 2)));
-		render(PracticePage);
+		render(TierSettings);
 		await screen.findByTestId('tier-path');
 
 		expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
 		expect(screen.getByTestId('tier-path-known')).toHaveTextContent(
 			'6 OF 12 CHORDS KNOWN TOWARD THE NEXT TIER'
-		);
-	});
-
-	it('shows one unlock moment when a new tier has opened, then never again', async () => {
-		localStorage.setItem(TIER_SEEN_KEY, '1');
-		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2], startTier: 1 }));
-		const first = render(PracticePage);
-		expect(await screen.findByTestId('tier-path-unlocked')).toHaveTextContent(
-			'New tier open: All-key triads.'
-		);
-		first.unmount();
-
-		render(PracticePage);
-		await screen.findByTestId('tier-path');
-		expect(screen.queryByTestId('tier-path-unlocked')).toBeNull();
-	});
-
-	it('keeps the unlock moment for a visit that shows the path, not one that lands empty', async () => {
-		localStorage.setItem(TIER_SEEN_KEY, '1');
-		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2], startTier: 1 }));
-		getDueCardsMock.mockResolvedValueOnce([]);
-		getAllCardsMock.mockResolvedValueOnce([makeChordCard('C')]);
-		const empty = render(PracticePage);
-		await screen.findByTestId('practice-empty-none-due');
-		await screen.findByTestId('challenge-cards');
-		await vi.waitFor(() => expect(getAllCardsMock).toHaveBeenCalledTimes(2));
-		empty.unmount();
-
-		render(PracticePage);
-		expect(await screen.findByTestId('tier-path-unlocked')).toHaveTextContent(
-			'New tier open: All-key triads.'
 		);
 	});
 });

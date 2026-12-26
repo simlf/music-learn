@@ -1,12 +1,13 @@
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import ProgressPage from '../src/routes/progress/+page.svelte';
+import ProgressPage from '../src/routes/settings/+page.svelte';
+import TunesPage from '../src/routes/tunes/+page.svelte';
 import { readSongFilter } from '$lib/practice/songFilterPref';
 import { resetStatsCache } from '$lib/practice/statsCache';
 
 /**
  * Phase 29-05 (REG-02): the Progress hub smoke test. Guards the new hub
- * composition built in 29-04 (the Stats|Recall|Songs tab switch, each
+ * composition built in 29-04 (the Stats|Recall|Level section switch, each
  * section's core affordances, the shared song-filter write contract, and the
  * data-review-dock gating), which the existing per-surface suites
  * (progress.e2e, songs.e2e, coverage) do not exercise since they render the
@@ -143,18 +144,18 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe('Progress hub tab switch', () => {
-	it('renders three tabs with Stats pressed and Recall/Songs unpressed by default', () => {
+describe('Settings section switch', () => {
+	it('renders three sections with Stats pressed and Recall/Level unpressed by default', () => {
 		render(ProgressPage);
 
-		const tabs = within(screen.getByRole('group', { name: /progress hub sections/i }));
+		const tabs = within(screen.getByRole('group', { name: /settings sections/i }));
 		const statsTab = tabs.getByRole('button', { name: /stats/i });
 		const recallTab = tabs.getByRole('button', { name: /recall/i });
-		const songsTab = tabs.getByRole('button', { name: /songs/i });
+		const levelTab = tabs.getByRole('button', { name: /level/i });
 
 		expect(statsTab).toHaveAttribute('aria-pressed', 'true');
 		expect(recallTab).toHaveAttribute('aria-pressed', 'false');
-		expect(songsTab).toHaveAttribute('aria-pressed', 'false');
+		expect(levelTab).toHaveAttribute('aria-pressed', 'false');
 	});
 });
 
@@ -172,7 +173,7 @@ describe('Switching to Recall', () => {
 	it('shows Review pressed and a Map button; clicking Map reveals the recall map grid', async () => {
 		render(ProgressPage);
 
-		const tabs = within(screen.getByRole('group', { name: /progress hub sections/i }));
+		const tabs = within(screen.getByRole('group', { name: /settings sections/i }));
 		await fireEvent.click(tabs.getByRole('button', { name: /recall/i }));
 
 		const modeToggle = within(screen.getByTestId('mode-toggle'));
@@ -186,12 +187,9 @@ describe('Switching to Recall', () => {
 	});
 });
 
-describe('Switching to Songs', () => {
+describe('The Tunes page (the former Songs section)', () => {
 	it('shows the song-filter toggle bar and all 7 preset cards', async () => {
-		render(ProgressPage);
-
-		const tabs = within(screen.getByRole('group', { name: /progress hub sections/i }));
-		await fireEvent.click(tabs.getByRole('button', { name: /songs/i }));
+		render(TunesPage);
 
 		expect(screen.getByTestId('song-filter-toggle-bar')).toBeInTheDocument();
 		expect(screen.getAllByTestId('preset-card')).toHaveLength(7);
@@ -199,11 +197,8 @@ describe('Switching to Songs', () => {
 });
 
 describe('Song-filter write contract (PROG-01)', () => {
-	it('writes the shared music-learn:song-filter preference when the toggle is clicked in Songs', async () => {
-		render(ProgressPage);
-
-		const tabs = within(screen.getByRole('group', { name: /progress hub sections/i }));
-		await fireEvent.click(tabs.getByRole('button', { name: /songs/i }));
+	it('writes the shared music-learn:song-filter preference when the toggle is clicked on Tunes', async () => {
+		render(TunesPage);
 
 		expect(readSongFilter()).toBe(false);
 
@@ -225,7 +220,7 @@ describe('Stats tab bounce reuses cached data (29-REVIEW WR-01)', () => {
 		fetchStreakMock.mockResolvedValue({ streak: 2, practicedToday: true });
 
 		render(ProgressPage);
-		const tabs = within(screen.getByRole('group', { name: /progress hub sections/i }));
+		const tabs = within(screen.getByRole('group', { name: /settings sections/i }));
 
 		await waitFor(() => expect(screen.getByTestId('streak-hero')).toBeInTheDocument());
 		expect(fetchStatsMock).toHaveBeenCalledTimes(1);
@@ -250,7 +245,7 @@ describe('Review-dock gating (CRITICAL coupling)', () => {
 
 		expect(container.querySelector('main')?.hasAttribute('data-review-dock')).toBe(false);
 
-		const tabs = within(screen.getByRole('group', { name: /progress hub sections/i }));
+		const tabs = within(screen.getByRole('group', { name: /settings sections/i }));
 		await fireEvent.click(tabs.getByRole('button', { name: /recall/i }));
 		expect(container.querySelector('main')?.hasAttribute('data-review-dock')).toBe(true);
 
@@ -258,7 +253,7 @@ describe('Review-dock gating (CRITICAL coupling)', () => {
 		await fireEvent.click(modeToggle.getByRole('button', { name: 'Map' }));
 		expect(container.querySelector('main')?.hasAttribute('data-review-dock')).toBe(false);
 
-		await fireEvent.click(tabs.getByRole('button', { name: /songs/i }));
+		await fireEvent.click(tabs.getByRole('button', { name: /level/i }));
 		expect(container.querySelector('main')?.hasAttribute('data-review-dock')).toBe(false);
 	});
 });

@@ -7,10 +7,10 @@
 	import { dueCount, formatDueBadge, primeDueCount, refreshDueCount } from '$lib/srs/dueBadge.svelte';
 	import { getApiToken } from '$lib/api/client';
 	import StreakBadge from '$lib/components/StreakBadge.svelte';
-	import LocaleToggle from '$lib/components/LocaleToggle.svelte';
-	import MidiStatus from '$lib/components/MidiStatus.svelte';
+	import LookupSheet from '$lib/components/LookupSheet.svelte';
 	import UpdatePrompt from '$lib/components/UpdatePrompt.svelte';
 	import { appChromeHidden } from '$lib/ui/appChrome.svelte';
+	import { openLookup } from '$lib/ui/lookupSheet.svelte';
 	import { initLocale, t, type MessageKey } from '$lib/i18n/locale.svelte';
 	import { registerUpdateWatcher } from '$lib/pwa/swUpdate.svelte';
 	import { initMidi } from '$lib/midi/midi.svelte';
@@ -19,16 +19,16 @@
 	let { children }: LayoutProps = $props();
 
 	/**
-	 * Phase 30 (HUB-01): nav cutover from 10 flat links to the 4 hubs. Both
-	 * the desktop masthead and the phone bottom tab bar render from this one
-	 * source array (bottomTabLinks below is this same array, never a second
-	 * literal list).
+	 * The three destinations: Today (the tune on the stand and its round),
+	 * Tunes and Book. Both the desktop masthead and the phone bottom tab bar
+	 * render from this one array (bottomTabLinks below is this same array,
+	 * never a second literal list). Lookup is a sheet and settings a header
+	 * button, so neither is a destination here.
 	 */
 	const navLinks: { href: string; labelKey: MessageKey }[] = [
-		{ href: '/', labelKey: 'nav.lookup' },
-		{ href: '/practice', labelKey: 'nav.practice' },
-		{ href: '/learn', labelKey: 'nav.learn' },
-		{ href: '/progress', labelKey: 'nav.progress' }
+		{ href: '/', labelKey: 'nav.today' },
+		{ href: '/tunes', labelKey: 'nav.tunes' },
+		{ href: '/learn', labelKey: 'nav.book' }
 	];
 
 	/**
@@ -46,13 +46,11 @@
 	 * treatment recolors the icon for free), fill: none, stroke-width: 2.
 	 */
 	const TAB_ICONS: Record<string, string> = {
-		'/': '<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><line x1="15" y1="15" x2="21" y2="21"/></svg>',
-		'/practice':
-			'<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/><line x1="8" y1="6" x2="8" y2="14"/><line x1="13" y1="6" x2="13" y2="14"/><line x1="18" y1="6" x2="18" y2="14"/></svg>',
+		'/': '<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>',
+		'/tunes':
+			'<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>',
 		'/learn':
-			'<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 5v15"/><path d="M12 5c-2-1.3-5-1.3-8-.3v14c3-1 6-1 8 .3"/><path d="M12 5c2-1.3 5-1.3 8-.3v14c-3-1-6-1-8 .3"/></svg>',
-		'/progress':
-			'<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><line x1="4" y1="20" x2="20" y2="20"/><line x1="7" y1="20" x2="7" y2="14"/><line x1="12" y1="20" x2="12" y2="9"/><line x1="17" y1="20" x2="17" y2="4"/></svg>'
+			'<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 5v15"/><path d="M12 5c-2-1.3-5-1.3-8-.3v14c3-1 6-1 8 .3"/><path d="M12 5c2-1.3 5-1.3 8-.3v14c-3-1-6-1-8 .3"/></svg>'
 	};
 
 	/**
@@ -68,11 +66,11 @@
 	const bottomTabLinks = navLinks;
 
 	/**
-	 * The route whose tab carries the due-count badge (B7). Practice is the
-	 * only destination where a due card can actually be answered, so it is the
-	 * only tab that gets a count.
+	 * The route whose tab carries the due-count badge (B7). Today is where a
+	 * due card is answered (its button starts the round), so it is the only
+	 * tab that gets a count.
 	 */
-	const BADGED_HREF = '/practice';
+	const BADGED_HREF = '/';
 
 	/**
 	 * Masthead streak chip (PROG-03, rewritten local-first in B8).
@@ -102,9 +100,24 @@
 		return href === BADGED_HREF ? dueCount() : 0;
 	}
 
-	/** A tab is active on its own route and on any page nested under it (a /learn/{chapter} page keeps Learn lit). */
+	/**
+	 * A tab is active on its own route and on any page nested under it (a
+	 * /learn/{chapter} page keeps Book lit). The round lives at /practice and
+	 * is Today's, so Today stays lit there too.
+	 */
 	function isActiveLink(pathname: string, href: string): boolean {
-		return pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+		if (href === '/') return pathname === '/' || pathname === '/practice';
+		return pathname === href || pathname.startsWith(`${href}/`);
+	}
+
+	let findText = $state('');
+
+	/** The header's Find a chord field: Enter opens Lookup as a sheet on what was typed. */
+	function submitFind(event: SubmitEvent): void {
+		event.preventDefault();
+		const typed = findText.trim();
+		openLookup(typed);
+		findText = '';
 	}
 
 	/**
@@ -198,22 +211,17 @@
 
 {#if !appChromeHidden()}
 <nav
-	class="bg-paper border-ink flex flex-row flex-wrap items-center justify-between gap-2 border-b-2 p-2 md:gap-4 md:px-6 md:py-4"
+	class="masthead bg-paper border-ink flex flex-row flex-wrap items-center gap-2 border-b p-2 md:gap-4 md:px-6 md:py-3"
 	data-testid="masthead"
+	aria-label={t('nav.aria.main')}
 >
-	<div class="flex flex-wrap items-center gap-2">
-		<span class="text-heading font-bold uppercase tracking-tight whitespace-nowrap">{t('brand')}</span>
-		<StreakBadge variant="compact" count={streakCount} />
-		<MidiStatus />
-		<div class="hidden sm:block">
-			<LocaleToggle />
-		</div>
-	</div>
+	<span class="masthead__brand font-bold whitespace-nowrap">{t('brand')}</span>
+	<StreakBadge variant="compact" count={streakCount} />
 	<div class="hidden sm:flex flex-wrap gap-x-2 gap-y-1 md:gap-3">
 		{#each navLinks as link (link.href)}
 			<a
 				href={link.href}
-				class="masthead__link text-label font-mono uppercase"
+				class="masthead__link"
 				class:masthead__link--active={isActiveLink(page.url.pathname, link.href)}
 				aria-label={mastheadAriaLabel(link)}
 			>
@@ -225,13 +233,31 @@
 			</a>
 		{/each}
 	</div>
+	<form class="masthead__find" onsubmit={submitFind} role="search">
+		<input
+			type="text"
+			bind:value={findText}
+			class="masthead__find-input"
+			placeholder={t('nav.find.placeholder')}
+			aria-label={t('nav.find.aria')}
+			data-testid="find-chord"
+		/>
+	</form>
+	<a
+		href="/settings"
+		class="masthead__settings"
+		aria-label={t('nav.settings.aria')}
+		data-testid="settings-button"
+	>
+		{t('nav.settings')}
+	</a>
 </nav>
 
 <nav class="bottom-tab-bar sm:hidden" data-testid="bottom-tab-bar">
 	{#each bottomTabLinks as link (link.href)}
 		<a
 			href={link.href}
-			class="bottom-tab-bar__item font-mono"
+			class="bottom-tab-bar__item"
 			class:bottom-tab-bar__item--active={isActiveLink(page.url.pathname, link.href)}
 			aria-label={tabAriaLabel(link)}
 		>
@@ -243,9 +269,7 @@
 					>
 				{/if}
 			</span>
-			<span class="bottom-tab-bar__label uppercase" style="letter-spacing: 0.06em;"
-				>{t(link.labelKey)}</span
-			>
+			<span class="bottom-tab-bar__label">{t(link.labelKey)}</span>
 		</a>
 	{/each}
 </nav>
@@ -253,9 +277,39 @@
 
 {@render children()}
 
+<LookupSheet />
 <UpdatePrompt />
 
 <style>
+	.masthead__brand {
+		font-size: var(--text-heading);
+	}
+
+	.masthead__find {
+		flex: 1 1 10rem;
+		min-width: 0;
+	}
+
+	.masthead__find-input {
+		width: 100%;
+		min-height: 44px;
+		padding: 0 12px;
+		border: 1px solid var(--color-ink);
+		background: var(--color-paper-bright);
+	}
+
+	.masthead__settings {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		min-width: 44px;
+		padding: 0 12px;
+		border: 1px solid var(--color-ink);
+		color: var(--color-ink);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
 	.masthead__link {
 		color: var(--color-muted);
 		text-decoration: none;
@@ -319,7 +373,7 @@
 			bottom: 0;
 			z-index: 50;
 			background: var(--color-paper-bright);
-			border-top: 2px solid var(--color-ink);
+			border-top: 1px solid var(--color-ink);
 			padding-bottom: env(safe-area-inset-bottom);
 		}
 	}
@@ -345,7 +399,7 @@
 		text-decoration: none;
 		text-align: center;
 		border: none;
-		border-right: 2px solid var(--color-ink);
+		border-right: 1px solid var(--color-ink);
 		background: none;
 		font: inherit;
 		cursor: pointer;

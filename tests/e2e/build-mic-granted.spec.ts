@@ -45,7 +45,7 @@ test('navigating away while listening does not leave the app in a broken state',
 	// Route away entirely (SvelteKit unmounts BuildSession; onDestroy tears
 	// down the stream/AudioContext). The destination page must render fine.
 	await page.goto('/learn');
-	await expect(page.getByRole('heading', { name: 'Learn' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Book' })).toBeVisible();
 });
 
 test('switching back to Keyboard mid-listen stops the mic session without breaking the drill', async ({

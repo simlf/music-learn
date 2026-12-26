@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, within, cleanup } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import LookupPage from '../src/routes/+page.svelte';
+import LookupPage from '../src/lib/components/LookupPanel.svelte';
 import { setLocale } from '../src/lib/i18n/locale.svelte';
 
 /**
@@ -201,10 +201,9 @@ describe('lookup page dual naming and interval formula', () => {
 });
 
 describe('lookup page identity', () => {
-	it('shows the "Chord lookup" heading and "No chord yet" empty state before any input', () => {
+	it('shows the "No chord yet" empty state before any input', () => {
 		renderPage();
 
-		expect(screen.getByText('Chord lookup')).toBeInTheDocument();
 		expect(screen.getByText('No chord yet')).toBeInTheDocument();
 	});
 });
@@ -342,19 +341,6 @@ describe('lookup page did-you-mean suggestion', () => {
 });
 
 describe('lookup page focus behavior', () => {
-	it('does NOT autofocus the input on a cold entry (B6: no soft keyboard on launch)', () => {
-		// A plain mount with no client-side navigation is exactly the cold-entry
-		// case (installed app launch, bookmark, shared link). Focusing here is
-		// what used to pop the phone's soft keyboard over the page before the
-		// user asked for anything. The mid-session "navigated here from the tab
-		// bar" case still focuses, and is covered in
-		// src/routes/lookupEntryFocus.test.ts where afterNavigate is drivable.
-		renderPage();
-
-		const input = screen.getByRole('textbox');
-		expect(document.activeElement).not.toBe(input);
-	});
-
 	it('re-selects the input content after a successful stamp for type-over entry', async () => {
 		renderPage();
 

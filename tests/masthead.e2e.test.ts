@@ -18,6 +18,8 @@ vi.mock('$app/state', () => ({
 }));
 
 const { default: RootLayout } = await import('../src/routes/+layout.svelte');
+const { default: LocaleToggle } = await import('../src/lib/components/LocaleToggle.svelte');
+const { default: MidiStatus } = await import('../src/lib/components/MidiStatus.svelte');
 
 /**
  * jsdom does not evaluate media queries, so +layout.svelte's desktop
@@ -30,8 +32,8 @@ const { default: RootLayout } = await import('../src/routes/+layout.svelte');
  * "More" bottom sheet is removed entirely.
  */
 
-describe('masthead responsive nav (30-01, HUB-01)', () => {
-	it('exposes Lookup, Practice, Learn, and Progress links', () => {
+describe('masthead responsive nav (front-door redesign: Today, Tunes, Book)', () => {
+	it('exposes Today, Tunes and Book links, a Find a chord field and a settings button', () => {
 		const emptyChildren = createRawSnippet(() => ({
 			render: () => '<div></div>'
 		}));
@@ -39,24 +41,12 @@ describe('masthead responsive nav (30-01, HUB-01)', () => {
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
 		const masthead = within(screen.getByTestId('masthead'));
 
-		expect(masthead.getByRole('link', { name: 'Lookup' })).toBeInTheDocument();
-		expect(masthead.getByRole('link', { name: 'Practice' })).toBeInTheDocument();
-		expect(masthead.getByRole('link', { name: 'Learn' })).toBeInTheDocument();
-		expect(masthead.getByRole('link', { name: 'Progress' })).toBeInTheDocument();
-	});
-
-	it('resolves the 4 hub hrefs on the desktop masthead in order', () => {
-		const emptyChildren = createRawSnippet(() => ({
-			render: () => '<div></div>'
-		}));
-
-		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
-		const masthead = within(screen.getByTestId('masthead'));
-
-		expect(masthead.getByRole('link', { name: 'Lookup' })).toHaveAttribute('href', '/');
-		expect(masthead.getByRole('link', { name: 'Practice' })).toHaveAttribute('href', '/practice');
-		expect(masthead.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn');
-		expect(masthead.getByRole('link', { name: 'Progress' })).toHaveAttribute('href', '/progress');
+		expect(masthead.getByRole('link', { name: 'Today' })).toHaveAttribute('href', '/');
+		expect(masthead.getByRole('link', { name: 'Tunes' })).toHaveAttribute('href', '/tunes');
+		expect(masthead.getByRole('link', { name: 'Book' })).toHaveAttribute('href', '/learn');
+		expect(masthead.getAllByRole('link')).toHaveLength(4);
+		expect(masthead.getByTestId('find-chord')).toBeInTheDocument();
+		expect(masthead.getByRole('link', { name: 'Open settings' })).toHaveAttribute('href', '/settings');
 	});
 });
 
@@ -81,12 +71,14 @@ describe('masthead responsive nav (30-01, HUB-01)', () => {
  * per file, so one file per case is the mechanism that works.
  */
 describe('MidiStatus renders no MIDI chrome on a Web-MIDI-unsupported browser (MIDI-04)', () => {
-	it('renders no midi-status element in the masthead in jsdom (no navigator.requestMIDIAccess, a faithful stand-in for Safari/iOS)', () => {
+	it('renders no midi-status element in the layout in jsdom (no navigator.requestMIDIAccess, a faithful stand-in for Safari/iOS)', () => {
 		const emptyChildren = createRawSnippet(() => ({
 			render: () => '<div></div>'
 		}));
 
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
+		// The chip now lives in settings; the layout's initMidi() still decides what it shows.
+		render(MidiStatus);
 
 		expect(screen.queryByTestId('midi-status')).not.toBeInTheDocument();
 	});
@@ -106,35 +98,35 @@ describe('EN|FR toggle live-flips the nav (I18N-01/02)', () => {
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
 		const masthead = within(screen.getByTestId('masthead'));
 
-		expect(masthead.getByRole('link', { name: 'Practice' })).toBeInTheDocument();
-		expect(masthead.getByRole('link', { name: 'Learn' })).toBeInTheDocument();
+		expect(masthead.getByRole('link', { name: 'Today' })).toBeInTheDocument();
+		expect(masthead.getByRole('link', { name: 'Book' })).toBeInTheDocument();
 		expect(screen.getByText('MUSIC LEARN')).toBeInTheDocument();
 	});
 
-	it('flips the nav to French live when the FR segment is clicked, keeping the brand unchanged', async () => {
+	it('flips the nav to French live when the FR segment (now in settings) is clicked, keeping the brand unchanged', async () => {
 		const emptyChildren = createRawSnippet(() => ({
 			render: () => '<div></div>'
 		}));
 
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
+		render(LocaleToggle);
 		const masthead = within(screen.getByTestId('masthead'));
 
-		const frSegment = masthead.getByRole('button', { name: /français/i });
-		await fireEvent.click(frSegment);
+		await fireEvent.click(screen.getByRole('button', { name: /français/i }));
 
-		expect(masthead.getByRole('link', { name: 'Pratiquer' })).toBeInTheDocument();
-		expect(masthead.getByRole('link', { name: 'Apprendre' })).toBeInTheDocument();
+		expect(masthead.getByRole('link', { name: "Aujourd'hui" })).toBeInTheDocument();
+		expect(masthead.getByRole('link', { name: 'Livre' })).toBeInTheDocument();
 		expect(screen.getByText('MUSIC LEARN')).toBeInTheDocument();
 	});
 });
 
-describe('bottom tab bar (30-01, HUB-01: 4 hubs, no More button)', () => {
+describe('bottom tab bar (3 tabs: Today, Tunes, Book; no More button)', () => {
 	afterEach(() => {
 		cleanup();
 		setLocale('en');
 	});
 
-	it('renders Lookup/Practice/Learn/Progress links and no More button', () => {
+	it('renders Today/Tunes/Book links and no More button', () => {
 		const emptyChildren = createRawSnippet(() => ({
 			render: () => '<div></div>'
 		}));
@@ -142,14 +134,14 @@ describe('bottom tab bar (30-01, HUB-01: 4 hubs, no More button)', () => {
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
 		const bar = within(screen.getByTestId('bottom-tab-bar'));
 
-		expect(bar.getByRole('link', { name: 'Lookup' })).toHaveAttribute('href', '/');
-		expect(bar.getByRole('link', { name: 'Practice' })).toHaveAttribute('href', '/practice');
-		expect(bar.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn');
-		expect(bar.getByRole('link', { name: 'Progress' })).toHaveAttribute('href', '/progress');
+		expect(bar.getByRole('link', { name: 'Today' })).toHaveAttribute('href', '/');
+		expect(bar.getByRole('link', { name: 'Tunes' })).toHaveAttribute('href', '/tunes');
+		expect(bar.getByRole('link', { name: 'Book' })).toHaveAttribute('href', '/learn');
+		expect(bar.getAllByRole('link')).toHaveLength(3);
 		expect(bar.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
 	});
 
-	it('resolves each of the 4 tabs by accessible name even though the visible micro-label may be clipped (24-02, sketch 015-B)', () => {
+	it('resolves each of the 3 tabs by accessible name even though the visible micro-label may be clipped (24-02, sketch 015-B)', () => {
 		// This is the load-bearing accessibility regression test: each tab's
 		// accessible name comes from an explicit aria-label (Task 1), not from
 		// the 11px .bottom-tab-bar__label text node, which may ellipsis-truncate
@@ -162,10 +154,9 @@ describe('bottom tab bar (30-01, HUB-01: 4 hubs, no More button)', () => {
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
 		const bar = within(screen.getByTestId('bottom-tab-bar'));
 
-		expect(bar.getByRole('link', { name: 'Lookup' })).toHaveAttribute('aria-label', 'Lookup');
-		expect(bar.getByRole('link', { name: 'Practice' })).toHaveAttribute('aria-label', 'Practice');
-		expect(bar.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-label', 'Learn');
-		expect(bar.getByRole('link', { name: 'Progress' })).toHaveAttribute('aria-label', 'Progress');
+		expect(bar.getByRole('link', { name: 'Today' })).toHaveAttribute('aria-label', 'Today');
+		expect(bar.getByRole('link', { name: 'Tunes' })).toHaveAttribute('aria-label', 'Tunes');
+		expect(bar.getByRole('link', { name: 'Book' })).toHaveAttribute('aria-label', 'Book');
 	});
 
 	it('resolves the FR accessible names live after the locale flip (24-02, I18N-01/02)', async () => {
@@ -174,15 +165,13 @@ describe('bottom tab bar (30-01, HUB-01: 4 hubs, no More button)', () => {
 		}));
 
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
-		const masthead = within(screen.getByTestId('masthead'));
-		const frSegment = masthead.getByRole('button', { name: /français/i });
-		await fireEvent.click(frSegment);
+		render(LocaleToggle);
+		await fireEvent.click(screen.getByRole('button', { name: /français/i }));
 
 		const bar = within(screen.getByTestId('bottom-tab-bar'));
-		expect(bar.getByRole('link', { name: 'Rechercher' })).toHaveAttribute('href', '/');
-		expect(bar.getByRole('link', { name: 'Pratiquer' })).toHaveAttribute('href', '/practice');
-		expect(bar.getByRole('link', { name: 'Apprendre' })).toHaveAttribute('href', '/learn');
-		expect(bar.getByRole('link', { name: 'Progrès' })).toHaveAttribute('href', '/progress');
+		expect(bar.getByRole('link', { name: "Aujourd'hui" })).toHaveAttribute('href', '/');
+		expect(bar.getByRole('link', { name: 'Morceaux' })).toHaveAttribute('href', '/tunes');
+		expect(bar.getByRole('link', { name: 'Livre' })).toHaveAttribute('href', '/learn');
 		expect(bar.queryByRole('button', { name: 'Plus' })).not.toBeInTheDocument();
 	});
 
@@ -194,18 +183,18 @@ describe('bottom tab bar (30-01, HUB-01: 4 hubs, no More button)', () => {
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
 		const bar = within(screen.getByTestId('bottom-tab-bar'));
 
-		const lookupTab = bar.getByRole('link', { name: 'Lookup' });
-		const icon = lookupTab.querySelector('.bottom-tab-bar__icon svg');
-		const label = lookupTab.querySelector('.bottom-tab-bar__label');
+		const todayTab = bar.getByRole('link', { name: 'Today' });
+		const icon = todayTab.querySelector('.bottom-tab-bar__icon svg');
+		const label = todayTab.querySelector('.bottom-tab-bar__label');
 
 		expect(icon).toBeTruthy();
 		expect(icon).toHaveAttribute('aria-hidden', 'true');
 		expect(label).toBeTruthy();
-		expect(label?.textContent).toBe('Lookup');
+		expect(label?.textContent).toBe('Today');
 
-		const practiceTab = bar.getByRole('link', { name: 'Practice' });
-		expect(practiceTab.querySelector('.bottom-tab-bar__icon svg')).toBeTruthy();
-		expect(practiceTab.querySelector('.bottom-tab-bar__label')?.textContent).toBe('Practice');
+		const tunesTab = bar.getByRole('link', { name: 'Tunes' });
+		expect(tunesTab.querySelector('.bottom-tab-bar__icon svg')).toBeTruthy();
+		expect(tunesTab.querySelector('.bottom-tab-bar__label')?.textContent).toBe('Tunes');
 	});
 
 	it('marks the active tab with the ink-fill/paper-text treatment, never vermilion', () => {
@@ -213,14 +202,14 @@ describe('bottom tab bar (30-01, HUB-01: 4 hubs, no More button)', () => {
 			render: () => '<div></div>'
 		}));
 
-		// $app/state is mocked above to http://localhost/ - Lookup ("/") is active.
+		// $app/state is mocked above to http://localhost/ - Today ("/") is active.
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
 		const bar = within(screen.getByTestId('bottom-tab-bar'));
 
-		expect(bar.getByRole('link', { name: 'Lookup' }).className).toContain(
+		expect(bar.getByRole('link', { name: 'Today' }).className).toContain(
 			'bottom-tab-bar__item--active'
 		);
-		expect(bar.getByRole('link', { name: 'Practice' }).className).not.toContain(
+		expect(bar.getByRole('link', { name: 'Tunes' }).className).not.toContain(
 			'bottom-tab-bar__item--active'
 		);
 	});

@@ -29,7 +29,7 @@ test('the active nav tab meets WCAG AA', async ({ page }) => {
 	).toBeGreaterThanOrEqual(sample.threshold);
 });
 
-test('the due-count badge on the Practice tab meets WCAG AA', async ({ page }) => {
+test('the due-count badge on the Today tab meets WCAG AA', async ({ page }) => {
 	/*
 	 * The badge only renders when the deck has at least one due card, and the
 	 * count is primed once per app session on layout mount. So: let /practice
@@ -129,11 +129,11 @@ test('the streak chip has not regressed further', async ({ page }) => {
  * so the risk this leaves is a `--color-muted` change, which the assertions
  * below would still catch.
  */
-test.describe('the masthead MIDI chip meets WCAG AA', () => {
+test.describe('the settings MIDI chip meets WCAG AA', () => {
 	test.use({ permissions: ['midi'] });
 
 	test('in its idle state, before any connect attempt', async ({ page }) => {
-		await page.goto('/');
+		await page.goto('/settings');
 
 		const chip = page.getByTestId('midi-status');
 		await expect(chip).toHaveAttribute('data-midi-state', 'idle');
@@ -146,7 +146,7 @@ test.describe('the masthead MIDI chip meets WCAG AA', () => {
 	});
 
 	test('in whatever terminal state a real connect attempt reaches', async ({ page }) => {
-		await page.goto('/');
+		await page.goto('/settings');
 
 		const chip = page.getByTestId('midi-status');
 		await expect(chip).toHaveAttribute('data-midi-state', 'idle');

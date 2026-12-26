@@ -10,14 +10,10 @@ import type { LocaleDict } from './index';
 export const progressHub = {
 	en: {
 		'progress-hub.tab.stats': 'Stats',
-		'progress-hub.tab.recall': 'Recall',
-		'progress-hub.tab.songs': 'Songs',
-		'progress-hub.aria.tabs': 'Progress hub sections'
+		'progress-hub.tab.recall': 'Recall'
 	},
 	fr: {
 		'progress-hub.tab.stats': 'Statistiques',
-		'progress-hub.tab.recall': 'Révision',
-		'progress-hub.tab.songs': 'Morceaux',
-		'progress-hub.aria.tabs': 'Sections de la progression'
+		'progress-hub.tab.recall': 'Révision'
 	}
 } satisfies LocaleDict;

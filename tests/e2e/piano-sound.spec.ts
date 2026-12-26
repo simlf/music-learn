@@ -2,6 +2,7 @@ import { existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { SALAMANDER_BASE_URL, SALAMANDER_URLS } from '../../src/lib/audio/samples';
+import { openLookup } from './helpers';
 
 /**
  * The keyboard sounds like a piano in the production build: every Salamander
@@ -55,9 +56,7 @@ test('a key tap plays a piano sample, not the synth fallback', async ({ page }) 
 	const starts = () =>
 		page.evaluate(() => (window as unknown as { __audioStarts: string[] }).__audioStarts);
 
-	await page.goto('/');
-	await page.getByRole('textbox').fill('C');
-	await page.keyboard.press('Enter');
+	await openLookup(page, 'C');
 	const key = page.locator('.piano-keyboard__key[aria-label]').first();
 	await expect(key).toBeVisible();
 
@@ -106,9 +105,7 @@ test('after a dropped sample request, taps sound on the synth at once and the re
 		return route.continue();
 	});
 
-	await page.goto('/');
-	await page.getByRole('textbox').fill('C');
-	await page.keyboard.press('Enter');
+	await openLookup(page, 'C');
 	const key = page.locator('.piano-keyboard__key[aria-label]').first();
 	await expect(key).toBeVisible();
 

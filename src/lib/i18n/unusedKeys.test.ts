@@ -21,6 +21,7 @@ import { learn } from './messages/learn';
 import { improvise } from './messages/improvise';
 import { book } from './messages/book';
 import { homework } from './messages/homework';
+import { today } from './messages/today';
 
 /**
  * Dead-message-key gate.
@@ -98,7 +99,7 @@ const DYNAMIC_PREFIXES: { prefix: string; site: string; note?: string }[] = [
 	},
 	{
 		prefix: 'practice.placement.',
-		site: '+page.svelte',
+		site: 'PlacementChoice.svelte',
 		note: 'placement answer key (nothing, triads, sevenths), .label and .body suffixes'
 	},
 	{ prefix: 'songs.preset.', site: 'SongManager.svelte', note: 'preset id, .note suffix' },
@@ -167,7 +168,8 @@ const DOMAINS: Record<string, Record<string, string>> = {
 	learn: learn.en,
 	improvise: improvise.en,
 	book: book.en,
-	homework: homework.en
+	homework: homework.en,
+	today: today.en
 };
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -216,7 +218,7 @@ describe('the unused-key scan itself works (guards against a vacuous pass)', () 
 
 	it('detects a live key as used and an invented key as unused (both directions)', () => {
 		// Positive control: rendered by the masthead nav via `labelKey`.
-		expect(isReferenced('nav.practice')).toBe(true);
+		expect(isReferenced('nav.today')).toBe(true);
 		// Negative control: nothing can reference a key that does not exist.
 		expect(isReferenced('nav.thisKeyDoesNotExist')).toBe(false);
 	});

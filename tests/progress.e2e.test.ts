@@ -1,7 +1,6 @@
 import { render, screen, fireEvent, within, waitFor } from '@testing-library/svelte';
-import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import ProgressPage from '../src/routes/progress/+page.svelte';
+import ProgressPage from '../src/routes/settings/+page.svelte';
 import { setLocale } from '$lib/i18n/locale.svelte';
 import { resetStatsCache } from '$lib/practice/statsCache';
 import { PRACTICE_DAYS_KEY } from '$lib/practice/practiceDays';
@@ -75,8 +74,6 @@ const gotoMock = vi.fn((..._args: unknown[]) => Promise.resolve());
 vi.mock('$app/navigation', () => ({
 	goto: (...args: unknown[]) => gotoMock(...args)
 }));
-
-const { default: RootLayout } = await import('../src/routes/+layout.svelte');
 
 beforeEach(() => {
 	// 29-REVIEW WR-01: ProgressStats now caches the last successful
@@ -335,25 +332,6 @@ describe('Stats caching across remounts (29-REVIEW WR-01)', () => {
 		render(ProgressPage);
 		expect(screen.getByTestId('progress-loading')).toBeInTheDocument();
 		await waitFor(() => expect(screen.getByTestId('progress-empty')).toBeInTheDocument());
-	});
-});
-
-describe('progress masthead nav link', () => {
-	it('the masthead exposes a Progress link routing to /progress', () => {
-		const emptyChildren = createRawSnippet(() => ({
-			render: () => '<div></div>'
-		}));
-
-		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
-
-		// Scoped to the masthead (Phase 30-04 nav cutover): the phone bottom
-		// tab bar now also renders a "Progress" link since it shares the same
-		// 4-hub navLinks source, so an unscoped query matches twice in jsdom
-		// (which renders both desktop and phone markup with no media query).
-		const masthead = within(screen.getByTestId('masthead'));
-		const link = masthead.getByRole('link', { name: 'Progress' });
-		expect(link).toBeInTheDocument();
-		expect(link).toHaveAttribute('href', '/progress');
 	});
 });
 

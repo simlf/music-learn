@@ -12,7 +12,7 @@ import { TIER_SEEN_KEY } from '$lib/practice/tierPath';
  * Start where you are: an empty device asks what the user already knows
  * before anything is taught; the two numbers on the pre-start card are
  * glossed until a first answer is graded; and the tier is changeable from
- * Practice itself. Mock harness mirrors practiceSeedHandoff.test.ts.
+ * settings. Mock harness mirrors practiceSeedHandoff.test.ts.
  */
 
 const introduceNewCardsMock = vi.fn();
@@ -156,7 +156,7 @@ describe('first-run gloss of TODAY and WAITING', () => {
 	});
 });
 
-describe('tier control on Practice', () => {
+describe('tier control in settings', () => {
 	beforeEach(() => {
 		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 1, unlockedTiers: [1], startTier: 1 }));
 		getAllCardsMock.mockResolvedValue([dueCard('chord-formula:C')]);
@@ -164,8 +164,8 @@ describe('tier control on Practice', () => {
 	});
 
 	it('applies a tapped tier at once, names it, and marks it seen so it is not celebrated', async () => {
-		const { default: PracticePage } = await import('./practice/+page.svelte');
-		render(PracticePage);
+		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
+		render(TierSettings);
 		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
 		const control = screen.getByTestId('practice-tier-control');
 
@@ -182,8 +182,8 @@ describe('tier control on Practice', () => {
 	it('says so too when budget remains but the reload introduced nothing (over-backlog trickle spent)', async () => {
 		remainingIntroBudgetMock.mockReturnValue(9);
 		trickleSpentTodayMock.mockReturnValue(true);
-		const { default: PracticePage } = await import('./practice/+page.svelte');
-		render(PracticePage);
+		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
+		render(TierSettings);
 		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
 		await fireEvent.click(
 			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 4' })
@@ -193,8 +193,8 @@ describe('tier control on Practice', () => {
 
 	it('says nothing when budget remains and the chosen tier simply has nothing new to teach', async () => {
 		remainingIntroBudgetMock.mockReturnValue(10);
-		const { default: PracticePage } = await import('./practice/+page.svelte');
-		render(PracticePage);
+		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
+		render(TierSettings);
 		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
 		await fireEvent.click(
 			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 2' })
@@ -213,8 +213,8 @@ describe('tier control on Practice', () => {
 
 	it('shows no notice when the reload did introduce new cards', async () => {
 		remainingIntroBudgetMock.mockReturnValueOnce(10).mockReturnValue(10);
-		const { default: PracticePage } = await import('./practice/+page.svelte');
-		render(PracticePage);
+		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
+		render(TierSettings);
 		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
 		// The budget drops across the reload that introduces.
 		remainingIntroBudgetMock.mockReset().mockReturnValueOnce(10).mockReturnValue(0);
@@ -235,8 +235,8 @@ describe('tier control on Practice', () => {
 
 	it('says plainly that the tier starts tomorrow when today\'s intake is spent', async () => {
 		remainingIntroBudgetMock.mockReturnValue(0);
-		const { default: PracticePage } = await import('./practice/+page.svelte');
-		render(PracticePage);
+		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
+		render(TierSettings);
 		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
 		await fireEvent.click(
 			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 4' })

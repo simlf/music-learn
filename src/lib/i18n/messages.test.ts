@@ -19,6 +19,7 @@ import { learn } from './messages/learn';
 import { improvise } from './messages/improvise';
 import { book } from './messages/book';
 import { homework } from './messages/homework';
+import { today } from './messages/today';
 import { setLocale, t } from './locale.svelte';
 
 /**
@@ -44,9 +45,7 @@ describe('en/fr message parity (I18N-02)', () => {
 
 	it('t() returns the correct French nav label after setLocale("fr")', () => {
 		setLocale('fr');
-		// nav.practice, not the retired nav.drills: /drills is a 308 redirect and
-		// its label key was removed with the rest of the pre-consolidation nav.
-		expect(t('nav.practice')).toBe('Pratiquer');
+		expect(t('nav.today')).toBe("Aujourd'hui");
 	});
 });
 
@@ -79,7 +78,8 @@ describe('domain dictionary key collisions (I18N-02)', () => {
 		['learn', learn.en],
 		['improvise', improvise.en],
 		['book', book.en],
-		['homework', homework.en]
+		['homework', homework.en],
+		['today', today.en]
 	];
 
 	it('has no key defined by more than one domain dictionary', () => {

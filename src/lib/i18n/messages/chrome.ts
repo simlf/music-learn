@@ -52,10 +52,14 @@ import type { LocaleDict } from './index';
  */
 export const chrome = {
 	en: {
-		'nav.lookup': 'Lookup',
-		'nav.progress': 'Progress',
-		'nav.practice': 'Practice',
-		'nav.learn': 'Learn',
+		'nav.today': 'Today',
+		'nav.tunes': 'Tunes',
+		'nav.book': 'Book',
+		'nav.aria.main': 'Main',
+		'nav.find.placeholder': 'Find a chord',
+		'nav.find.aria': 'Find a chord',
+		'nav.settings': 'Settings',
+		'nav.settings.aria': 'Open settings',
 		brand: 'MUSIC LEARN',
 		'locale.aria.group': 'Language',
 		'locale.aria.en': 'EN, English',
@@ -77,10 +81,14 @@ export const chrome = {
 		'midi.aria.retry': 'retry connecting'
 	},
 	fr: {
-		'nav.lookup': 'Rechercher',
-		'nav.progress': 'Progrès',
-		'nav.practice': 'Pratiquer',
-		'nav.learn': 'Apprendre',
+		'nav.today': "Aujourd'hui",
+		'nav.tunes': 'Morceaux',
+		'nav.book': 'Livre',
+		'nav.aria.main': 'Principale',
+		'nav.find.placeholder': 'Trouver un accord',
+		'nav.find.aria': 'Trouver un accord',
+		'nav.settings': 'Réglages',
+		'nav.settings.aria': 'Ouvrir les réglages',
 		brand: 'MUSIC LEARN',
 		'locale.aria.group': 'Langue',
 		'locale.aria.en': 'EN, anglais',
