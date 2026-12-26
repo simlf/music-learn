@@ -191,8 +191,6 @@ describe('tier control in settings', () => {
 		await tick();
 	}
 
-	// Source: review finding: changing the level must not spend the day's intake, because Today
-	// plans the stand tune's phrase first and phraseRound needs that order.
 	// Moved from the Stats block's tests: every tier is offered, mastery gates who reaches one.
 	it('offers all six tiers, every one enabled', async () => {
 		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
@@ -204,6 +202,8 @@ describe('tier control in settings', () => {
 		}
 	});
 
+	// Source: review finding: changing the level must not spend the day's intake, because Today
+	// plans the stand tune's phrase first and phraseRound needs that order.
 	it('never introduces cards itself, whatever the budget', async () => {
 		remainingIntroBudgetMock.mockReturnValue(10);
 		await pickTier(3);
