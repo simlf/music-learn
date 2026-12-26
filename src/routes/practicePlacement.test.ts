@@ -193,6 +193,17 @@ describe('tier control in settings', () => {
 
 	// Source: review finding: changing the level must not spend the day's intake, because Today
 	// plans the stand tune's phrase first and phraseRound needs that order.
+	// Moved from the Stats block's tests: every tier is offered, mastery gates who reaches one.
+	it('offers all six tiers, every one enabled', async () => {
+		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
+		render(TierSettings);
+		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
+		const control = screen.getByTestId('practice-tier-control');
+		for (const tier of [1, 2, 3, 4, 5, 6]) {
+			expect(within(control).getByRole('button', { name: `Set tier ${tier}` })).toBeEnabled();
+		}
+	});
+
 	it('never introduces cards itself, whatever the budget', async () => {
 		remainingIntroBudgetMock.mockReturnValue(10);
 		await pickTier(3);

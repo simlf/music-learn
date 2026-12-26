@@ -21,10 +21,7 @@
 		type DangerCard
 	} from '$lib/practice/confidenceLog';
 	import { factById } from '$lib/srs/facts';
-	import { chooseStartTier, getLevelState } from '$lib/practice/levelState';
-	import { markTierSeen } from '$lib/practice/tierPath';
 	import { localStreak, practicedOn } from '$lib/practice/practiceDays';
-	import { TIERS, type TierId } from '$lib/practice/tiers';
 	import { getCachedStats, getCachedStreak, setCachedStats, setCachedStreak } from '$lib/practice/statsCache';
 	import PracticeItemRow from '$lib/components/PracticeItemRow.svelte';
 	import AccuracyTable from '$lib/components/AccuracyTable.svelte';
@@ -214,15 +211,8 @@
 	// ---- Practice settings (Track B): device-local, independent of the
 	// stats fetch state machine above, so they render in every page state.
 
-	let levelState = $state(getLevelState());
 	let sound = $state(soundEnabled());
 	let studyMode = $state(studyModeEnabled());
-
-	/** Manual tier override (R3): no confirmation friction, always available. */
-	function selectTier(tier: TierId): void {
-		levelState = chooseStartTier(tier);
-		markTierSeen(tier);
-	}
 
 	function toggleSound(): void {
 		sound = !sound;
@@ -429,29 +419,7 @@
 <div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="practice-settings">
 	<h2 class="text-heading font-bold">{t('progress.settings.heading')}</h2>
 
-	<p class="text-label mt-4 font-mono uppercase" data-testid="current-tier-line">
-		{t('progress.settings.tierPrefix')} {levelState.currentTier}: {t(
-			`progress.tier.${levelState.currentTier}.name`
-		).toUpperCase()}
-	</p>
-	<p class="text-body mt-2">
-		{t('progress.settings.tierBlurb')}
-	</p>
-	<div class="mt-4 flex flex-wrap gap-2">
-		{#each TIERS as tier (tier.id)}
-			<Button
-				type="button"
-				variant={tier.id === levelState.currentTier ? 'primary' : 'ghost'}
-				disabled={!tier.available}
-				aria-label={t('progress.settings.setTierAria').replace('{N}', String(tier.id))}
-				onclick={() => selectTier(tier.id)}
-			>
-				{tier.id}
-			</Button>
-		{/each}
-	</div>
-
-	<div class="mt-6">
+	<div class="mt-4">
 		<p class="text-label font-mono uppercase">{t('progress.settings.sound.label')}</p>
 		<div class="mt-2">
 			<Button

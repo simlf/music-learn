@@ -32,24 +32,8 @@ vi.mock('$lib/api/client', () => ({
 	setApiToken: (token: string) => setApiTokenMock(token)
 }));
 
-// Practice settings (Track B): stateful level mock so the tier override flow
-// updates the display, plus the audio contract's sound toggle and the
+// Practice settings (Track B): the audio contract's sound toggle and the
 // Drill-these seeding handoff.
-let currentTier = 1;
-const setCurrentTierMock = vi.fn((tier: number) => {
-	currentTier = tier;
-	return { currentTier, unlockedTiers: [1, 2, 3, 4].filter((id) => id <= tier) };
-});
-const chooseStartTierMock = vi.fn((tier: number) => setCurrentTierMock(tier));
-vi.mock('$lib/practice/levelState', () => ({
-	getLevelState: () => ({
-		currentTier,
-		unlockedTiers: [1, 2, 3, 4].filter((id) => id <= currentTier)
-	}),
-	setCurrentTier: (tier: number) => setCurrentTierMock(tier),
-	chooseStartTier: (tier: number) => chooseStartTierMock(tier)
-}));
-
 let soundOn = true;
 const setSoundEnabledMock = vi.fn((enabled: boolean) => {
 	soundOn = enabled;
@@ -89,7 +73,6 @@ beforeEach(() => {
 	// cases or a seeded streak leaks into the next one.
 	localStorage.removeItem(PRACTICE_DAYS_KEY);
 	storedToken = '';
-	currentTier = 1;
 	soundOn = true;
 	studyModeOn = false;
 	fetchStatsMock.mockReset();
@@ -97,7 +80,6 @@ beforeEach(() => {
 	fetchStreakMock.mockResolvedValue({ streak: 0, practicedToday: false });
 	getApiTokenMock.mockClear();
 	setApiTokenMock.mockClear();
-	setCurrentTierMock.mockClear();
 	setSoundEnabledMock.mockClear();
 	setStudyModeEnabledMock.mockClear();
 	setDrillSeedsMock.mockClear();
@@ -340,31 +322,17 @@ describe('practice settings section (Track B)', () => {
 		storedToken = '';
 		render(ProgressPage);
 
-		const settings = screen.getByTestId('practice-settings');
-		expect(settings).toBeInTheDocument();
-		expect(within(settings).getByTestId('current-tier-line')).toHaveTextContent(
-			'TIER 1: WHITE-KEY TRIADS'
-		);
+		expect(screen.getByTestId('practice-settings')).toBeInTheDocument();
 	});
 
-	it('offers all 6 tiers, every one enabled (n1-tier-unlock: mastery gates who reaches a tier, not this switch)', () => {
+	// Source: the captain's answer to the review question on two level pickers: Level in
+	// settings is the one home for the tier, so the Stats block carries no tier control.
+	it('carries no tier control: the Level section is the one picker', () => {
 		render(ProgressPage);
 
 		const settings = screen.getByTestId('practice-settings');
-		for (const tier of [1, 2, 3, 4, 5, 6]) {
-			expect(within(settings).getByRole('button', { name: `Set tier ${tier}` })).toBeEnabled();
-		}
-	});
-
-	it('manual tier override applies immediately and updates the display', async () => {
-		render(ProgressPage);
-
-		await fireEvent.click(screen.getByRole('button', { name: 'Set tier 3' }));
-
-		expect(chooseStartTierMock).toHaveBeenCalledWith(3);
-		expect(screen.getByTestId('current-tier-line')).toHaveTextContent(
-			'TIER 3: THE BIG THREE SEVENTHS'
-		);
+		expect(within(settings).queryByTestId('current-tier-line')).not.toBeInTheDocument();
+		expect(within(settings).queryByRole('button', { name: /^Set tier/ })).not.toBeInTheDocument();
 	});
 
 	it('the sound toggle reflects the audio contract state and flips it', async () => {

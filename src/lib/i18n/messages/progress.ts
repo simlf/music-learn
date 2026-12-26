@@ -89,8 +89,6 @@ export const progress = {
 		// Practice Settings card.
 		'progress.settings.heading': 'Practice Settings',
 		'progress.settings.tierPrefix': 'TIER',
-		'progress.settings.tierBlurb':
-			'Your tier decides which chords come next. It moves up on its own once four in five of the chords here have come back to you on two separate days. Setting it yourself is fine too.',
 		'progress.settings.setTierAria': 'Set tier {N}',
 
 		'progress.settings.sound.label': 'SOUND',
@@ -182,8 +180,6 @@ export const progress = {
 
 		'progress.settings.heading': 'Réglages de pratique',
 		'progress.settings.tierPrefix': 'NIVEAU',
-		'progress.settings.tierBlurb':
-			"Votre niveau décide des accords qui arrivent ensuite. Il monte tout seul dès que quatre accords sur cinq d'ici vous reviennent sur deux jours différents. Le régler vous-même ne pose aucun souci.",
 		'progress.settings.setTierAria': 'Définir le niveau {N}',
 
 		'progress.settings.sound.label': 'SON',
