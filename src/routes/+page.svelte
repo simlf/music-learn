@@ -173,7 +173,7 @@
 			{/key}
 		</div>
 	{:else if view === 'loading'}
-		<p class="px-2 py-8 sm:px-8" data-testid="today-loading">{t('recall.state.loading')}</p>
+		<p class="px-2 py-8 sm:px-8" data-testid="today-loading">{t('today.loading')}</p>
 	{:else if view === 'error'}
 		<div class="px-2 py-8 sm:px-8" data-testid="today-error">
 			<p class="text-body">{t('practice.error.body')}</p>

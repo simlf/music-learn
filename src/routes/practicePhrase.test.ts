@@ -6,7 +6,7 @@ import type { CardRecord } from '$lib/srs/deck';
 import { saveSong } from '$lib/practice/songs';
 import { SONG_PRESETS, songFromPreset } from '$lib/practice/presets';
 import { Rating } from '$lib/srs/scheduler';
-import { DAILY_TARGET } from '$lib/practice/dailySession';
+import { DAILY_TARGET, recordDailyAnswer } from '$lib/practice/dailySession';
 
 /**
  * Goal part 4 of the tune-first plan: /practice runs a phrase-led round. The tune on
@@ -272,7 +272,8 @@ describe('starting from Today (?go)', () => {
 	});
 
 	// Today's button reads "Keep going" once the day's round is done and opens ?go=extra.
-	it('?go=extra also skips the pre-start card and drops into a round', async () => {
+	it('?go=extra on a spent day skips the pre-start card and drops into an extra round', async () => {
+		for (let i = 0; i < DAILY_TARGET; i++) recordDailyAnswer({ correct: true });
 		window.history.replaceState({}, '', '/practice?go=extra');
 		render(PracticePage);
 		expect(await screen.findByTestId('practice-chord-drill')).toBeInTheDocument();

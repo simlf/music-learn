@@ -24,7 +24,7 @@ test('a fresh install reaches the first question in two taps after placement', a
 test('Today shows the chart and keeps one Play button in reach', async ({ page }) => {
 	await skipPlacement(page);
 	await page.goto('/');
-	await page.getByTestId('today-shelf-tune').first().click();
+	await page.getByTestId('today-shelf-tune').filter({ hasText: 'Blue Bossa' }).click();
 
 	await expect(page.getByTestId('tune-chart')).toBeVisible();
 	await expect(page.getByTestId('today-ink-count')).toContainText('bars in ink');
@@ -32,11 +32,12 @@ test('Today shows the chart and keeps one Play button in reach', async ({ page }
 	await expect(play).toHaveText(/Play bars \d+ to \d+/);
 	await expect(page.getByTestId('today-homework')).toHaveAttribute('href', '/homework');
 
-	// The first shelf tune is All of Me, whose preset id hashes to the blue palette
-	// entry (worked out by hand in today.test.ts); an ink or default-coloured fill fails.
+	// Blue Bossa's preset id hashes to the brown palette entry (worked out by hand in
+	// today.test.ts), which differs from the root default (blue), so a Today that stops
+	// setting its tune colour, or an ink fill, fails.
 	const { fill, tune } = await play.evaluate((el) => {
 		const probe = document.createElement('span');
-		probe.style.backgroundColor = 'var(--color-tune-blue)';
+		probe.style.backgroundColor = 'var(--color-tune-brown)';
 		el.parentElement!.appendChild(probe);
 		const tune = getComputedStyle(probe).backgroundColor;
 		probe.remove();

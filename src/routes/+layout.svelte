@@ -250,9 +250,10 @@
 		aria-label={t('nav.settings.aria')}
 		data-testid="settings-button"
 	>
-		<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
-			<circle cx="12" cy="12" r="3" />
-			<path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+		<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+			<path d="M3 6h14M3 14h14" />
+			<circle cx="7" cy="6" r="2" fill="var(--color-paper)" />
+			<circle cx="13" cy="14" r="2" fill="var(--color-paper)" />
 		</svg>
 	</Button>
 </nav>
