@@ -38,8 +38,8 @@ describe('static/manifest.webmanifest installability preconditions', () => {
 	 * nothing gets practiced. It now points at /practice. scope stays "/" so
 	 * every route still runs inside the installed app.
 	 */
-	it('launches into /practice, with a scope of "/" that still covers every route', () => {
-		expect(manifest.start_url).toBe('/practice');
+	it('launches into Today at /, with a scope of "/" that still covers every route', () => {
+		expect(manifest.start_url).toBe('/');
 		expect(manifest.scope).toBe('/');
 	});
 
@@ -82,16 +82,14 @@ describe('static/manifest.webmanifest launch shortcuts (B6)', () => {
 		expect(shortcuts.length).toBeGreaterThanOrEqual(2);
 	});
 
-	it('includes a Practice shortcut pointing at /practice', () => {
-		const practice = shortcuts.find((shortcut) => shortcut.url === '/practice');
-		expect(practice).toBeDefined();
-		expect(practice?.name).toBe('Practice');
+	it('includes a Today shortcut pointing at /', () => {
+		const today = shortcuts.find((shortcut) => shortcut.url === '/');
+		expect(today?.name).toBe('Today');
 	});
 
-	it('includes a chord-lookup shortcut pointing at /', () => {
-		const lookup = shortcuts.find((shortcut) => shortcut.url === '/');
-		expect(lookup).toBeDefined();
-		expect(lookup?.name).toBe('Look up a chord');
+	it('includes Tunes and Settings shortcuts', () => {
+		expect(shortcuts.find((shortcut) => shortcut.url === '/tunes')?.name).toBe('Tunes');
+		expect(shortcuts.find((shortcut) => shortcut.url === '/settings')?.name).toBe('Settings');
 	});
 
 	it('gives every shortcut a name and an in-scope url', () => {
