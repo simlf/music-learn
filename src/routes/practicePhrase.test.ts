@@ -225,12 +225,12 @@ describe('the round-done chart', () => {
 		return { ...makeDueCard(factId, 'chord-formula', 'see-play'), masteryDayCount: 99 };
 	}
 
-	it('marks only the bars whose chord reached ink, and leaves the others in pencil', async () => {
-		// Cm7 is known after the round; Fm7 (say, answered after Show me) is not.
+	it('marks only bars that turned to ink in the round, not ones already in ink', async () => {
+		// Fm7 was already in ink before the round and Cm7 turns to ink during it.
 		getAllCardsMock.mockImplementation(async () =>
 			recordGradeMock.mock.calls.length >= 2
-				? [makeUnrelatedCard(), masteredCard('chord-formula:Cm7')]
-				: [makeUnrelatedCard()]
+				? [makeUnrelatedCard(), masteredCard('chord-formula:Cm7'), masteredCard('chord-formula:Fm7')]
+				: [makeUnrelatedCard(), masteredCard('chord-formula:Fm7')]
 		);
 		await playToTheEnd();
 
