@@ -78,13 +78,18 @@ test('the sheet closes on navigation and gives focus back to the chord that open
 	await page.mouse.click(sheet!.x + 4, sheet!.y + sheet!.height - 4);
 	await expect(page.getByTestId('lookup-sheet')).toBeVisible();
 
-	await page.goBack();
-	await expect(page.getByTestId('lookup-sheet')).toHaveCount(0);
-
-	await page.goto('/');
-	await page.getByTestId('chart-chord').first().click();
 	await page.keyboard.press('Escape');
 	await expect(page.getByTestId('chart-chord').first()).toBeFocused();
+
+	// A back gesture is client-side navigation (the sheet lives in the layout), so it must close it.
+	await page.getByRole('link', { name: 'Tunes' }).last().click();
+	await expect(page).toHaveURL(/\/tunes$/);
+	await page.getByTestId('find-chord').fill('Dm7');
+	await page.keyboard.press('Enter');
+	await expect(page.getByTestId('lookup-sheet')).toBeVisible();
+	await page.evaluate(() => history.back());
+	await expect(page).toHaveURL(/\/$/);
+	await expect(page.getByTestId('lookup-sheet')).toHaveCount(0);
 });
 
 test('the header field opens Lookup and the settings button reaches settings', async ({ page }) => {
