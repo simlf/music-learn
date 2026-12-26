@@ -298,7 +298,7 @@
 	.masthead__find-input {
 		width: 100%;
 		min-height: 44px;
-		padding: 0 12px;
+		padding: 0 8px;
 		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 	}
