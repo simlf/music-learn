@@ -289,8 +289,9 @@
 
 	/**
 	 * Y1 consolidation (single introduction point): `/practice` is now the
-	 * ONE surface that calls `introduceNewCards` - it is the PWA `start_url`,
-	 * carries the due badge, and owns the bounded daily session, so it is the
+	 * ONE surface that calls `introduceNewCards` - it runs the bounded
+	 * daily session (Today, the PWA `start_url`, only starts it and carries the
+	 * due badge), so it is the
 	 * surface that decides when new material enters the deck. This used to
 	 * duplicate `/practice`'s own daily intro-budget + due-backlog gate
 	 * (DUPLICATED POLICY, ON PURPOSE FOR NOW - the comment that used to sit

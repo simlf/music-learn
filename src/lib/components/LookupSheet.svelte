@@ -31,7 +31,7 @@
 	});
 
 	function onDialogClick(event: MouseEvent): void {
-		// A click on the ::backdrop lands on the dialog element itself.
+		// With no padding on the dialog, only a ::backdrop tap lands on the element itself.
 		if (event.target === dialog) closeLookup();
 	}
 </script>
@@ -46,6 +46,7 @@
 		onclose={closeLookup}
 		onclick={onDialogClick}
 	>
+		<div class="sheet-body">
 		<div class="sheet-head">
 			<h2 class="text-heading font-bold">{t('home.title')}</h2>
 			<Button type="button" variant="ghost" onclick={closeLookup}>{t('today.sheet.close')}</Button>
@@ -53,6 +54,7 @@
 		{#key open.opened}
 			<LookupPanel initialSymbol={open.symbol} onLeave={closeLookup} />
 		{/key}
+		</div>
 	</dialog>
 {/if}
 
@@ -64,8 +66,7 @@
 		max-width: none;
 		max-height: 92vh;
 		overflow-y: auto;
-		/* 8px sides: the inline keyboard's eight white keys must each stay 44px wide at 375px. */
-		padding: 12px 8px calc(24px + env(safe-area-inset-bottom));
+		padding: 0;
 		border: 0;
 		border-top: 1px solid var(--color-ink);
 		color: var(--color-ink);
@@ -79,8 +80,19 @@
 		.sheet {
 			margin: auto;
 			width: min(44rem, 100%);
-			padding-inline: 16px;
 			border: 1px solid var(--color-ink);
+		}
+	}
+
+	/* Padding lives here, not on the dialog, so a tap on it is never read as a backdrop tap.
+	   8px sides: the inline keyboard's eight white keys must each stay 44px wide at 375px. */
+	.sheet-body {
+		padding: 12px 8px calc(24px + env(safe-area-inset-bottom));
+	}
+
+	@media (min-width: 640px) {
+		.sheet-body {
+			padding-inline: 16px;
 		}
 	}
 

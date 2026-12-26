@@ -1331,6 +1331,9 @@
 		<div
 			class="border-ink bg-paper-bright stamp mt-8 border-2 px-2 py-6 sm:px-6"
 			data-testid="session-end-card"
+			style:--color-tune={chartSong !== null && !isPlaythrough
+				? tuneColour(chartSong.presetId ?? chartSong.id)
+				: undefined}
 		>
 			<p class="text-label font-mono uppercase">{t('drills.end.roundComplete')}</p>
 			<p class="text-display mt-2 font-mono font-bold">
@@ -1360,11 +1363,7 @@
 				{/if}
 			{/if}
 			{#if chartSong !== null && !isPlaythrough}
-				<div
-					class="mt-6"
-					data-testid="practice-end-chart"
-					style:--color-tune={tuneColour(chartSong.presetId ?? chartSong.id)}
-				>
+				<div class="mt-6" data-testid="practice-end-chart">
 					<p class="font-display text-heading">{chartSong.name}</p>
 					<p class="text-body text-muted mb-3" data-testid="practice-end-chart-line">
 						{endInked.size === 0

@@ -47,9 +47,9 @@ vi.mock('$app/state', () => ({
 	page: { url: new URL('http://localhost/') }
 }));
 
-// afterNavigate is stubbed as a no-op: the Lookup page registers a callback
-// through it to decide whether its input autofocuses (B6), and a factory mock
-// must expose every export the components under test import.
+// afterNavigate is stubbed as a no-op: LookupSheet in the layout registers a
+// callback through it to close on navigation, and a factory mock must expose
+// every export the components under test import.
 vi.mock('$app/navigation', () => ({
 	goto: vi.fn(() => Promise.resolve()),
 	afterNavigate: vi.fn()

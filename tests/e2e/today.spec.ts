@@ -32,12 +32,11 @@ test('Today shows the chart and keeps one Play button in reach', async ({ page }
 	await expect(play).toHaveText(/Play bars \d+ to \d+/);
 	await expect(page.getByTestId('today-homework')).toHaveAttribute('href', '/homework');
 
-	// The tune colour as the button itself resolves it: a probe beside the
-	// button reads --color-tune through the same cascade, so an ink or
-	// default-coloured fill fails.
+	// The first shelf tune is All of Me, whose preset id hashes to the blue palette
+	// entry (worked out by hand in today.test.ts); an ink or default-coloured fill fails.
 	const { fill, tune } = await play.evaluate((el) => {
 		const probe = document.createElement('span');
-		probe.style.backgroundColor = 'var(--color-tune)';
+		probe.style.backgroundColor = 'var(--color-tune-blue)';
 		el.parentElement!.appendChild(probe);
 		const tune = getComputedStyle(probe).backgroundColor;
 		probe.remove();
@@ -61,6 +60,31 @@ test('a chord in the chart opens Lookup as a sheet, and Escape closes it', async
 	await expect(page.getByTestId('chord-result')).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(page.getByTestId('lookup-sheet')).toHaveCount(0);
+});
+
+test('the sheet closes on navigation and gives focus back to the chord that opened it', async ({
+	page
+}) => {
+	await skipPlacement(page);
+	await page.goto('/tunes');
+	await page.goto('/');
+	await page.getByTestId('today-shelf-tune').first().click();
+	const chord = page.getByTestId('chart-chord').first();
+	await chord.click();
+	await expect(page.getByTestId('lookup-sheet')).toBeVisible();
+
+	// A tap on the sheet's own padding or heading is not a backdrop tap.
+	const sheet = await page.getByTestId('lookup-sheet').boundingBox();
+	await page.mouse.click(sheet!.x + 4, sheet!.y + sheet!.height - 4);
+	await expect(page.getByTestId('lookup-sheet')).toBeVisible();
+
+	await page.goBack();
+	await expect(page.getByTestId('lookup-sheet')).toHaveCount(0);
+
+	await page.goto('/');
+	await page.getByTestId('chart-chord').first().click();
+	await page.keyboard.press('Escape');
+	await expect(page.getByTestId('chart-chord').first()).toBeFocused();
 });
 
 test('the header field opens Lookup and the settings button reaches settings', async ({ page }) => {

@@ -33,10 +33,9 @@ describe('static/manifest.webmanifest installability preconditions', () => {
 	});
 
 	/**
-	 * B6: start_url used to be "/", the Lookup tool (a chord-symbol text box),
-	 * so every cold launch of the installed app opened the one screen where
-	 * nothing gets practiced. It now points at /practice. scope stays "/" so
-	 * every route still runs inside the installed app.
+	 * start_url is "/", which is Today: the tune on the stand and the one
+	 * button that starts the round. (It was "/" for Lookup, then /practice.)
+	 * scope stays "/" so every route still runs inside the installed app.
 	 */
 	it('launches into Today at /, with a scope of "/" that still covers every route', () => {
 		expect(manifest.start_url).toBe('/');
@@ -62,10 +61,9 @@ describe('static/manifest.webmanifest installability preconditions', () => {
 });
 
 /**
- * B6: home-screen icon long-press shortcuts. With start_url on /practice, the
- * Lookup tool needs a one-tap route back that is not "launch the app, then
- * navigate", since Lookup is the thing you reach for with sheet music in front
- * of you.
+ * B6: home-screen icon long-press shortcuts. With start_url on Today, the
+ * other places need a one-tap route that is not "launch the app, then
+ * navigate".
  */
 describe('static/manifest.webmanifest launch shortcuts (B6)', () => {
 	interface Shortcut {

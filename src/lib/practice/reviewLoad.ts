@@ -22,8 +22,8 @@ import { DUE_BACKLOG_GATE_FACTS, backlogFactCount } from './practiceQueue';
  * to read, one place to test.
  *
  * `/practice` is now the ONE place that calls `introduceNewCards`
- * (Y1-CONSOLIDATION): it is the PWA `start_url`, carries the due badge, and
- * owns the bounded daily session, so it is the surface that should decide
+ * (Y1-CONSOLIDATION): it runs the bounded daily session (Today, the PWA
+ * `start_url`, only starts it and carries the due badge), so it is the surface that should decide
  * when new material enters the deck. `RecallSession` still reads and grades
  * the same deck (self-grading buttons, confidence dots, and the hint-ladder
  * ear flow are all preserved), it just never introduces - see

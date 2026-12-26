@@ -247,9 +247,12 @@ describe('the round-done chart', () => {
 	it('draws the tune in the colour Today gives it', async () => {
 		getAllCardsMock.mockResolvedValue([makeUnrelatedCard()]);
 		await playToTheEnd();
-		const chart = await screen.findByTestId('practice-end-chart');
-		// blue-bossa-cm hashes to the brown entry (worked out by hand in today.test.ts).
-		expect(chart.getAttribute('style')).toContain('--color-tune: var(--color-tune-brown)');
+		await screen.findByTestId('practice-end-chart');
+		// blue-bossa-cm hashes to the brown entry (worked out by hand in today.test.ts); the card, not
+		// just the chart, wears it so the primary button fills with it too.
+		expect(screen.getByTestId('session-end-card').getAttribute('style')).toContain(
+			'--color-tune: var(--color-tune-brown)'
+		);
 	});
 });
 
@@ -263,6 +266,14 @@ describe('starting from Today (?go)', () => {
 
 	it('?go=1 goes straight to the first phrase question', async () => {
 		window.history.replaceState({}, '', '/practice?go=1');
+		render(PracticePage);
+		expect(await screen.findByTestId('practice-chord-drill')).toBeInTheDocument();
+		expect(screen.queryByTestId('practice-pre-start')).not.toBeInTheDocument();
+	});
+
+	// Today's button reads "Keep going" once the day's round is done and opens ?go=extra.
+	it('?go=extra also skips the pre-start card and drops into a round', async () => {
+		window.history.replaceState({}, '', '/practice?go=extra');
 		render(PracticePage);
 		expect(await screen.findByTestId('practice-chord-drill')).toBeInTheDocument();
 		expect(screen.queryByTestId('practice-pre-start')).not.toBeInTheDocument();

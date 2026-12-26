@@ -851,6 +851,23 @@ for (const locale of ['en', 'fr']) {
 	});
 }
 
+for (const width of [360, 375]) {
+	test.describe(`masthead, phone ${width}px`, () => {
+		test.use({ viewport: { width, height: 800 } });
+
+		// Brand, Find a chord field and the icon Settings button share one 44px row.
+		test('stays one row and the Settings button is 44px square', async ({ page }) => {
+			await skipPlacement(page);
+			await page.goto('/');
+			const masthead = await page.getByTestId('masthead').boundingBox();
+			expect(masthead!.height).toBeLessThanOrEqual(FINGERTIP_PX + 8 * 2 + 2);
+			const settings = await page.getByTestId('settings-button').boundingBox();
+			expect(settings!.width).toBeGreaterThanOrEqual(FINGERTIP_PX);
+			expect(settings!.height).toBeGreaterThanOrEqual(FINGERTIP_PX);
+		});
+	});
+}
+
 for (const width of [768, 1280, 1440]) {
 	test.describe(`masthead links, ${width}px`, () => {
 		test.use({ viewport: { width, height: 900 } });
