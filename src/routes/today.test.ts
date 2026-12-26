@@ -95,7 +95,7 @@ describe('the tune on the stand', () => {
 
 		expect(await screen.findByTestId('today-title')).toHaveTextContent('Blue Bossa');
 		expect(screen.getByTestId('today-ink-count')).toHaveTextContent('0 of 16 bars in ink');
-		expect(screen.getByTestId('today-marks')).toHaveTextContent('Bossa nova · Kenny Dorham');
+		expect(screen.getByTestId('today-marks')).toHaveTextContent('Bossa nova Kenny Dorham');
 		expect(screen.getAllByTestId('chart-bar')).toHaveLength(16);
 		expect(screen.getAllByTestId('chart-section').map((el) => el.textContent?.trim())).toEqual(['A', 'B']);
 		// The chart is cut into rows of four bars.

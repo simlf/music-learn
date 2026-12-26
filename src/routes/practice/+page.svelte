@@ -63,6 +63,7 @@
 	import { inkForBars, type BarInk } from '$lib/practice/ink';
 	import { songBars, type Bar } from '$lib/practice/songBars';
 	import { listSongs, type Song } from '$lib/practice/songs';
+	import { tuneColour } from '$lib/ui/tuneColour';
 	import { openLookup } from '$lib/ui/lookupSheet.svelte';
 	import ChallengeCards from '$lib/components/ChallengeCards.svelte';
 	import SprintChallenge from '$lib/components/SprintChallenge.svelte';
@@ -1359,7 +1360,11 @@
 				{/if}
 			{/if}
 			{#if chartSong !== null && !isPlaythrough}
-				<div class="mt-6" data-testid="practice-end-chart">
+				<div
+					class="mt-6"
+					data-testid="practice-end-chart"
+					style:--color-tune={tuneColour(chartSong.presetId ?? chartSong.id)}
+				>
 					<p class="font-display text-heading">{chartSong.name}</p>
 					<p class="text-body text-muted mb-3" data-testid="practice-end-chart-line">
 						{endInked.size === 0

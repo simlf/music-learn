@@ -1,71 +1,83 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
+	import Button from './Button.svelte';
 	import LookupPanel from './LookupPanel.svelte';
 	import { closeLookup, lookupSheet } from '$lib/ui/lookupSheet.svelte';
 	import { t } from '$lib/i18n/locale.svelte';
 
 	/**
-	 * The Lookup sheet: the whole Lookup panel over the current page. Escape,
-	 * the backdrop and the Close button all dismiss it, and the page beneath
-	 * keeps its place. The panel is re-mounted per open so a new chord always
-	 * starts from a clean field.
+	 * The Lookup sheet: the whole Lookup panel over the current page, in a
+	 * native modal <dialog>, which traps focus, makes the page behind inert and
+	 * closes on Escape. The backdrop and the Close button dismiss it too, as
+	 * does any navigation (a back gesture must not leave it over the new page),
+	 * and focus returns to whatever opened it. The panel is re-mounted per open
+	 * so a new chord always starts from a clean field.
 	 */
 	const open = $derived(lookupSheet());
 
-	onMount(() => {
-		const onKey = (event: KeyboardEvent) => {
-			if (event.key === 'Escape' && lookupSheet() !== null) closeLookup();
-		};
-		document.addEventListener('keydown', onKey);
-		return () => document.removeEventListener('keydown', onKey);
+	let dialog = $state<HTMLDialogElement | null>(null);
+	let opener: HTMLElement | null = null;
+
+	afterNavigate(() => closeLookup());
+
+	$effect(() => {
+		if (open && dialog && !dialog.open) {
+			opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+			dialog.showModal();
+		} else if (!open && opener) {
+			opener.focus();
+			opener = null;
+		}
 	});
+
+	function onDialogClick(event: MouseEvent): void {
+		// A click on the ::backdrop lands on the dialog element itself.
+		if (event.target === dialog) closeLookup();
+	}
 </script>
 
 {#if open}
-	<div class="sheet-backdrop" data-testid="lookup-backdrop" role="presentation" onclick={closeLookup}></div>
-	<div
+	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+	<dialog
+		bind:this={dialog}
 		class="sheet bg-paper text-ink"
-		role="dialog"
-		aria-modal="true"
 		aria-label={t('home.title')}
 		data-testid="lookup-sheet"
+		onclose={closeLookup}
+		onclick={onDialogClick}
 	>
 		<div class="sheet-head">
 			<h2 class="text-heading font-bold">{t('home.title')}</h2>
-			<button type="button" class="sheet-close" onclick={closeLookup}>{t('today.sheet.close')}</button>
+			<Button type="button" variant="ghost" onclick={closeLookup}>{t('today.sheet.close')}</Button>
 		</div>
 		{#key open.opened}
 			<LookupPanel initialSymbol={open.symbol} onLeave={closeLookup} />
 		{/key}
-	</div>
+	</dialog>
 {/if}
 
 <style>
-	.sheet-backdrop {
-		position: fixed;
-		inset: 0;
-		z-index: 60;
-		background: rgb(12 12 12 / 0.45);
-	}
-
 	.sheet {
-		position: fixed;
-		z-index: 61;
-		left: 0;
-		right: 0;
-		bottom: 0;
+		inset: 0;
+		margin: auto 0 0 0;
+		width: 100%;
+		max-width: none;
 		max-height: 92vh;
 		overflow-y: auto;
 		padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
+		border: 0;
 		border-top: 1px solid var(--color-ink);
+		color: var(--color-ink);
+	}
+
+	.sheet::backdrop {
+		background: rgb(12 12 12 / 0.45);
 	}
 
 	@media (min-width: 640px) {
 		.sheet {
-			left: 50%;
-			right: auto;
+			margin: auto;
 			width: min(44rem, 100%);
-			transform: translateX(-50%);
 			border: 1px solid var(--color-ink);
 		}
 	}
@@ -76,15 +88,5 @@
 		justify-content: space-between;
 		gap: 8px;
 		margin-bottom: 8px;
-	}
-
-	.sheet-close {
-		min-height: 44px;
-		min-width: 44px;
-		padding: 0 12px;
-		border: 1px solid var(--color-ink);
-		background: transparent;
-		font-weight: 700;
-		cursor: pointer;
 	}
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Button from '$lib/components/Button.svelte';
 	import { onMount } from 'svelte';
 	import '../app.css';
 	import { page } from '$app/state';
@@ -243,14 +244,14 @@
 			data-testid="find-chord"
 		/>
 	</form>
-	<a
+	<Button
 		href="/settings"
-		class="masthead__settings"
+		variant="ghost"
 		aria-label={t('nav.settings.aria')}
 		data-testid="settings-button"
 	>
 		{t('nav.settings')}
-	</a>
+	</Button>
 </nav>
 
 <nav class="bottom-tab-bar sm:hidden" data-testid="bottom-tab-bar">
@@ -296,18 +297,6 @@
 		padding: 0 12px;
 		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
-	}
-
-	.masthead__settings {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		min-width: 44px;
-		padding: 0 12px;
-		border: 1px solid var(--color-ink);
-		color: var(--color-ink);
-		font-weight: 700;
-		text-decoration: none;
 	}
 
 	.masthead__link {

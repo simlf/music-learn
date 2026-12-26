@@ -32,16 +32,23 @@ test('Today shows the chart and keeps one Play button in reach', async ({ page }
 	await expect(play).toHaveText(/Play bars \d+ to \d+/);
 	await expect(page.getByTestId('today-homework')).toHaveAttribute('href', '/homework');
 
-	const fill = await play.evaluate((el) => getComputedStyle(el).backgroundColor);
-	const tune = await page.evaluate(() =>
-		getComputedStyle(document.documentElement).getPropertyValue('--color-tune').trim()
-	);
-	expect(tune, 'the page sets a tune colour').not.toBe('');
-	expect(fill).not.toBe('rgba(0, 0, 0, 0)');
+	// The tune colour as the button itself resolves it: a probe beside the
+	// button reads --color-tune through the same cascade, so an ink or
+	// default-coloured fill fails.
+	const { fill, tune } = await play.evaluate((el) => {
+		const probe = document.createElement('span');
+		probe.style.backgroundColor = 'var(--color-tune)';
+		el.parentElement!.appendChild(probe);
+		const tune = getComputedStyle(probe).backgroundColor;
+		probe.remove();
+		return { fill: getComputedStyle(el).backgroundColor, tune };
+	});
+	expect(fill, 'the Play button is filled with the tune colour').toBe(tune);
 
 	const box = await play.boundingBox();
 	expect(box!.height, 'Play button height').toBeGreaterThanOrEqual(44);
-	expect(box!.y + box!.height, 'Play button stays inside the viewport').toBeLessThanOrEqual(PHONE.height);
+	const tabBar = await page.getByTestId('bottom-tab-bar').boundingBox();
+	expect(box!.y + box!.height, 'Play button clears the tab bar').toBeLessThanOrEqual(tabBar!.y);
 });
 
 test('a chord in the chart opens Lookup as a sheet, and Escape closes it', async ({ page }) => {

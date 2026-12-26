@@ -5,6 +5,7 @@ import { SONG_PRESETS, songFromPreset } from '$lib/practice/presets';
 import { songBars } from '$lib/practice/songBars';
 import { consumeSongPlaythrough } from '$lib/practice/songPlaythrough';
 import { consumeCompSongSeed } from '$lib/practice/compSongSeed';
+import { standSong } from '$lib/practice/phraseState';
 
 /**
  * The per-song "Play through" (Phase 40, PLAY-01) and "Play over it"
@@ -17,6 +18,11 @@ import { consumeCompSongSeed } from '$lib/practice/compSongSeed';
 const gotoMock = vi.fn();
 vi.mock('$app/navigation', () => ({
 	goto: (...args: unknown[]) => gotoMock(...args)
+}));
+
+const getAllCardsMock = vi.fn();
+vi.mock('$lib/srs/deck', () => ({
+	getAllCards: (...args: unknown[]) => getAllCardsMock(...args)
 }));
 
 const { default: SongManager } = await import('./SongManager.svelte');
@@ -36,6 +42,7 @@ function song(overrides: Partial<Song> = {}): Song {
 beforeEach(() => {
 	localStorage.clear();
 	gotoMock.mockReset();
+	getAllCardsMock.mockReset().mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -121,5 +128,42 @@ describe('SongManager editing a saved preset tune', () => {
 		const [saved] = listSongs();
 		expect(saved.chordSymbols).toHaveLength(15);
 		expect(songBars(saved)).toHaveLength(15);
+	});
+});
+
+// Source: the approved tune-first plan: Tunes lists tunes with ink counts and puts one on the stand.
+describe('Tunes: ink count and the stand', () => {
+	it('counts the bars in ink for each tune from the deck', async () => {
+		saveSong(song({ chordSymbols: ['Cm7', 'Fm7', 'Bb7', 'Cm7'] }));
+		getAllCardsMock.mockResolvedValue([
+			{ factId: 'chord-formula:Cm7', masteryDayCount: 99 }
+		]);
+		render(SongManager);
+
+		expect(await screen.findByTestId('song-ink-count')).toHaveTextContent('2 of 4 bars in ink');
+	});
+
+	it('shows no ink count when the deck cannot be read, and keeps the list', async () => {
+		saveSong(song());
+		getAllCardsMock.mockRejectedValue(new Error('no deck'));
+		render(SongManager);
+
+		expect(await screen.findByTestId('song-row')).toBeInTheDocument();
+		expect(screen.queryByTestId('song-ink-count')).not.toBeInTheDocument();
+	});
+
+	it('puts a tune on the stand and remembers it', async () => {
+		saveSong(song({ id: 'a', name: 'Blue Bossa' }));
+		saveSong(song({ id: 'b', name: 'Summertime', createdAt: '2026-07-15T00:00:00.000Z' }));
+		render(SongManager);
+
+		const second = screen.getAllByTestId('song-row').find((row) => row.textContent?.includes('Summertime'))!;
+		const stand = within(second).getByTestId('song-stand');
+		expect(stand).toHaveAttribute('aria-pressed', 'false');
+		await fireEvent.click(stand);
+
+		expect(stand).toHaveAttribute('aria-pressed', 'true');
+		expect(stand).toHaveTextContent('On the stand');
+		expect(standSong(listSongs())?.id).toBe('b');
 	});
 });

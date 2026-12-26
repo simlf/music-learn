@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { nextTune, shelfForLevel } from './today';
-import { tuneColour, TUNE_COLOURS } from '$lib/ui/tuneColour';
+import { tuneColour } from '$lib/ui/tuneColour';
 import type { Song } from './songs';
 
 /**
@@ -42,8 +42,12 @@ describe('the next tune', () => {
 });
 
 describe('the tune colour', () => {
-	it('gives the same tune the same palette entry every time', () => {
-		expect(tuneColour('Blue Bossa')).toBe(tuneColour('Blue Bossa'));
-		expect(TUNE_COLOURS.map((c) => `var(${c})`)).toContain(tuneColour('Summertime'));
+	// Expected entries worked out by hand from the key's 31-multiplier hash mod 5,
+	// so a changed hash or palette order fails here.
+	it('gives each preset its own fixed palette entry', () => {
+		expect(tuneColour('blue-bossa-cm')).toBe('var(--color-tune-brown)');
+		expect(tuneColour('autumn-leaves-gm')).toBe('var(--color-tune-plum)');
+		expect(tuneColour('summertime-am')).toBe('var(--color-tune-petrol)');
+		expect(tuneColour('all-of-me-c')).toBe('var(--color-tune-blue)');
 	});
 });

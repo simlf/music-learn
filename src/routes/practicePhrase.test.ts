@@ -203,3 +203,74 @@ describe('a phrase-led round on /practice', () => {
 		expect(consumeIntroBudgetMock).not.toHaveBeenCalled();
 	});
 });
+
+// Source: the approved tune-first plan: the round-done screen shows the chart with newly inked
+// bars marked, and a chord that never reached mastery stays in pencil.
+describe('the round-done chart', () => {
+	beforeEach(() => {
+		saveSong(songFromPreset(SONG_PRESETS.find((p) => p.presetId === 'blue-bossa-cm')!));
+		// No reviews due: the round is the phrase alone, so two answers end it.
+		getDueCardsMock.mockResolvedValue([]);
+	});
+
+	async function playToTheEnd(): Promise<void> {
+		render(PracticePage);
+		await screen.findByTestId('practice-pre-start');
+		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
+		await pressKeys(CM7_KEYS);
+		await pressKeys(FM7_KEYS);
+	}
+
+	function masteredCard(factId: string): CardRecord {
+		return { ...makeDueCard(factId, 'chord-formula', 'see-play'), masteryDayCount: 99 };
+	}
+
+	it('marks only the bars whose chord reached ink, and leaves the others in pencil', async () => {
+		// Cm7 is known after the round; Fm7 (say, answered after Show me) is not.
+		getAllCardsMock.mockImplementation(async () =>
+			recordGradeMock.mock.calls.length >= 2
+				? [makeUnrelatedCard(), masteredCard('chord-formula:Cm7')]
+				: [makeUnrelatedCard()]
+		);
+		await playToTheEnd();
+
+		const chart = await screen.findByTestId('practice-end-chart');
+		const bars = Array.from(chart.querySelectorAll('[data-testid="chart-bar"]'));
+		const newBars = bars.filter((bar) => bar.hasAttribute('data-new'));
+		expect(newBars.length).toBeGreaterThan(0);
+		for (const bar of newBars) expect(bar.textContent).toContain('Cm7');
+		for (const bar of bars.filter((b) => b.textContent?.includes('Fm7'))) {
+			expect(bar.hasAttribute('data-new')).toBe(false);
+		}
+	});
+
+	it('draws the tune in the colour Today gives it', async () => {
+		getAllCardsMock.mockResolvedValue([makeUnrelatedCard()]);
+		await playToTheEnd();
+		const chart = await screen.findByTestId('practice-end-chart');
+		// blue-bossa-cm hashes to the brown entry (worked out by hand in today.test.ts).
+		expect(chart.getAttribute('style')).toContain('--color-tune: var(--color-tune-brown)');
+	});
+});
+
+// Source: the approved plan: Today's one button starts the round without the pre-start card.
+describe('starting from Today (?go)', () => {
+	beforeEach(() => {
+		saveSong(songFromPreset(SONG_PRESETS.find((p) => p.presetId === 'blue-bossa-cm')!));
+		getDueCardsMock.mockResolvedValue(twelveDueIntervals());
+	});
+	afterEach(() => window.history.replaceState({}, '', '/'));
+
+	it('?go=1 goes straight to the first phrase question', async () => {
+		window.history.replaceState({}, '', '/practice?go=1');
+		render(PracticePage);
+		expect(await screen.findByTestId('practice-chord-drill')).toBeInTheDocument();
+		expect(screen.queryByTestId('practice-pre-start')).not.toBeInTheDocument();
+	});
+
+	it('without ?go the pre-start card waits for Start practice', async () => {
+		render(PracticePage);
+		expect(await screen.findByTestId('practice-pre-start')).toBeInTheDocument();
+		expect(screen.queryByTestId('practice-chord-drill')).not.toBeInTheDocument();
+	});
+});

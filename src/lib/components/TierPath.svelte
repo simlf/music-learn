@@ -18,11 +18,9 @@
 	interface Props {
 		path: TierPath;
 		currentTier: TierId;
-		/** The tier that just opened, for the one-time unlock moment; null otherwise. */
-		unlocked?: TierId | null;
 	}
 
-	let { path, currentTier, unlocked = null }: Props = $props();
+	let { path, currentTier }: Props = $props();
 
 	function stateLabel(state: TierPath['stops'][number]['state']): string {
 		if (state === 'reached') return t('practice.path.state.reached');
@@ -68,12 +66,6 @@
 	<p class="text-label text-muted mt-1 font-mono uppercase" data-testid="tier-path-known">
 		{knownLine}
 	</p>
-
-	{#if unlocked !== null}
-		<p class="unlock stamp text-body mt-4 font-bold" data-testid="tier-path-unlocked">
-			{t('practice.path.unlocked').replace('{NAME}', t(`progress.tier.${unlocked}.name`))}
-		</p>
-	{/if}
 </div>
 
 <style>
@@ -144,14 +136,5 @@
 		height: 100%;
 		background-color: var(--color-vermilion);
 		transition: width 400ms ease-out;
-	}
-
-	.unlock {
-		border-left: 4px solid var(--color-vermilion);
-		padding-left: var(--spacing-sm);
-	}
-
-	.stamp {
-		animation: stamp-in 240ms ease-out;
 	}
 </style>

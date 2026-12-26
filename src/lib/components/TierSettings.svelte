@@ -3,17 +3,16 @@
 	import Button from './Button.svelte';
 	import TierPath from './TierPath.svelte';
 	import { chooseStartTier, getLevelState } from '$lib/practice/levelState';
-	import { loadDueWithIntroduction } from '$lib/practice/reviewLoad';
+	import { introAllowance } from '$lib/practice/reviewLoad';
 	import { availableTierIds, type TierId } from '$lib/practice/tiers';
 	import { markTierSeen, tierPath, type TierPath as TierPathData } from '$lib/practice/tierPath';
-	import { remainingIntroBudget, trickleSpentToday } from '$lib/srs/introBudget';
-	import { getAllCards } from '$lib/srs/deck';
+		import { getAllCards, getDueCards } from '$lib/srs/deck';
 	import { t } from '$lib/i18n/locale.svelte';
 
 	/**
 	 * The tier ladder and its Change control, which used to sit on Practice's
 	 * pre-start card and now live in settings. Changing the tier applies at
-	 * once with no confirmation; the round is re-planned the next time Today
+	 * once with no confirmation; the round is planned the next time Today
 	 * starts one.
 	 */
 
@@ -37,16 +36,12 @@
 	async function changeTier(tier: TierId): Promise<void> {
 		chooseStartTier(tier);
 		markTierSeen(tier);
-		const budgetBefore = remainingIntroBudget(new Date());
-		await loadDueWithIntroduction();
-		// Only when the reload introduced nothing AND today's intake is spent
-		// (budget used up, or an over-backlog deck whose daily trickle is
-		// used). A tier with nothing left to teach, with budget remaining,
-		// says nothing: tomorrow would not change it.
+		// No intake here: Today plans the stand tune's phrase first, and that
+		// phrase's new chords come ahead of the level's order within the same
+		// daily intake. The notice only says whether today's intake is spent.
 		const now = new Date();
-		const remaining = remainingIntroBudget(now);
 		notice =
-			remaining === budgetBefore && (remaining <= 0 || trickleSpentToday(now))
+			introAllowance(await getDueCards(now), now).facts <= 0
 				? t('practice.tier.startsTomorrow')
 				: null;
 		await refreshPath();

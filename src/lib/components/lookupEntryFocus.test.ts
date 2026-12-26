@@ -1,12 +1,9 @@
 import { render, screen, cleanup } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { shouldAutofocusLookup } from '$lib/lookup/entryFocus';
 
 /**
  * Lookup opens as a sheet the user asked for (the header's Find a chord field,
  * or a chord in a chart), so its field takes focus when no chord came with it.
- * `shouldAutofocusLookup` is the earlier cold-entry rule (B6), kept as a pure
- * helper for any page that still opens Lookup by navigation.
  */
 
 vi.mock('$app/navigation', () => ({
@@ -28,19 +25,6 @@ beforeEach(() => {
 
 afterEach(() => {
 	cleanup();
-});
-
-describe('shouldAutofocusLookup', () => {
-	it('refuses focus for a cold entry (navigation type "enter")', () => {
-		expect(shouldAutofocusLookup('enter')).toBe(false);
-	});
-
-	it('allows focus for every in-app navigation type', () => {
-		expect(shouldAutofocusLookup('link')).toBe(true);
-		expect(shouldAutofocusLookup('goto')).toBe(true);
-		expect(shouldAutofocusLookup('popstate')).toBe(true);
-		expect(shouldAutofocusLookup('form')).toBe(true);
-	});
 });
 
 describe('Lookup panel focus (sheet)', () => {

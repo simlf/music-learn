@@ -201,8 +201,9 @@
 							onclick={() => void pick(entry)}
 						>
 							<span class="font-display shelf-name">{entry.preset.name}</span>
-							<span class="text-body text-muted">
-								{entry.preset.style ?? ''}{entry.preset.style && entry.preset.composer ? ' · ' : ''}{entry.preset.composer ?? ''}
+							<span class="text-body text-muted marks">
+								{#if entry.preset.style}<span>{entry.preset.style}</span>{/if}
+								{#if entry.preset.composer}<span>{entry.preset.composer}</span>{/if}
 							</span>
 							<span class="text-body font-bold" data-testid="today-shelf-fit">
 								{t('today.shelf.fit')
@@ -224,8 +225,9 @@
 					.replace('{M}', String(today.bars.length))}
 			</p>
 			{#if today.song.style || today.song.composer}
-				<p class="text-body" data-testid="today-marks">
-					{today.song.style ?? ''}{today.song.style && today.song.composer ? ' · ' : ''}{today.song.composer ?? ''}
+				<p class="text-body marks" data-testid="today-marks">
+					{#if today.song.style}<span>{today.song.style}</span>{/if}
+					{#if today.song.composer}<span>{today.song.composer}</span>{/if}
 				</p>
 			{/if}
 		</header>
@@ -292,6 +294,12 @@
 </main>
 
 <style>
+	.marks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 12px;
+	}
+
 	.tune-head {
 		background: var(--color-tune);
 		color: var(--color-on-tune);
