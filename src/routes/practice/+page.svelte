@@ -1413,39 +1413,41 @@
 			{/if}
 
 			<div class="mt-6 flex flex-wrap gap-2">
-				<Button href="/" variant={seedableMisses.length > 0 || waiting > 0 ? 'ghost' : 'primary'} data-testid="practice-end-done">
+				<Button
+					href="/"
+					variant={seedableMisses.length > 0 || waiting > 0 || isPlaythrough ? 'ghost' : 'primary'}
+					data-testid="practice-end-done"
+				>
 					{t('today.end.done')}
 				</Button>
-				{#if seedableMisses.length > 0 || waiting > 0 || isPlaythrough}
-					{#if seedableMisses.length > 0}
-						<Button
-							type="button"
-							variant="primary"
-							onclick={() => void fixMisses(seedableMisses)}
-						>
-							{seedableMisses.length === 1
-								? t('practice.end.fixThis')
-								: t('practice.end.fixThese').replace('{N}', String(seedableMisses.length))}
-						</Button>
-					{/if}
-					{#if waiting > 0}
-						<Button
-							type="button"
-							variant={seedableMisses.length > 0 ? 'ghost' : 'primary'}
-							onclick={() => void keepGoing()}
-						>
-							{t('practice.cta.keepGoing')}
-						</Button>
-					{/if}
-					{#if isPlaythrough}
-						<Button
-							type="button"
-							variant={seedableMisses.length > 0 ? 'ghost' : 'primary'}
-							onclick={() => void keepGoing()}
-						>
-							{t('practice.playthrough.continueCta')}
-						</Button>
-					{/if}
+				{#if seedableMisses.length > 0}
+					<Button
+						type="button"
+						variant="primary"
+						onclick={() => void fixMisses(seedableMisses)}
+					>
+						{seedableMisses.length === 1
+							? t('practice.end.fixThis')
+							: t('practice.end.fixThese').replace('{N}', String(seedableMisses.length))}
+					</Button>
+				{/if}
+				{#if waiting > 0}
+					<Button
+						type="button"
+						variant={seedableMisses.length > 0 ? 'ghost' : 'primary'}
+						onclick={() => void keepGoing()}
+					>
+						{t('practice.cta.keepGoing')}
+					</Button>
+				{/if}
+				{#if isPlaythrough}
+					<Button
+						type="button"
+						variant={seedableMisses.length > 0 ? 'ghost' : 'primary'}
+						onclick={() => void keepGoing()}
+					>
+						{t('practice.playthrough.continueCta')}
+					</Button>
 				{/if}
 			</div>
 		</div>
