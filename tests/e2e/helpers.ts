@@ -183,6 +183,8 @@ export type SeedMode = 'formula' | 'formula-build' | 'see-play' | 'hear-name';
 export interface SeedCard {
 	factId: string;
 	mode: SeedMode;
+	/** Days of correct recall; defaults to 3, above the ink threshold. */
+	masteryDayCount?: number;
 }
 
 /**
@@ -252,7 +254,7 @@ export async function seedDeck(page: Page, cards: SeedCard[]): Promise<void> {
 				lapses: 0,
 				state: STATE_REVIEW,
 				lastRating: 3,
-				masteryDayCount: 3
+				masteryDayCount: card.masteryDayCount ?? 3
 			}))
 		}
 	);
