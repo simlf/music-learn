@@ -153,3 +153,22 @@ test('a tune put on the stand from Tunes is the one Today shows', async ({ page 
 	await page.getByRole('link', { name: 'Today' }).first().click();
 	await expect(page.getByTestId('today-title')).toContainText('Autumn Leaves');
 });
+
+test('deleting the tune on the stand leaves Today on the first active tune', async ({ page }) => {
+	await skipPlacement(page);
+	await page.goto('/');
+	await page.getByTestId('today-shelf-tune').filter({ hasText: 'Blue Bossa' }).click();
+	await expect(page.getByTestId('today-title')).toBeVisible();
+
+	await page.goto('/tunes');
+	await page.getByTestId('preset-card').filter({ hasText: 'Autumn Leaves' }).first().click();
+	const autumn = page.getByTestId('song-row').filter({ hasText: 'Autumn Leaves' });
+	await autumn.getByTestId('song-stand').click();
+	await autumn.getByTestId('song-open').click();
+	await page.getByTestId('delete-song').click();
+	await page.getByTestId('confirm-delete').click();
+	await expect(page.getByTestId('song-row')).toHaveCount(1);
+
+	await page.getByRole('link', { name: 'Today' }).first().click();
+	await expect(page.getByTestId('today-title')).toHaveText('Blue Bossa');
+});
