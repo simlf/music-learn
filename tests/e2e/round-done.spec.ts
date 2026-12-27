@@ -83,7 +83,7 @@ for (const [name, viewport] of [
 	['phone', PHONE],
 	['laptop', DESKTOP]
 ] as const) {
-	test(`${name}: the round-done card inks the right answer's bars and keeps the Show me bar in pencil`, async ({ page }, testInfo) => {
+	test(`${name}: the round-done card inks the right answer's bars and keeps the wrong answer's bars in pencil`, async ({ page }, testInfo) => {
 		test.setTimeout(240_000);
 		await page.setViewportSize(viewport);
 		await skipPlacement(page);
@@ -114,7 +114,7 @@ for (const [name, viewport] of [
 		for (const index of [2, 3]) {
 			await expect(
 				chart.locator(`[data-testid="chart-bar"][data-bar="${index}"]`),
-				`bar ${index} answered after Show me stays pencil`
+				`bar ${index} answered wrong stays pencil`
 			).toHaveAttribute('data-ink', 'pencil');
 		}
 

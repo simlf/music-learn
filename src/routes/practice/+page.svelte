@@ -1362,6 +1362,15 @@
 					</p>
 				{/if}
 			{/if}
+			{#if endStreakLine}
+				<p
+					class="text-label mt-2 font-mono uppercase"
+					data-testid="practice-end-card-day-streak"
+				>
+					{endStreakLine}
+				</p>
+			{/if}
+
 			{#if chartSong !== null && !isPlaythrough}
 				<div class="mt-6" data-testid="practice-end-chart">
 					<p class="font-display text-heading">{chartSong.name}</p>
@@ -1381,15 +1390,6 @@
 					/>
 				</div>
 			{/if}
-			{#if endStreakLine}
-				<p
-					class="text-label mt-2 font-mono uppercase"
-					data-testid="practice-end-card-day-streak"
-				>
-					{endStreakLine}
-				</p>
-			{/if}
-
 			{#if missed.length > 0}
 				<p class="text-body mt-6">{t('drills.end.worthAnotherLook')}</p>
 				<div class="mt-2 flex flex-wrap gap-2" data-testid="practice-end-card-misses">
@@ -1416,9 +1416,7 @@
 				<Button href="/" variant={seedableMisses.length > 0 || waiting > 0 ? 'ghost' : 'primary'} data-testid="practice-end-done">
 					{t('today.end.done')}
 				</Button>
-			</div>
-			{#if seedableMisses.length > 0 || waiting > 0 || isPlaythrough}
-				<div class="mt-2 flex flex-wrap gap-2">
+				{#if seedableMisses.length > 0 || waiting > 0 || isPlaythrough}
 					{#if seedableMisses.length > 0}
 						<Button
 							type="button"
@@ -1448,8 +1446,8 @@
 							{t('practice.playthrough.continueCta')}
 						</Button>
 					{/if}
-				</div>
-			{/if}
+				{/if}
+			</div>
 		</div>
 	{/if}
 
