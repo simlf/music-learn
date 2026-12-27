@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PHONE, skipPlacement } from './helpers';
+import { PHONE, seedDeck, skipPlacement } from './helpers';
 
 /**
  * Today is the web root and the installed app's start_url: a fresh install
@@ -112,4 +112,44 @@ test('old routes still land on their new home', async ({ page }) => {
 	await expect(page).toHaveURL(/\/tunes$/);
 	await page.goto('/progress');
 	await expect(page).toHaveURL(/\/settings$/);
+});
+
+// Chords of Blue Bossa; seedDeck writes mature cards with masteryDayCount 3, above the ink threshold.
+const BLUE_BOSSA_CHORDS = ['Cm7', 'Fm7', 'Dm7b5', 'G7', 'Ebm7', 'Ab7', 'Dbmaj7'];
+
+test('a tune with every bar in ink offers the whole tune and the next tune', async ({ page }) => {
+	await skipPlacement(page);
+	await page.goto('/');
+	await page.getByTestId('today-shelf-tune').filter({ hasText: 'Blue Bossa' }).click();
+	await expect(page.getByTestId('today-title')).toBeVisible();
+	await seedDeck(
+		page,
+		BLUE_BOSSA_CHORDS.map((symbol) => ({ factId: `chord-formula:${symbol}`, mode: 'see-play' as const }))
+	);
+	await page.reload();
+
+	await expect(page.getByTestId('today-ink-count')).toContainText('16 of 16');
+	await expect(page.getByTestId('today-complete')).toBeVisible();
+	await expect(page.getByTestId('today-whole')).toBeVisible();
+	await expect(page.getByTestId('today-play')).toHaveCount(0);
+	await expect(page.getByTestId('today-next')).toBeVisible();
+});
+
+test('a tune put on the stand from Tunes is the one Today shows', async ({ page }) => {
+	await skipPlacement(page);
+	await page.goto('/');
+	await page.getByTestId('today-shelf-tune').filter({ hasText: 'Blue Bossa' }).click();
+	await expect(page.getByTestId('today-title')).toHaveText('Blue Bossa');
+
+	await page.goto('/tunes');
+	await page.getByTestId('preset-card').filter({ hasText: 'Autumn Leaves' }).first().click();
+	const rows = page.getByTestId('song-row');
+	await expect(rows).toHaveCount(2);
+	await expect(rows.first().getByTestId('song-ink-count')).toContainText('bars in ink');
+	const autumn = rows.filter({ hasText: 'Autumn Leaves' });
+	await autumn.getByTestId('song-stand').click();
+	await expect(autumn.getByTestId('song-stand')).toHaveAttribute('aria-pressed', 'true');
+
+	await page.getByRole('link', { name: 'Today' }).first().click();
+	await expect(page.getByTestId('today-title')).toContainText('Autumn Leaves');
 });
