@@ -430,7 +430,7 @@ describe('lookup page French locale (I18N-02)', () => {
 		setLocale('fr');
 		renderPage();
 
-		expect(screen.getByPlaceholderText('Tapez un accord : Cm7, F♯ø7, B♭maj7...')).toBeInTheDocument();
+		expect(screen.getByPlaceholderText('Tape un accord : Cm7, F♯ø7, B♭maj7...')).toBeInTheDocument();
 
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Cm7' } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Voir' }));

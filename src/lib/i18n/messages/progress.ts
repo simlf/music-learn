@@ -192,7 +192,7 @@ export const progress = {
 		'progress.settings.studyMode.off': 'Mode étude désactivé',
 		'progress.settings.studyMode.aria': "Activer ou désactiver le mode étude",
 
-		'progress.streakBadge.compactCount': '{N} jours de suite',
+		'progress.streakBadge.compactCount': 'Série : {N}',
 
 		'progress.tier.1.name': 'Triades aux touches blanches',
 		'progress.tier.1.blurb':

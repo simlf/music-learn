@@ -5,6 +5,7 @@
 	 * a scroll gesture (mid-song speed tool). Renders nothing when there is
 	 * no history yet, per the mobile-portrait above-the-fold budget.
 	 */
+	import { chordText } from '$lib/theory/chord';
 	import Button from './Button.svelte';
 	import { t } from '$lib/i18n/locale.svelte';
 
@@ -36,7 +37,7 @@
 				aria-label={chipAriaLabel(symbol)}
 				onclick={() => onselect(symbol)}
 			>
-				<span class="font-chord text-label">{symbol}</span>
+				<span class="font-chord text-label">{chordText(symbol)}</span>
 			</Button>
 		{/each}
 	</div>

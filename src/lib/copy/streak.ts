@@ -23,16 +23,16 @@ import { currentLocale } from '$lib/i18n/locale.svelte';
 
 /** Streak is active and today has already been practiced. */
 export const activePracticedToday: string[] = [
-	'{N} days running. Bravo.',
-	'{N} days in a row. Done for today.',
-	'{N} days in a row. Today is counted.'
+	'Streak: {N}. Bravo.',
+	'Today counts. Streak: {N}.',
+	'{N} in a row, today included.'
 ];
 
 /** Streak is active but today has not been practiced yet: a gentle nudge, never guilt. */
 export const activeNudge: string[] = [
-	'{N} days and counting. Play something today to keep it alive.',
+	'Streak: {N}. Play something today to keep it alive.',
 	'{N} in a row so far. A few minutes today keeps it going.',
-	"{N} days strong. Don't let today be the gap."
+	"Streak: {N}. Don't let today be the gap."
 ];
 
 /** Streak is at zero, whether a first-ever visit or a lapsed streak: identical copy either way. */
@@ -44,16 +44,16 @@ export const zeroStreak: string[] = [
 
 /** Fr parallel of activePracticedToday, same {N} placeholder, same count. */
 export const activePracticedTodayFr: string[] = [
-	'{N} jours de suite. Bravo.',
-	"{N} jours d'affilée. C'est fait pour aujourd'hui.",
-	'{N} jours de suite. La journée compte.'
+	'Série : {N}. Bravo.',
+	"Aujourd'hui compte. Série : {N}.",
+	"{N} d'affilée, aujourd'hui compris."
 ];
 
 /** Fr parallel of activeNudge: gentle nudge, never guilt. */
 export const activeNudgeFr: string[] = [
-	"{N} jours et ça continue. Joue un peu aujourd'hui pour garder la série.",
+	"Série : {N}. Joue un peu aujourd'hui pour la garder.",
 	"{N} d'affilée pour l'instant. Quelques minutes aujourd'hui suffisent.",
-	"{N} jours solides. Ne laisse pas aujourd'hui devenir le trou."
+	"Série : {N}. Ne laisse pas aujourd'hui devenir le trou."
 ];
 
 /** Fr parallel of zeroStreak: never mentions a count, never scolds. */

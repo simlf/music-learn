@@ -38,6 +38,8 @@ export interface TuneBar {
 
 export interface TuneExcerpt {
 	id: string;
+	/** The shelf preset of the same tune, whose id picks the colour the tune has everywhere else. */
+	presetId?: string;
 	/** Immune display value, never translated. */
 	title: string;
 	composer: string;
@@ -99,6 +101,7 @@ export const GUIDE_TONES_CHAPTER: ChapterDef = {
 	repertoire: [
 		{
 			id: 'blue-bossa',
+			presetId: 'blue-bossa-cm',
 			title: 'Blue Bossa',
 			composer: 'Kenny Dorham',
 			year: 1963,
@@ -145,6 +148,7 @@ export const SHELLS_CHAPTER: ChapterDef = {
 	repertoire: [
 		{
 			id: 'autumn-leaves',
+			presetId: 'autumn-leaves-gm',
 			title: 'Autumn Leaves',
 			composer: 'Joseph Kosma',
 			year: 1945,
@@ -198,6 +202,7 @@ export const CIRCLE_CHAPTER: ChapterDef = {
 	repertoire: [
 		{
 			id: 'fly-me-to-the-moon',
+			presetId: 'fly-me-to-the-moon-c',
 			title: 'Fly Me to the Moon',
 			composer: 'Bart Howard',
 			year: 1954,

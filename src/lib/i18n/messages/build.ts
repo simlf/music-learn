@@ -224,23 +224,23 @@ export const build = {
 		'build.mic.start': 'Commencer à écouter',
 		'build.mic.requesting': "Demande d'accès au microphone...",
 		'build.mic.stop': "Arrêter l'écoute",
-		'build.mic.statusWaiting': 'En écoute. Jouez la note suivante.',
+		'build.mic.statusWaiting': 'En écoute. Joue la note suivante.',
 		'build.mic.statusMissing': 'Pas encore. Il manque {NOTES}.',
 		'build.mic.statusExtra': 'Pas encore. En trop : {NOTE}.',
-		'build.mic.statusHolding': 'Presque. Tenez : {RUN} sur {STABILITY}.',
+		'build.mic.statusHolding': 'Presque. Tiens : {RUN} sur {STABILITY}.',
 		'build.mic.statusConfirmed': 'Entendu.',
 		'build.mic.statusMuted': "En pause pendant que l'application joue son propre son.",
 		'build.mic.hearingPrefix': 'Entendu :',
 		'build.mic.hearingNone': "rien pour l'instant",
 		'build.mic.unverifiableFifth':
-			'Le microphone ne distingue pas la quinte de la fondamentale. Jouez-la, puis touchez-la sur le clavier.',
+			'Le microphone ne distingue pas la quinte de la fondamentale. Joue-la, puis touche-la sur le clavier.',
 		'build.mic.unavailableUnsupported':
 			'La saisie au microphone nécessite un navigateur compatible, comme Chrome ou Firefox.',
 		'build.mic.unavailableInsecure':
 			'La saisie au microphone nécessite une connexion sécurisée : https, ou http://localhost en développement.',
 		'build.mic.unavailablePermissionDenied':
-			"L'accès au microphone a été refusé. Autorisez-le dans les réglages du site de votre navigateur pour l'utiliser.",
+			"L'accès au microphone a été refusé. Autorise-le dans les réglages du site de ton navigateur pour l'utiliser.",
 		'build.mic.unavailableNoDevice': 'Aucun microphone trouvé sur cet appareil.',
-		'build.mic.unavailableUnknown': "Le microphone n'a pas pu démarrer. Réessayez dans un instant."
+		'build.mic.unavailableUnknown': "Le microphone n'a pas pu démarrer. Réessaie dans un instant."
 	}
 } satisfies LocaleDict;

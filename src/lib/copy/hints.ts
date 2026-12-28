@@ -18,11 +18,11 @@ export const errorHints: string[] = [
  * translation).
  */
 export const errorHintsFr: string[] = [
-	'Aucun accord de ce nom. Essayez Cm7 ou F♯ø7.',
-	'Non reconnu. Essayez Cm7, C-7 ou B♭maj7.',
-	'Symbole inconnu. Essayez Cm7, G7 ou F♯ø7.',
-	'Pas de résultat. Essayez Fmaj7 ou Cm7.',
-	"Cet accord n'est pas répertorié. Essayez Cm7, C-7 ou G7."
+	'Aucun accord de ce nom. Essaie Cm7 ou F♯ø7.',
+	'Non reconnu. Essaie Cm7, C-7 ou B♭maj7.',
+	'Symbole inconnu. Essaie Cm7, G7 ou F♯ø7.',
+	'Pas de résultat. Essaie Fmaj7 ou Cm7.',
+	"Cet accord n'est pas répertorié. Essaie Cm7, C-7 ou G7."
 ];
 
 let lastIndex = -1;
@@ -79,9 +79,9 @@ export const suggestionHints: string[] = [
  * preserved verbatim for the caller's substitution step.
  */
 export const suggestionHintsFr: string[] = [
-	'Aucun résultat. Vouliez-vous dire {SYMBOL} ?',
-	"Cette écriture n'est pas répertoriée. Vouliez-vous dire {SYMBOL} ?",
-	'Presque. Vouliez-vous dire {SYMBOL} ?'
+	'Aucun résultat. Tu voulais dire {SYMBOL} ?',
+	"Cette écriture n'est pas répertoriée. Tu voulais dire {SYMBOL} ?",
+	'Presque. Tu voulais dire {SYMBOL} ?'
 ];
 
 let lastSuggestionIndex = -1;

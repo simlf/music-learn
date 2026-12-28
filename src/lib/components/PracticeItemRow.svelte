@@ -1,8 +1,9 @@
 <script lang="ts">
 	/**
 	 * One row in "Weakest Spots" and the full stats table (PROG-02): renders
-	 * a kind tag, the symbol (text-heading, sans, bold - not ChordGlyph,
-	 * which is display-sized and too heavy to repeat 5-20 times in a list),
+	 * a kind tag, the symbol (a chord in
+	 * the chart face at text size; ChordGlyph is display-sized and too heavy to
+	 * repeat 5-20 times in a list),
 	 * attempts, and accuracy%. Every row also renders an inline accuracy bar
 	 * (UX-1C) whose fill color IS the weak/strong signal (vermilion <50% /
 	 * mustard <70% / verdigris >=70%), replacing the former weak-only
@@ -19,6 +20,7 @@
 	 * parent owns seeding + navigation).
 	 */
 	import { t } from '$lib/i18n/locale.svelte';
+	import { chordText } from '$lib/theory/chord';
 	import Button from './Button.svelte';
 
 	interface PracticeItem {
@@ -52,7 +54,11 @@
 </script>
 
 <tr class="practice-row" class:practice-row--weak={isWeak} data-testid="practice-item-row">
-	<td class="practice-row__symbol text-heading font-bold">{item.item}</td>
+	<td
+		class="practice-row__symbol text-heading {item.kind === 'chord' ? 'font-chord' : 'font-bold'}"
+	>
+		{item.kind === 'chord' ? chordText(item.item) : item.item}
+	</td>
 	<td class="practice-row__kind text-label hidden sm:table-cell">{kindLabel}</td>
 	<td class="practice-row__attempts text-body">{item.attempts}</td>
 	<td

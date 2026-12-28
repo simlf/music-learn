@@ -242,10 +242,10 @@ describe('Progress + StreakBadge FR wiring (I18N-02)', () => {
 		expect(screen.getByText('Practice Settings')).toBeInTheDocument();
 	});
 
-	it('StreakBadge compact chip reads "{N} JOURS DE SUITE" under fr and "{N} DAY STREAK" under en (masthead + Progress hero shared component)', () => {
+	it('StreakBadge compact chip reads "Série : {N}" under fr and "{N} DAY STREAK" under en (masthead + Progress hero shared component)', () => {
 		flushSync(() => setLocale('fr'));
 		const { unmount } = render(StreakBadge, { count: 5, variant: 'compact' });
-		expect(screen.getByTestId('streak-badge')).toHaveTextContent('5 jours de suite');
+		expect(screen.getByTestId('streak-badge')).toHaveTextContent('Série : 5');
 		unmount();
 
 		flushSync(() => setLocale('en'));

@@ -11,6 +11,7 @@
 		studyModeEnabled
 	} from '$lib/audio/audio';
 	import { pickStreakLine } from '$lib/copy/streak';
+	import { chordText } from '$lib/theory/chord';
 	import { currentLocale, t } from '$lib/i18n/locale.svelte';
 	import { setDrillSeeds } from '$lib/practice/drillSeeds';
 	import {
@@ -96,7 +97,7 @@
 	function dangerCardLabel(card: DangerCard): string {
 		const fact = factById(card.factId);
 		if (!fact) return card.factId;
-		if (fact.factKind === 'chord-formula') return fact.symbol;
+		if (fact.factKind === 'chord-formula') return chordText(fact.symbol);
 		if (fact.factKind === 'interval-size') return fact.short;
 		return `${fact.tonic} ${fact.degree}`;
 	}

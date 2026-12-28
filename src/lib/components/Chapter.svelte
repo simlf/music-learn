@@ -90,7 +90,7 @@
 	<section class="block flex flex-col gap-4" data-testid="chapter-repertoire">
 		<p class="block-label text-label">3 · {t('book.block.repertoire')}</p>
 		{#each chapter.repertoire as tune (tune.id)}
-			<div class="tune border-ink bg-paper-bright flex flex-col gap-3 border px-4 py-4" style:--color-tune={tuneColour(tune.id)} data-testid="chapter-tune">
+			<div class="tune border-ink bg-paper-bright flex flex-col gap-3 border px-4 py-4" style:--color-tune={tuneColour(tune.presetId ?? tune.id)} data-testid="chapter-tune">
 				<div class="flex flex-col gap-1">
 					<h3 class="font-display tune-name">{tune.title}</h3>
 					<p class="text-label text-muted">
@@ -190,12 +190,6 @@
 
 	.tune {
 		border-top: 4px solid var(--color-tune);
-	}
-
-	.tune-name {
-		font-size: 1.25rem;
-		line-height: 1.05;
-		text-transform: uppercase;
 	}
 
 	.strip {

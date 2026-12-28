@@ -9,6 +9,19 @@ afterEach(() => {
 });
 
 describe('PracticeItemRow', () => {
+	// Review finding: stats print a stored chord symbol as a chart does, while drilling it still uses the stored one.
+	it('letters a stored flat chord symbol in the chart face and drills the stored symbol', () => {
+		const onDrill = vi.fn();
+		render(PracticeItemRow, {
+			item: { item: 'Ebm7', kind: 'chord', attempts: 5, accuracy: 0.4 },
+			onDrill
+		});
+
+		expect(screen.getByText('E♭m7')).toHaveClass('font-chord');
+		fireEvent.click(screen.getByRole('button'));
+		expect(onDrill).toHaveBeenCalledWith('Ebm7');
+	});
+
 	it('renders the symbol, kind tag, attempts, accuracy%, and the weak accent class when attempts >= 3 and accuracy < 0.7', () => {
 		render(PracticeItemRow, { item: { item: 'Cm7', kind: 'chord', attempts: 5, accuracy: 0.4 } });
 

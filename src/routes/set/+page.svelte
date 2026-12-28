@@ -112,7 +112,7 @@
 			</p>
 			<ol class="mt-4 flex flex-col gap-1" data-testid="set-list">
 				{#each tunes as tune (tune.id)}
-					<li class="font-display text-heading uppercase">{tune.name}</li>
+					<li class="font-display tune-name">{tune.name}</li>
 				{/each}
 			</ol>
 			<div class="mt-4 flex flex-wrap gap-2">

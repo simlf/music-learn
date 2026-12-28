@@ -81,7 +81,7 @@ export const home = {
 	},
 	fr: {
 		'home.title': "Recherche d'accord",
-		'home.input.placeholder': 'Tapez un accord : Cm7, F♯ø7, B♭maj7...',
+		'home.input.placeholder': 'Tape un accord : Cm7, F♯ø7, B♭maj7...',
 		'home.insert.sharp': 'Insérer un dièse',
 		'home.insert.flat': 'Insérer un bémol',
 		'home.action.stamp': 'Voir',
@@ -115,7 +115,7 @@ export const home = {
 		'home.disambig.chip-major-prefix': '',
 		'home.disambig.chip-major-suffix': ': majeur',
 		'home.slash.explain':
-			'La barre oblique indique que {BASS} est la note la plus basse : jouez {CHORD} en plaçant {BASS} en bas.',
+			'La barre oblique indique que {BASS} est la note la plus basse : joue {CHORD} en plaçant {BASS} en bas.',
 		'home.mic.label': 'Vérif micro',
 		'home.mic.heading': 'Vérifier au piano',
 		'home.mic.intro':

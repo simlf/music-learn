@@ -13,17 +13,17 @@ import { setLocale } from '$lib/i18n/locale.svelte';
 describe('streak copy pools', () => {
 	it('activePracticedToday has the exact UI-SPEC lines', () => {
 		expect(activePracticedToday).toEqual([
-			'{N} days running. Bravo.',
-			'{N} days in a row. Done for today.',
-			'{N} days in a row. Today is counted.'
+			'Streak: {N}. Bravo.',
+			'Today counts. Streak: {N}.',
+			'{N} in a row, today included.'
 		]);
 	});
 
 	it('activeNudge has the exact UI-SPEC lines', () => {
 		expect(activeNudge).toEqual([
-			'{N} days and counting. Play something today to keep it alive.',
+			'Streak: {N}. Play something today to keep it alive.',
 			'{N} in a row so far. A few minutes today keeps it going.',
-			"{N} days strong. Don't let today be the gap."
+			"Streak: {N}. Don't let today be the gap."
 		]);
 	});
 

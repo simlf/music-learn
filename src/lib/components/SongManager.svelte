@@ -595,12 +595,6 @@
 		border-top: 4px solid var(--color-tune);
 	}
 
-	.tune-name {
-		font-size: 1.25rem;
-		line-height: 1.05;
-		text-transform: uppercase;
-	}
-
 	.mark {
 		padding: 1px 8px;
 		border: 1px dashed var(--color-pencil);

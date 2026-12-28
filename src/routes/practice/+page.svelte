@@ -31,6 +31,7 @@
 	import { localDateString } from '$lib/api/progress';
 	import { localStreak, readPracticeDays, recordPracticeDay } from '$lib/practice/practiceDays';
 	import { pickStreakLine } from '$lib/copy/streak';
+	import { chordText } from '$lib/theory/chord';
 	import { getAllCards, recordGrade, type CardRecord, type Mode } from '$lib/srs/deck';
 	import { Rating, newCard } from '$lib/srs/scheduler';
 	import { factById } from '$lib/srs/facts';
@@ -1498,7 +1499,7 @@
 
 			{#if chartSong !== null && !isPlaythrough}
 				<div class="mt-6" data-testid="practice-end-chart">
-					<p class="font-display text-heading">{chartSong.name}</p>
+					<p class="font-display tune-name">{chartSong.name}</p>
 					{#if !passing}
 						<p class="text-body text-muted mb-1" data-testid="practice-end-chart-line">
 							{endInked.size === 0
@@ -1549,7 +1550,7 @@
 								aria-label={t('practice.end.fixChipAria').replace('{SYMBOL}', item)}
 								onclick={() => void fixMisses([item])}
 							>
-								{item}
+								{chordText(item)}
 							</button>
 						{:else}
 							<span class="font-chord">{item}</span>
