@@ -201,6 +201,8 @@ describe('the round-end band pass', () => {
 		await waitFor(() => expect(played).not.toBeNull());
 		const done = screen.getByTestId('practice-end-done');
 		expect(done).toBeTruthy();
+		// The page also stops the band at mount and before each start; only Done's own call counts.
+		stopMock.mockClear();
 		await fireEvent.click(done);
 		expect(stopMock).toHaveBeenCalled();
 		expect(screen.getByTestId('practice-end-count').textContent).toBe('6 of 16 bars in ink');
