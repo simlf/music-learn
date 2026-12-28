@@ -2,6 +2,7 @@ import { render, screen, fireEvent, within, cleanup } from '@testing-library/sve
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PracticeIntervalDrill from './PracticeIntervalDrill.svelte';
 import { setLocale } from '$lib/i18n/locale.svelte';
+import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * Component test for PracticeIntervalDrill (Phase 27 Plan 03): the
@@ -363,4 +364,10 @@ describe('PracticeIntervalDrill: confusion contrast on the wrong path', () => {
 			'Demi-tons : M2 = 2, m3 = 3.'
 		);
 	});
+});
+
+
+// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
+beforeEach(() => {
+	localStorage.setItem(PACE_KEY, 'step');
 });

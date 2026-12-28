@@ -30,9 +30,11 @@
 		layers: LayerKind[];
 		/** Fires exactly once, on the shownDepth 0->1 transition (the host uses it to cancel hear-name auto-advance). */
 		onOpen?: () => void;
+		/** Fires with the layer each tap reveals, so a host can tell which rungs were used. */
+		onReveal?: (layer: LayerKind) => void;
 	}
 
-	let { symbol, layers, onOpen }: Props = $props();
+	let { symbol, layers, onOpen, onReveal }: Props = $props();
 
 	/** tonal-style ASCII form of a letter, to slice the quality suffix off the symbol (RevealInsight precedent). */
 	function toAsciiAccidentals(letter: string): string {
@@ -92,7 +94,9 @@
 
 	function reveal() {
 		if (shownDepth === 0) onOpen?.();
+		const next = layers[shownDepth];
 		shownDepth = Math.min(shownDepth + 1, layers.length);
+		if (next !== undefined) onReveal?.(next);
 	}
 </script>
 

@@ -14,6 +14,7 @@
 	import IntervalChip from './IntervalChip.svelte';
 	import SongHook from './SongHook.svelte';
 	import Button from './Button.svelte';
+	import { getPace, scheduleFlowAdvance } from '$lib/practice/pace';
 	import { t, currentLocale } from '$lib/i18n/locale.svelte';
 
 	/**
@@ -182,6 +183,14 @@
 		reveal(gradeIntervalTap(question.root, letter, question.interval.semitones));
 	}
 
+	/** Flow pace, read once at mount: a right answer moves on by itself. */
+	const flow = untrack(() => getPace() === 'flow');
+
+	$effect(() => {
+		if (!flow || !answered || !correct) return;
+		return scheduleFlowAdvance(handleNext);
+	});
+
 	function handleNext(): void {
 		onComplete(correct);
 	}
@@ -332,7 +341,7 @@
 		</div>
 	{/if}
 
-	{#if answered}
+	{#if answered && !(flow && correct)}
 		<div class="mt-4">
 			<Button type="button" variant="primary" onclick={handleNext}>
 				{t('drills.button.next')}

@@ -10,6 +10,7 @@ import {
 	recordDailyAnswer
 } from '$lib/practice/dailySession';
 import { PRACTICE_DAYS_KEY } from '$lib/practice/practiceDays';
+import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * B2: an honest, closable end card. Before this the card said "ROUND
@@ -261,10 +262,11 @@ describe('B2: a round the day ledger cannot call done', () => {
 		await screen.findByTestId('practice-register');
 
 		// Simulate storage that stops recording (quota exceeded / blocked).
+		localStorage.clear();
+		localStorage.setItem(PACE_KEY, 'step');
 		const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
 			throw new Error('quota');
 		});
-		localStorage.clear();
 		try {
 			await playRoundToEnd();
 		} finally {
@@ -347,4 +349,10 @@ describe('B2: the streak lands on the card when it is earned', () => {
 		// The old, lapsed run is not resurrected.
 		expect(line.textContent).not.toContain('3');
 	});
+});
+
+
+// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
+beforeEach(() => {
+	localStorage.setItem(PACE_KEY, 'step');
 });

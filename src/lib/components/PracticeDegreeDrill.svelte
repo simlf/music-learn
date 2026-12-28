@@ -15,6 +15,7 @@
 	import PianoKeyboard from './PianoKeyboard.svelte';
 	import ScaleDegreeStrip from './ScaleDegreeStrip.svelte';
 	import Button from './Button.svelte';
+	import { getPace, scheduleFlowAdvance } from '$lib/practice/pace';
 	import { t } from '$lib/i18n/locale.svelte';
 	import type { SpelledNote } from '$lib/theory/types';
 
@@ -141,6 +142,14 @@
 		pickedDegree = pick;
 		reveal(gradeDegreePick(question, pick));
 	}
+
+	/** Flow pace, read once at mount: a right answer moves on by itself. */
+	const flow = untrack(() => getPace() === 'flow');
+
+	$effect(() => {
+		if (!flow || !answered || !correct) return;
+		return scheduleFlowAdvance(handleNext);
+	});
 
 	function handleNext(): void {
 		onComplete(correct);
@@ -309,7 +318,7 @@
 		</div>
 	{/if}
 
-	{#if answerable && answered}
+	{#if answerable && answered && !(flow && correct)}
 		<div class="mt-4">
 			<Button type="button" variant="primary" onclick={handleNext}>
 				{t('drills.button.next')}

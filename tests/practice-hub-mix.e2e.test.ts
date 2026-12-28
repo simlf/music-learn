@@ -5,6 +5,7 @@ import { newCard, Rating, State } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
 import { writeSongFilter } from '$lib/practice/songFilterPref';
 import { saveSong } from '$lib/practice/songs';
+import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * REG-02 end-to-end coverage for the merged five-family Practice session
@@ -446,4 +447,10 @@ describe('grade-commit split (REG-02)', () => {
 		expect(recordGradeMock).toHaveBeenCalledTimes(1);
 		expect(recordGradeMock).toHaveBeenCalledWith(nameCard, Rating.Good);
 	});
+});
+
+
+// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
+beforeEach(() => {
+	localStorage.setItem(PACE_KEY, 'step');
 });

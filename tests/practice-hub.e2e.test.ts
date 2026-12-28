@@ -5,6 +5,7 @@ import { newCard, Rating } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
 import { writeSongFilter } from '$lib/practice/songFilterPref';
 import { saveSong } from '$lib/practice/songs';
+import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * /practice host tests (27-04): the thin host's pre-start landing, the
@@ -416,4 +417,10 @@ describe('mixed carded families: routing, family cue, and session drain', () => 
 		expect(recordGradeMock).toHaveBeenCalledWith(buildCard, Rating.Easy, expect.any(Date));
 		expect(recordGradeMock).toHaveBeenCalledTimes(3);
 	});
+});
+
+
+// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
+beforeEach(() => {
+	localStorage.setItem(PACE_KEY, 'step');
 });

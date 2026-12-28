@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PracticePage from './practice/+page.svelte';
 import { newCard, Rating } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
+import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * T13 item 1 (mode collapse), at the host level.
@@ -298,4 +299,10 @@ describe('the hint ladder reaches the busiest drill surface', () => {
 		// A hint is free: nothing has been graded yet.
 		expect(recordGradeMock).not.toHaveBeenCalled();
 	});
+});
+
+
+// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
+beforeEach(() => {
+	localStorage.setItem(PACE_KEY, 'step');
 });

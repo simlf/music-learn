@@ -7,6 +7,7 @@ import { spellChord } from '$lib/theory/chord';
 import { bassNoteFor } from '$lib/practice/inversions';
 import { writeSongFilter } from '$lib/practice/songFilterPref';
 import { saveSong } from '$lib/practice/songs';
+import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * REG-01 gate (35-06): the existing five families' scheduling, FSRS
@@ -478,4 +479,10 @@ describe('REG-01: song filter (PRAC-04) steers the carded half, voicing, AND inv
 		expect(syntheticProgressionItemsMock).not.toHaveBeenCalled();
 		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
 	});
+});
+
+
+// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
+beforeEach(() => {
+	localStorage.setItem(PACE_KEY, 'step');
 });

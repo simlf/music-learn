@@ -11,6 +11,7 @@
 	import { matchChord, type MatchResult } from '$lib/drills/matchChord';
 	import { toAsciiAccidentals } from '$lib/theory/interval';
 	import { ensureAudioReady, playChord } from '$lib/audio/audio';
+	import { FLOW_LIFT_MS, getPace, scheduleFlowAdvance } from '$lib/practice/pace';
 	import { buildProvenanceIndex, songsForSymbol } from '$lib/practice/songProvenance';
 	import PianoKeyboard from './PianoKeyboard.svelte';
 	import ChordGlyph from './ChordGlyph.svelte';
@@ -126,11 +127,22 @@
 		 * Defaults to 'name-same-root', the original question (REG-01).
 		 */
 		variant?: NameItVariant;
-		/** Fired exactly once, at the user's Next tap after the reveal. */
-		onComplete: (correct: boolean) => void;
+		/**
+		 * Fired exactly once: at the user's Next tap after the reveal, or in
+		 * Flow pace by itself after a right answer. `hinted` is true when the
+		 * answer came after Show me or after the hint ladder's keyboard or
+		 * spelling rung, so the host can keep the tune bar in pencil.
+		 */
+		onComplete: (correct: boolean, hinted?: boolean) => void;
 	}
 
 	let { symbol, mode = 'formula', variant = 'name-same-root', onComplete }: Props = $props();
+
+	/**
+	 * Flow pace, snapshotted at mount like `target`: a question never changes
+	 * pace halfway through, and flipping the setting applies from the next one.
+	 */
+	const flow = untrack(() => getPace() === 'flow');
 
 	/**
 	 * The 'formula' card asked the other way round: the SYMBOL is shown and the
@@ -232,6 +244,12 @@
 	let selected = $state<Set<string>>(new Set());
 	/** The chroma-set grading result, kept for the reveal's wrong-note fill. */
 	let playResult = $state<MatchResult | undefined>(undefined);
+	/** Show me was used: the keys were marked for the user and the card graded Again. */
+	let shown = $state(false);
+	/** The keyboard or spelling hint rung was opened, which hands over the notes. */
+	let hintedNotes = $state(false);
+	/** Flow only: the wrong keys have been lifted off the board, the right keys stay. */
+	let wrongLifted = $state(false);
 
 	// ---- hear-name state ---------------------------------------------------
 	/** How many times the chord has been played, so the CTA can say "Play again". */
@@ -244,7 +262,7 @@
 	 * still matches the key it landed on.
 	 */
 	const wrongLetters = $derived.by((): Set<string> | undefined => {
-		if (playResult === undefined) return undefined;
+		if (playResult === undefined || wrongLifted) return undefined;
 		const extra = new Set(playResult.extra);
 		return new Set(
 			[...selected].filter((letter) => extra.has(Note.chroma(toAsciiAccidentals(letter))))
@@ -260,6 +278,12 @@
 	 * modes offer it only after a miss, where it can no longer be the answer.
 	 */
 	const hintVisible = $derived(mode === 'see-play' ? true : answered && !correct);
+
+	/** The distinct pitch classes the chord has, which is how many keys Flow waits for. */
+	const noteCount = new Set(targetLetters.map((letter) => Note.chroma(toAsciiAccidentals(letter)))).size;
+
+	/** The chord's notes as the right-answer line names them, "C E♭ G B♭". */
+	const noteNames = target.notes.map((note) => note.letter).join(' ');
 
 	/** Plays the answer chord. Every reveal plays it once, correct or not, matching drills' recordGrade reveal rule. */
 	function playTarget(): void {
@@ -289,6 +313,7 @@
 			next.add(letter);
 		}
 		selected = next;
+		if (flow && !identifying && selected.size === noteCount) checkPlay();
 	}
 
 	/**
@@ -309,6 +334,37 @@
 		playTarget();
 	}
 
+	/**
+	 * Show me (Flow): marks the chord's keys and grades the card Again. The
+	 * user did not recall the chord, so neither the grade nor the tune bar
+	 * pretend they did.
+	 */
+	function showMe(): void {
+		if (answered || identifying) return;
+		shown = true;
+		answered = true;
+		correct = false;
+		playTarget();
+	}
+
+	/** Hint rungs that name the notes; the family and formula rungs leave the recall to the user. */
+	function onHintReveal(layer: string): void {
+		if (layer === 'keyboard' || layer === 'spelling') hintedNotes = true;
+	}
+
+	// A right answer moves on by itself in Flow. A miss, or Show me, keeps its Next tap so the reveal can be read.
+	$effect(() => {
+		if (!flow || !answered || !correct) return;
+		return scheduleFlowAdvance(handleNext);
+	});
+
+	// A wrong key stays marked briefly, then lifts while the right keys stay.
+	$effect(() => {
+		if (!flow || playResult === undefined || playResult.correct) return;
+		const handle = setTimeout(() => (wrongLifted = true), FLOW_LIFT_MS);
+		return () => clearTimeout(handle);
+	});
+
 	/** hear-name's Play / Play again control: the question itself. */
 	function hearChord(): void {
 		playCount += 1;
@@ -316,7 +372,8 @@
 	}
 
 	function handleNext(): void {
-		onComplete(correct);
+		if (shown || hintedNotes) onComplete(correct, true);
+		else onComplete(correct);
 	}
 </script>
 
@@ -365,15 +422,21 @@
 		</div>
 
 		{#if !answered}
-			<div class="mt-4">
-				<Button
-					type="button"
-					variant="primary"
-					disabled={selected.size === 0}
-					onclick={checkPlay}
-				>
-					{t('recall.cta.check')}
-				</Button>
+			<div class="mt-4 flex flex-wrap gap-2">
+				{#if flow}
+					<Button type="button" variant="ghost" onclick={showMe} data-testid="chord-drill-show-me">
+						{t('drills.button.showMe')}
+					</Button>
+				{:else}
+					<Button
+						type="button"
+						variant="primary"
+						disabled={selected.size === 0}
+						onclick={checkPlay}
+					>
+						{t('recall.cta.check')}
+					</Button>
+				{/if}
 			</div>
 		{/if}
 	{:else}
@@ -436,6 +499,9 @@
 					<span aria-hidden="true">✓</span>
 					{t('drills.feedback.correct')}
 				</p>
+				{#if flow}
+					<p class="text-body mt-1" data-testid="chord-drill-notes" aria-live="polite">{noteNames}</p>
+				{/if}
 			{:else}
 				{#if identifying}
 					<div class="flex items-start gap-4">
@@ -462,6 +528,7 @@
 						the user's extra notes in the gray wrong-fill. This legend names
 						those two fills, reusing the drills feedback copy verbatim.
 					-->
+					{#if !wrongLifted && !shown}
 					<p class="text-label mt-2 flex gap-4 font-mono" data-testid="chord-drill-legend">
 						<span class="inline-flex items-center gap-2">
 							<span
@@ -480,6 +547,7 @@
 							{t('drills.feedback.legendExtra')}
 						</span>
 					</p>
+					{/if}
 				{/if}
 
 				<!--
@@ -496,11 +564,11 @@
 
 	{#if hintVisible}
 		<div class="mt-6">
-			<HintLadder {symbol} layers={[...HINT_LAYERS]} />
+			<HintLadder {symbol} layers={[...HINT_LAYERS]} onReveal={mode === 'see-play' ? onHintReveal : undefined} />
 		</div>
 	{/if}
 
-	{#if answered}
+	{#if answered && !(flow && correct)}
 		<div class="mt-4">
 			<Button type="button" variant="primary" onclick={handleNext}>
 				{t('drills.button.next')}

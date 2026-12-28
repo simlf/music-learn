@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PracticeChordDrill from './PracticeChordDrill.svelte';
 import { setLocale } from '$lib/i18n/locale.svelte';
 import { saveSong, type Song } from '$lib/practice/songs';
+import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * Component test for PracticeChordDrill (Phase 27 Plan 03): the name-it
@@ -717,4 +718,10 @@ describe('PracticeChordDrill: NAME IT templates (C5, ml-practice-variety)', () =
 		expect(screen.queryByTestId('choice-grid')).toBeNull();
 		expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument();
 	});
+});
+
+
+// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
+beforeEach(() => {
+	localStorage.setItem(PACE_KEY, 'step');
 });

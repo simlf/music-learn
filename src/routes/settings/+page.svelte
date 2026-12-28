@@ -5,6 +5,7 @@
 	import LocaleToggle from '$lib/components/LocaleToggle.svelte';
 	import MidiStatus from '$lib/components/MidiStatus.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import { getPace, setPace, type Pace } from '$lib/practice/pace';
 	import { t } from '$lib/i18n/locale.svelte';
 
 	/**
@@ -16,6 +17,12 @@
 	 */
 	type Section = 'stats' | 'recall' | 'level';
 	let section = $state<Section>('stats');
+	let pace = $state<Pace>(getPace());
+
+	function choosePace(next: Pace): void {
+		pace = next;
+		setPace(next);
+	}
 	let recallMode = $state<'review' | 'map'>('review');
 </script>
 
@@ -33,6 +40,28 @@
 		<div>
 			<p class="text-label text-muted mb-1">{t('settings.midi')}</p>
 			<MidiStatus />
+		</div>
+		<div data-testid="settings-pace">
+			<p class="text-label text-muted mb-1">{t('settings.pace')}</p>
+			<div class="flex gap-2" role="group" aria-label={t('settings.pace')}>
+				<Button
+					type="button"
+					variant={pace === 'flow' ? 'primary' : 'ghost'}
+					aria-pressed={pace === 'flow'}
+					onclick={() => choosePace('flow')}
+				>
+					{t('settings.pace.flow')}
+				</Button>
+				<Button
+					type="button"
+					variant={pace === 'step' ? 'primary' : 'ghost'}
+					aria-pressed={pace === 'step'}
+					onclick={() => choosePace('step')}
+				>
+					{t('settings.pace.step')}
+				</Button>
+			</div>
+			<p class="text-label text-muted mt-1 max-w-xs">{t('settings.pace.hint')}</p>
 		</div>
 	</div>
 
