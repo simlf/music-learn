@@ -20,6 +20,10 @@
 	import { setCompSongSeed } from '$lib/practice/compSongSeed';
 	import { inkForBars } from '$lib/practice/ink';
 	import { setStand, standSong } from '$lib/practice/phraseState';
+	import { TEMPO_MARKS } from '$lib/practice/sitIn';
+	import { marksFor } from '$lib/practice/songSet';
+	import { TEMPO_MARK_KEY } from '$lib/ui/tempoMarkKey';
+	import { tuneColour } from '$lib/ui/tuneColour';
 	import { songBars } from '$lib/practice/songBars';
 	import { getAllCards, type CardRecord } from '$lib/srs/deck';
 	import { t, type MessageKey } from '$lib/i18n/locale.svelte';
@@ -350,6 +354,7 @@
 				<li
 					class="song-row border-ink bg-paper-bright flex flex-col border-2"
 					id={`song-${song.id}`}
+					style:--color-tune={tuneColour(song.presetId ?? song.id)}
 					data-testid="song-row"
 				>
 					<div class="flex items-stretch">
@@ -368,6 +373,23 @@
 									{inkLine(song)}
 								</span>
 							{/if}
+							<span class="marks mt-1 flex flex-wrap gap-1" data-testid="song-marks">
+								{#each TEMPO_MARKS as option (option.id)}
+									{@const earned = marksFor(song.id).includes(option.id)}
+									<span
+										class="mark text-label"
+										class:mark--earned={earned}
+										data-testid="song-mark"
+										data-mark={option.id}
+										data-earned={earned}
+										aria-label={earned
+											? t('set.mark.earned').replace('{MARK}', t(TEMPO_MARK_KEY[option.id]))
+											: t('set.mark.open').replace('{MARK}', t(TEMPO_MARK_KEY[option.id]))}
+									>
+										{t(TEMPO_MARK_KEY[option.id])}
+									</span>
+								{/each}
+							</span>
 						</button>
 						<button
 							type="button"
@@ -567,6 +589,18 @@
 {/if}
 
 <style>
+	.mark {
+		padding: 1px 8px;
+		border: 1px dashed var(--color-pencil);
+		color: var(--color-muted);
+	}
+
+	.mark--earned {
+		border: 1px solid var(--color-ink);
+		background: var(--color-tune, var(--color-ink));
+		color: var(--color-on-tune, var(--color-paper));
+	}
+
 	/* Row body and toggle both clear the 44px touch floor via padding. */
 	.song-row__open {
 		background: transparent;

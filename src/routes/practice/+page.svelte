@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import {
 		advanceHybridQueue,
 		isHybridSessionComplete,
@@ -61,6 +61,11 @@
 	import PlacementChoice from '$lib/components/PlacementChoice.svelte';
 	import TuneChart from '$lib/components/TuneChart.svelte';
 	import { inkForBars, type BarInk } from '$lib/practice/ink';
+	import type { BandHandle } from '$lib/audio/audio';
+	import type { BandSchedule } from '$lib/practice/band';
+	import { songSchedule, startPass, stopPass, tuneTempo, type PassTag } from '$lib/practice/bandPass';
+	import { joinSetFromDeck } from '$lib/practice/joinSet';
+	import { prefersReducedMotion } from '$lib/ui/motion';
 	import { songBars, type Bar } from '$lib/practice/songBars';
 	import { listSongs, type Song } from '$lib/practice/songs';
 	import { tuneColour } from '$lib/ui/tuneColour';
@@ -160,6 +165,22 @@
 	let chartInkBefore = $state<BarInk[]>([]);
 	let endInk = $state<BarInk[]>([]);
 	let endInked = $state<Set<number>>(new Set());
+	/**
+	 * The phrase's bars, [start, end), for the band pass and the sit-in offer;
+	 * the ink the chart draws right now (`shownInk`, `shownInked`), which the
+	 * band moves from the round's start to its end bar by bar; the bar the band
+	 * is on; and the pass's own line ('' when it has nothing to say).
+	 */
+	let chartRange = $state<{ start: number; end: number } | null>(null);
+	let shownInk = $state<BarInk[]>([]);
+	let shownInked = $state<Set<number>>(new Set());
+	let litBar = $state<number | null>(null);
+	let bandLine = $state('');
+	let joinedSet = $state(false);
+	/** The band pass is running: the chart is still being drawn bar by bar, so its final tally is not told yet. */
+	let passing = $state(false);
+	let passHandle: BandHandle | null = null;
+	let passSchedule: BandSchedule | null = null;
 	let roundSize = $state(0);
 	let seededCount = $state(0);
 	let waiting = $state(0);
@@ -476,6 +497,12 @@
 				if (chartSong !== null) {
 					chartBars = songBars(chartSong);
 					chartInkBefore = inkForBars(chartBars, await getAllCards());
+					shownInk = chartInkBefore;
+					shownInked = new Set();
+					chartRange = { start: led.phrase.startBar, end: led.phrase.endBar };
+					litBar = null;
+					bandLine = '';
+					joinedSet = false;
 				}
 			}
 			const composedTarget = phraseLead?.composedTarget ?? baseTarget;
@@ -858,8 +885,11 @@
 	 */
 	async function refreshEndChart(): Promise<void> {
 		if (chartSong === null) return;
+		passing = !prefersReducedMotion();
+		let cards: CardRecord[] = [];
 		try {
-			const after = inkForBars(chartBars, await getAllCards());
+			cards = await getAllCards();
+			const after = inkForBars(chartBars, cards);
 			endInk = after;
 			endInked = new Set(
 				after.flatMap((state, index) =>
@@ -870,7 +900,98 @@
 			endInk = chartInkBefore;
 			endInked = new Set();
 		}
+		void playEndPass(cards);
 	}
+
+	/**
+	 * The round's end: the band counts in and plays the phrase once. The chart
+	 * starts as it stood and each new bar goes into ink as the band reaches
+	 * it, the count rising with it; bars outside the phrase that the same
+	 * chords inked go in when the pass ends. With sound off the same cues come
+	 * from a timer, so the bars still go in on the beat; with reduced motion
+	 * the chart shows its final ink at once.
+	 */
+	async function playEndPass(cards: readonly CardRecord[]): Promise<void> {
+		if (chartSong === null || chartRange === null) return;
+		const song = chartSong;
+		const { start, end } = chartRange;
+		const final = endInk;
+		const fresh = endInked;
+		const settle = (): void => {
+			shownInk = final;
+			shownInked = fresh;
+			litBar = null;
+			passing = false;
+		};
+		void joinSetFromDeck().then((joined) => {
+			joinedSet = joined.joined.includes(song.id);
+		});
+		if (prefersReducedMotion()) settle();
+		try {
+			const schedule = songSchedule(song, cards, start, end);
+			passSchedule = schedule;
+			stopPass();
+			passHandle = await startPass({
+				schedule,
+				bpm: tuneTempo(song),
+				onTag: (tag: PassTag) => onPassTag(tag, start, fresh),
+				onEnd: () => {
+					passHandle = null;
+					bandLine = '';
+					settle();
+				}
+			});
+		} catch {
+			// No band, no sweep: the chart still shows the round's ink.
+			settle();
+		}
+	}
+
+	function onPassTag(tag: PassTag, start: number, fresh: ReadonlySet<number>): void {
+		if (tag.kind === 'count') {
+			bandLine = t('band.count').replace(
+				'{COUNT}',
+				Array.from({ length: tag.n }, (_, k) => k + 1).join(' ')
+			);
+			return;
+		}
+		if (tag.kind !== 'bar') return;
+		const played = passSchedule?.bars
+			.find((bar) => bar.bar === tag.bar)
+			?.chords.every((chord) => chord.played);
+		bandLine = t(played === false ? 'band.laysOut' : 'band.plays').replace('{N}', String(tag.bar + 1));
+		if (prefersReducedMotion()) return;
+		litBar = tag.bar;
+		const reached = new Set([...fresh].filter((index) => index >= start && index <= tag.bar));
+		shownInked = reached;
+		shownInk = chartInkBefore.map((state, index) => (reached.has(index) ? 'ink' : state));
+	}
+
+	function stopEndPass(): void {
+		stopPass();
+		passHandle = null;
+		bandLine = '';
+		litBar = null;
+		passing = false;
+		shownInk = endInk.length > 0 ? endInk : chartInkBefore;
+		shownInked = endInked;
+	}
+
+	onDestroy(stopPass);
+
+	$effect(() => {
+		if (pageState === 'complete') return;
+		if (passing || passHandle !== null) stopEndPass();
+		else stopPass();
+	});
+
+	const shownInkCount = $derived(shownInk.filter((state) => state === 'ink').length);
+	const sitInHref = $derived.by((): string | null => {
+		if (chartSong === null || chartRange === null) return null;
+		const range = endInk.slice(chartRange.start, chartRange.end);
+		if (!range.includes('ink')) return null;
+		return `/sit-in?song=${encodeURIComponent(chartSong.id)}&from=${chartRange.start}&to=${chartRange.end}`;
+	});
 
 	/**
 	 * B2's streak line. This host does not own the streak and must not invent
@@ -1378,20 +1499,43 @@
 			{#if chartSong !== null && !isPlaythrough}
 				<div class="mt-6" data-testid="practice-end-chart">
 					<p class="font-display text-heading">{chartSong.name}</p>
-					<p class="text-body text-muted mb-3" data-testid="practice-end-chart-line">
-						{endInked.size === 0
-							? t('today.end.noneInked')
-							: endInked.size === 1
-								? t('today.end.inkedOne')
-								: t('today.end.inkedMany').replace('{N}', String(endInked.size))}
+					{#if !passing}
+						<p class="text-body text-muted mb-1" data-testid="practice-end-chart-line">
+							{endInked.size === 0
+								? t('today.end.noneInked')
+								: endInked.size === 1
+									? t('today.end.inkedOne')
+									: t('today.end.inkedMany').replace('{N}', String(endInked.size))}
+						</p>
+					{/if}
+					<p
+						class="text-body font-bold"
+						class:mb-1={bandLine !== ''}
+						class:mb-3={bandLine === ''}
+						data-testid="practice-end-count"
+					>
+						{t('band.inkCount')
+							.replace('{N}', String(shownInkCount))
+							.replace('{M}', String(chartBars.length))}
 					</p>
+					{#if bandLine !== ''}
+						<p class="text-body text-muted mb-3" data-testid="practice-end-band" aria-live="off">
+							{bandLine}
+						</p>
+					{/if}
 					<TuneChart
 						bars={chartBars}
-						ink={endInk.length > 0 ? endInk : chartInkBefore}
+						ink={shownInk}
 						sections={chartSong.sections ?? []}
-						inked={endInked}
+						inked={shownInked}
+						lit={litBar}
 						onChord={openLookup}
 					/>
+					{#if joinedSet}
+						<p class="text-body mt-3 font-bold" data-testid="practice-end-joins-set">
+							{t('band.joinsSet').replace('{TUNE}', chartSong.name)}
+						</p>
+					{/if}
 				</div>
 			{/if}
 			{#if missed.length > 0}
@@ -1421,9 +1565,15 @@
 					href="/"
 					variant={seedableMisses.length > 0 || waiting > 0 || isPlaythrough ? 'ghost' : 'primary'}
 					data-testid="practice-end-done"
+					onclick={stopEndPass}
 				>
 					{t('today.end.done')}
 				</Button>
+				{#if sitInHref !== null}
+					<Button href={sitInHref} variant="ghost" data-testid="practice-end-sit-in">
+						{t('band.sitIn')}
+					</Button>
+				{/if}
 				{#if seedableMisses.length > 0}
 					<Button
 						type="button"

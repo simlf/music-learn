@@ -19,11 +19,27 @@
 		today?: { start: number; end: number } | null;
 		/** Bar indexes that turned to ink this round. */
 		inked?: ReadonlySet<number>;
+		/** The bar the band is playing right now (a tune bar index), or null. */
+		lit?: number | null;
+		/**
+		 * Tune index of the first bar of `bars`, when the chart shows a range.
+		 * `bars` and `ink` are the range's own; `sections`, `today`, `inked` and
+		 * `lit` stay in tune bar indexes.
+		 */
+		offset?: number;
 		onChord?: (symbol: string) => void;
 	}
 
-	let { bars, ink, sections = [], today = null, inked = new Set<number>(), onChord }: Props =
-		$props();
+	let {
+		bars,
+		ink,
+		sections = [],
+		today = null,
+		inked = new Set<number>(),
+		lit = null,
+		offset = 0,
+		onChord
+	}: Props = $props();
 
 	const rows = $derived(barRows(bars));
 	const sectionAt = $derived(new Map(sections.map((section) => [section.bar, section.letter])));
@@ -37,18 +53,21 @@
 	{#each rows as row, rowIndex (rowIndex)}
 		<div class="row" role="presentation">
 			{#each row as bar, column (column)}
-				{@const index = rowIndex * BARS_PER_ROW + column}
+				{@const index = offset + rowIndex * BARS_PER_ROW + column}
+				{@const position = rowIndex * BARS_PER_ROW + column}
 				{@const letter = sectionAt.get(index)}
 				<div
 					class="bar"
-					class:bar--ink={ink[index] === 'ink'}
+					class:bar--ink={ink[position] === 'ink'}
 					class:bar--today={isToday(index)}
 					class:bar--new={inked.has(index)}
+					class:bar--lit={lit === index}
 					data-testid="chart-bar"
 					data-bar={index}
-					data-ink={ink[index]}
+					data-ink={ink[position]}
 					data-today={isToday(index) ? '' : undefined}
 					data-new={inked.has(index) ? '' : undefined}
+					data-lit={lit === index ? '' : undefined}
 					role="listitem"
 				>
 					{#if letter !== undefined}
@@ -68,7 +87,7 @@
 						{/each}
 					</span>
 					<span class="state">
-						{ink[index] === 'ink' ? t('today.chart.ink') : t('today.chart.pencil')}
+						{ink[position] === 'ink' ? t('today.chart.ink') : t('today.chart.pencil')}
 						{#if inked.has(index)}· {t('today.chart.newInk')}{/if}
 					</span>
 				</div>
@@ -121,6 +140,11 @@
 	.bar--new {
 		background: var(--color-tint);
 		outline: 2px solid var(--color-tune);
+		outline-offset: -3px;
+	}
+
+	.bar--lit {
+		outline: 3px solid var(--color-ink);
 		outline-offset: -3px;
 	}
 

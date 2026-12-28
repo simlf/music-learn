@@ -14,6 +14,7 @@
 	import { challengeOrder, challengePool, keyClimbQuality, type ChallengeId } from '$lib/practice/challenges';
 	import { setSongPlaythrough } from '$lib/practice/songPlaythrough';
 	import { setStand } from '$lib/practice/phraseState';
+	import { joinSetFromDeck } from '$lib/practice/joinSet';
 	import { songFromPreset } from '$lib/practice/presets';
 	import { findSongByPresetId, listSongs, saveSong } from '$lib/practice/songs';
 	import { songBars } from '$lib/practice/songBars';
@@ -72,6 +73,7 @@
 			}
 			unlocked = takeUnlockMoment(level.currentTier);
 			view = 'tune';
+			void joinSetFromDeck();
 		} catch {
 			view = 'error';
 		}
@@ -143,6 +145,13 @@
 				? t('today.chords.one')
 				: t('today.chords.many').replace('{N}', String(today.phrase.chords));
 		return t('today.then').replace('{CHORDS}', chords).replace('{REVIEWS}', reviews);
+	});
+
+	/** Sit in on the tune so far: bar 1 to the last bar in ink, the whole chorus once every bar is. */
+	const sitInHref = $derived.by((): string | null => {
+		if (today === null || today.inkCount === 0) return null;
+		const last = today.ink.lastIndexOf('ink');
+		return `/sit-in?song=${encodeURIComponent(today.song.id)}&from=0&to=${last + 1}`;
 	});
 
 	const goHref = $derived(today?.extra ? '/practice?go=extra' : '/practice?go=1');
@@ -255,6 +264,11 @@
 						<Button type="button" variant="primary" data-testid="today-whole" onclick={playWhole}>
 							{t('today.complete.whole')}
 						</Button>
+						{#if sitInHref !== null}
+							<Button href={sitInHref} variant="ghost" data-testid="today-sit-in">
+								{t('sitin.row.whole')}
+							</Button>
+						{/if}
 						{#if nextSong !== undefined}
 							<Button type="button" variant="ghost" data-testid="today-next" onclick={() => void putNextOnStand()}>
 								{t('today.complete.next').replace('{TUNE}', nextSong.name)}
@@ -277,6 +291,13 @@
 			{/if}
 
 			<ul class="mt-6 flex flex-col gap-2">
+				{#if sitInHref !== null && !complete}
+					<li>
+						<a class="row" href={sitInHref} data-testid="today-sit-in">
+							<span class="font-bold">{t('sitin.row')}</span>
+						</a>
+					</li>
+				{/if}
 				<li>
 					<a class="row" href="/homework" data-testid="today-homework">
 						<span class="font-bold">{t('today.row.homework')}</span>

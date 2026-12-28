@@ -40,3 +40,22 @@ export function inkForBars(
 			: 'pencil'
 	);
 }
+
+/**
+ * Whether each chord of each bar is in ink: the per-chord reading the band
+ * plays by (a bar with two chords can hold one known and one not). Same
+ * mastery as `inkForBars`, so a bar is ink exactly when all its chords are.
+ */
+export function inkForChords(
+	bars: readonly Bar[],
+	cards: readonly CardRecord[],
+	threshold: number = MASTERY_DAY_COUNT
+): boolean[][] {
+	const known = masteredFactIds(cards, threshold);
+	return bars.map((bar) =>
+		bar.map((symbol) => {
+			const factId = chordFactId(symbol);
+			return factId !== undefined && known.has(factId);
+		})
+	);
+}
