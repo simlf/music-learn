@@ -172,3 +172,22 @@ test('deleting the tune on the stand leaves Today on the first active tune', asy
 	await page.getByRole('link', { name: 'Today' }).first().click();
 	await expect(page.getByTestId('today-title')).toHaveText('Blue Bossa');
 });
+
+// Intent (a bug this fixes): Enter in the header search before the page's
+// scripts have run submitted the form natively, reloading the page and losing
+// what was typed.
+test('the header search takes no typing until it can answer it', async ({ page }) => {
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	await page.route('**/_app/immutable/**/*.js', async (route) => {
+		await held;
+		await route.continue();
+	});
+	await page.goto('/', { waitUntil: 'commit' });
+	const search = page.getByTestId('find-chord');
+	await expect(search).not.toBeEditable();
+	release();
+	await search.fill('Cm7');
+	await search.press('Enter');
+	await expect(page.getByTestId('lookup-panel')).toBeVisible();
+});

@@ -112,6 +112,9 @@
 	}
 
 	let findText = $state('');
+	/* The field is read-only in the prerendered page: Enter there would submit
+	   the form natively and reload, losing what was typed. */
+	let findReady = $state(false);
 
 	/** The header's Find a chord field: Enter opens Lookup as a sheet on what was typed. */
 	function submitFind(event: SubmitEvent): void {
@@ -163,6 +166,7 @@
 	});
 
 	onMount(() => {
+		findReady = true;
 		// Dev-only guard (30-REVIEW WR-03): navLinks/TAB_ICONS/bottomTabLinks
 		// must stay in lockstep by hand. Fail loudly here instead of letting a
 		// missing TAB_ICONS entry silently render a blank {@html} icon slot.
@@ -238,6 +242,7 @@
 		<input
 			type="text"
 			bind:value={findText}
+			readonly={!findReady}
 			class="masthead__find-input"
 			placeholder={t('nav.find.placeholder')}
 			aria-label={t('nav.find.aria')}
