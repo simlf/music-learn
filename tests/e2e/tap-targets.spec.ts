@@ -10,6 +10,7 @@ import {
 	PHONE_NARROW,
 	RNG_IDENTITY,
 	seedDeck,
+	seedStreak,
 	skipPlacement
 } from './helpers';
 
@@ -862,6 +863,39 @@ for (const width of [360, 375]) {
 			const settings = await page.getByTestId('settings-button').boundingBox();
 			expect(settings!.width).toBeGreaterThanOrEqual(FINGERTIP_PX);
 			expect(settings!.height).toBeGreaterThanOrEqual(FINGERTIP_PX);
+		});
+	});
+}
+
+for (const width of [360, 375]) {
+	test.describe(`masthead with a long streak in French, phone ${width}px`, () => {
+		test.use({ viewport: { width, height: 800 } });
+
+		// Intent (the redesign's finishing pass): the phone header keeps one row
+		// and its search placeholder reads whole, streak showing.
+		test('stays one row and shows the whole placeholder', async ({ page }) => {
+			await skipPlacement(page);
+			await seedStreak(page, 128);
+			await page.addInitScript(() => localStorage.setItem('music-learn:locale', 'fr'));
+			await page.goto('/');
+			await expect(page.getByTestId('streak-badge')).toContainText('128');
+			const masthead = await page.getByTestId('masthead').boundingBox();
+			expect(masthead!.height).toBeLessThanOrEqual(FINGERTIP_PX + 8 * 2 + 2);
+			const cutOff = await page.getByTestId('find-chord').evaluate((element) => {
+				const input = element as HTMLInputElement;
+				const style = getComputedStyle(input);
+				const pen = document.createElement('canvas').getContext('2d')!;
+				pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+				// Not clientWidth: on a text input Chromium already leaves the padding out.
+				const room = [
+					style.borderLeftWidth,
+					style.paddingLeft,
+					style.paddingRight,
+					style.borderRightWidth
+				].reduce((left, side) => left - parseFloat(side), input.getBoundingClientRect().width);
+				return pen.measureText(input.placeholder).width - room;
+			});
+			expect(cutOff).toBeLessThanOrEqual(0);
 		});
 	});
 }

@@ -212,7 +212,7 @@
 
 {#if !appChromeHidden()}
 <nav
-	class="masthead bg-paper border-ink flex flex-row flex-wrap items-center gap-2 border-b p-2 md:gap-4 md:px-6 md:py-3"
+	class="masthead bg-paper border-ink flex flex-row flex-nowrap items-center sm:flex-wrap gap-2 border-b p-2 md:gap-4 md:px-6 md:py-3"
 	data-testid="masthead"
 	aria-label={t('nav.aria.main')}
 >
@@ -291,9 +291,10 @@
 	}
 
 	.masthead__find {
-		/* Small basis so brand, field and the icon Settings button stay one row at 375px. */
+		/* The phone masthead does not wrap: the field gives up width first, down to
+		   what its placeholder needs, then the streak text breaks onto two lines. */
 		flex: 1 1 6rem;
-		min-width: 0;
+		min-width: 5rem;
 	}
 
 	.masthead__find-input {
