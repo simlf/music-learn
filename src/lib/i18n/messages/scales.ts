@@ -86,7 +86,7 @@ export const scales = {
 		'scales.chordScaleDrill.prompt': 'Tap the one key that does not fit this chord.',
 		'scales.chordScaleDrill.verdictCorrect': 'Right. That note is outside the scale.',
 		'scales.chordScaleDrill.verdictClose':
-			"Close. That note IS in the scale, it just rubs on a held beat, it's not the outsider.",
+			"Close. That note is in the scale, it just rubs on a held beat, it's not the outsider.",
 		'scales.chordScaleDrill.verdictWrong': 'That note is part of the chord or its scale.',
 		'scales.chordScaleDrill.scaleLabelPrefix': 'The scale that fits:',
 		'scales.chordScaleDrill.scaleName.ionian': 'ionian',

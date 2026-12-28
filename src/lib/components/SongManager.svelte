@@ -364,7 +364,7 @@
 							data-testid="song-open"
 							onclick={() => startEdit(song)}
 						>
-							<span class="block truncate font-bold">{song.name}</span>
+							<span class="font-display tune-name block truncate">{song.name}</span>
 							<span class="text-label text-muted mt-1 block">
 								{registerLine(song)}
 							</span>
@@ -454,6 +454,7 @@
 			<li>
 				<button
 					type="button"
+					style:--color-tune={tuneColour(preset.presetId)}
 					class="preset-card border-ink bg-paper-bright w-full cursor-pointer border text-left"
 					class:preset-card--added={added}
 					data-testid="preset-card"
@@ -461,7 +462,7 @@
 					onclick={() => addPreset(preset)}
 				>
 					<span class="flex items-center justify-between gap-2">
-						<span class="block font-bold">{preset.name}</span>
+						<span class="font-display tune-name block">{preset.name}</span>
 						{#if added}
 							<span
 								class="text-label bg-ink text-mustard shrink-0 px-2 py-1"
@@ -589,6 +590,17 @@
 {/if}
 
 <style>
+	.song-row,
+	.preset-card {
+		border-top: 4px solid var(--color-tune);
+	}
+
+	.tune-name {
+		font-size: 1.25rem;
+		line-height: 1.05;
+		text-transform: uppercase;
+	}
+
 	.mark {
 		padding: 1px 8px;
 		border: 1px dashed var(--color-pencil);

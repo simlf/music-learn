@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { chordText } from '$lib/theory/chord';
 	import { onDestroy, onMount } from 'svelte';
 	import Button from '$lib/components/Button.svelte';
 	import ChordGlyph from '$lib/components/ChordGlyph.svelte';
@@ -634,7 +635,7 @@
 					data-current={bar.index === barIndex ? 'true' : undefined}
 				>
 					{#if bar.roman}<span class="text-label">{bar.roman}</span>{/if}
-					<span class="font-chord text-body">{bar.symbol}</span>
+					<span class="font-chord text-body">{chordText(bar.symbol)}</span>
 				</div>
 			{/each}
 		</div>

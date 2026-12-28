@@ -645,7 +645,7 @@
 	/*
 	 * The app's own labelled-control-group idiom, the one CompingLoop uses for
 	 * FORME / TON / TEMPO: a field label over a row of Button
-	 * chips, vermilion when picked. Reused verbatim rather than restyled, so
+	 * chips, the picked one in the tune colour. Reused verbatim rather than restyled, so
 	 * this panel's one setting reads like every other setting in the app.
 	 */
 	.field {
@@ -731,8 +731,8 @@
 	}
 
 	.swatch--careful {
-		background:
-			linear-gradient(var(--color-vermilion), var(--color-vermilion)) bottom / 100% 4px no-repeat,
+		background-image:
+			linear-gradient(var(--color-vermilion), var(--color-vermilion)),
 			repeating-linear-gradient(
 				45deg,
 				transparent,
@@ -740,6 +740,11 @@
 				color-mix(in srgb, var(--color-ink) 30%, transparent) 3px,
 				color-mix(in srgb, var(--color-ink) 30%, transparent) 5px
 			);
+		background-position: bottom, 0 0;
+		background-size:
+			100% 4px,
+			auto;
+		background-repeat: no-repeat, repeat;
 	}
 
 	.swatch--outside {

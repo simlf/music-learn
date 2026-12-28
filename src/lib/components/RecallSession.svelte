@@ -12,7 +12,7 @@
 		formatDayInterval,
 		type QueueItem
 	} from '$lib/srs/session';
-	import { spellChord } from '$lib/theory/chord';
+	import { spellChord, chordText } from '$lib/theory/chord';
 	import { chromaOf, intervalFromShort, transposeFrom } from '$lib/theory/interval';
 	import { majorScaleNotes } from '$lib/theory/scale';
 	import { formulaFor } from '$lib/lookup/chordPresentation';
@@ -1267,7 +1267,7 @@
 						aria-label={`${t('recall.aria.answer-prefix')} ${choice}`}
 						onclick={() => handleHearNameChoice(choice)}
 					>
-						<span class="font-chord text-heading">{choice}</span>
+						<span class="font-chord text-heading">{chordText(choice)}</span>
 					</Button>
 				{/each}
 			</div>

@@ -273,7 +273,7 @@
 		<div class="bars" data-testid="shell-cycle-bars">
 			{#each bars as cell, index (cell.index)}
 				<div class="bar" class:bar--current={index === barIndex} class:bar--done={index < barIndex}>
-					<span class="bar-symbol">{chordLabel(spellChord(cell.symbol))}</span>
+					<span class="bar-symbol font-chord">{chordLabel(spellChord(cell.symbol))}</span>
 					<span class="bar-roman">{cell.roman}</span>
 				</div>
 			{/each}
@@ -354,17 +354,16 @@
 		border-left: none;
 	}
 
-	.bar-symbol {
-		font-weight: 700;
-	}
-
 	.bar-roman {
 		font-size: var(--text-label);
 		color: var(--color-muted);
 	}
 
 	.bar--current {
-		background: linear-gradient(var(--color-vermilion), var(--color-vermilion)) bottom / 100% 4px no-repeat;
+		background-image: linear-gradient(var(--color-vermilion), var(--color-vermilion));
+		background-position: bottom;
+		background-size: 100% 4px;
+		background-repeat: no-repeat;
 	}
 
 	.bar--done .bar-symbol {

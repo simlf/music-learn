@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { chordText } from '$lib/theory/chord';
 	import { barRows, BARS_PER_ROW, type Bar, type SongSection } from '$lib/practice/songBars';
 	import type { BarInk } from '$lib/practice/ink';
 	import { t } from '$lib/i18n/locale.svelte';
@@ -82,7 +83,7 @@
 								aria-label={t('today.chart.chordAria').replace('{SYMBOL}', symbol)}
 								onclick={() => onChord?.(symbol)}
 							>
-								{symbol}
+								{chordText(symbol)}
 							</button>
 						{/each}
 					</span>

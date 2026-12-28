@@ -176,7 +176,7 @@ test('deleting the tune on the stand leaves Today on the first active tune', asy
 // Intent (a bug this fixes): Enter in the header search before the page's
 // scripts have run submitted the form natively, reloading the page and losing
 // what was typed.
-test('the header search takes no typing until it can answer it', async ({ page }) => {
+test('an early Enter in the header search keeps what was typed', async ({ page }) => {
 	let release = () => {};
 	const held = new Promise<void>((resolve) => (release = resolve));
 	await page.route('**/_app/immutable/**/*.js', async (route) => {
@@ -185,9 +185,11 @@ test('the header search takes no typing until it can answer it', async ({ page }
 	});
 	await page.goto('/', { waitUntil: 'commit' });
 	const search = page.getByTestId('find-chord');
-	await expect(search).not.toBeEditable();
-	release();
 	await search.fill('Cm7');
+	await search.press('Enter');
+	release();
+	await expect(page.getByTestId('find-submit')).toBeEnabled();
+	await expect(search).toHaveValue('Cm7');
 	await search.press('Enter');
 	await expect(page.getByTestId('lookup-panel')).toBeVisible();
 });

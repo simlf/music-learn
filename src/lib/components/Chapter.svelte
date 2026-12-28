@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { tuneColour } from '$lib/ui/tuneColour';
 	import { chordLabel, spellChord } from '$lib/theory/chord';
 	import { setCompSongSeed } from '$lib/practice/compSongSeed';
 	import { setDrillSeeds } from '$lib/practice/drillSeeds';
@@ -89,9 +90,9 @@
 	<section class="block flex flex-col gap-4" data-testid="chapter-repertoire">
 		<p class="block-label text-label">3 · {t('book.block.repertoire')}</p>
 		{#each chapter.repertoire as tune (tune.id)}
-			<div class="tune border-ink bg-paper-bright flex flex-col gap-3 border px-4 py-4" data-testid="chapter-tune">
+			<div class="tune border-ink bg-paper-bright flex flex-col gap-3 border px-4 py-4" style:--color-tune={tuneColour(tune.id)} data-testid="chapter-tune">
 				<div class="flex flex-col gap-1">
-					<h3 class="text-body font-bold">{tune.title}</h3>
+					<h3 class="font-display tune-name">{tune.title}</h3>
 					<p class="text-label text-muted">
 						{tune.composer} · {tune.year} · {t('book.repertoire.changesOnly')}
 					</p>
@@ -100,7 +101,7 @@
 				<div class="strip" data-testid="chapter-tune-strip">
 					{#each tune.bars as bar, index (index)}
 						<div class="strip-bar">
-							<span class="strip-symbol">{chordLabel(spellChord(bar.symbol))}</span>
+							<span class="strip-symbol font-chord">{chordLabel(spellChord(bar.symbol))}</span>
 							<span class="strip-roman">{bar.roman}</span>
 						</div>
 					{/each}
@@ -187,6 +188,16 @@
 		padding: var(--spacing-xs) var(--spacing-sm);
 	}
 
+	.tune {
+		border-top: 4px solid var(--color-tune);
+	}
+
+	.tune-name {
+		font-size: 1.25rem;
+		line-height: 1.05;
+		text-transform: uppercase;
+	}
+
 	.strip {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -201,10 +212,6 @@
 		padding: var(--spacing-sm);
 		border-right: 1px solid var(--color-ink);
 		border-bottom: 1px solid var(--color-ink);
-	}
-
-	.strip-symbol {
-		font-weight: 700;
 	}
 
 	.strip-roman {

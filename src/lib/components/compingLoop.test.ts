@@ -174,7 +174,7 @@ describe('it reads as a companion, not an exercise', () => {
 
 		expect(screen.getByRole('heading', { name: 'Comping loop' })).toBeInTheDocument();
 		const intro = screen.getByText(/The loop plays the changes/);
-		expect(intro).toHaveTextContent('Nothing is graded');
+		expect(intro).toHaveTextContent('Nothing is graded. There is no right answer.');
 	});
 
 	it('renders no em or en dashes', () => {
@@ -347,7 +347,7 @@ describe('song mode (proposal 2: Play over it)', () => {
 		expect(screen.getByTestId('comping-position')).toHaveTextContent('Blue Bossa');
 		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 1 / 3');
 		expect(currentChip()).toHaveTextContent('Cm7');
-		expect(barChips().map((chip) => chip.textContent?.trim())).toEqual(['Cm7', 'Fm7', 'Bb7']);
+		expect(barChips().map((chip) => chip.textContent?.trim())).toEqual(['Cm7', 'Fm7', 'B♭7']);
 		// No roman numeral - a song's chords are not steps of a fixed template.
 		expect(screen.queryByTestId('comping-form-row')).not.toBeInTheDocument();
 		expect(screen.queryByTestId('comping-key-row')).not.toBeInTheDocument();

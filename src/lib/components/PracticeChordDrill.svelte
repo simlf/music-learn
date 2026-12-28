@@ -7,7 +7,7 @@
 		type ChordQuestion,
 		type NameItVariant
 	} from '$lib/drills/generateQuestion';
-	import { spellChord } from '$lib/theory/chord';
+	import { spellChord, chordText } from '$lib/theory/chord';
 	import { matchChord, type MatchResult } from '$lib/drills/matchChord';
 	import { toAsciiAccidentals } from '$lib/theory/interval';
 	import { ensureAudioReady, playChord } from '$lib/audio/audio';
@@ -522,7 +522,7 @@
 							{/each}
 						</span>
 					{:else}
-						<span class="font-chord text-heading">{choice}</span>
+						<span class="font-chord text-heading">{chordText(choice)}</span>
 					{/if}
 				</Button>
 			{/each}

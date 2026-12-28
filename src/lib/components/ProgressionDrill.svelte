@@ -10,7 +10,7 @@
 		type RomanFunction
 	} from '$lib/practice/progressions';
 	import { matchChord } from '$lib/drills/matchChord';
-	import { spellChord } from '$lib/theory/chord';
+	import { spellChord, chordText } from '$lib/theory/chord';
 	import type { SpelledNote } from '$lib/theory/types';
 	import { chromaOf, toAsciiAccidentals } from '$lib/theory/interval';
 	import { bridgePlayTarget, guideToneMotion, toGuideToneBar } from '$lib/lessons/guideTones';
@@ -562,7 +562,7 @@
 						aria-label={`${t('progressions.aria.nameChoice')} ${choice}`}
 						onclick={() => pickName(choice)}
 					>
-						<span class="font-chord text-heading">{choice}</span>
+						<span class="font-chord text-heading">{chordText(choice)}</span>
 					</Button>
 				{/each}
 			</div>

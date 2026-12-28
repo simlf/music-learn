@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { chordLabel } from '$lib/theory/chord';
 	import type { ChordResult } from '$lib/theory/types';
 	import { intervalBetween } from '$lib/theory/interval';
 	import { thirdSpellingSentence } from '$lib/lookup/chordPresentation';
@@ -90,7 +91,7 @@
 			{/if}
 
 			<p class="step">
-				<b>{chord.symbol}</b>
+				<b>{chordLabel(chord)}</b>
 				{t('home.why.key-signature')}
 			</p>
 
@@ -184,9 +185,6 @@
 
 	.step {
 		margin: 0 0 var(--spacing-sm);
-	}
-
-	.step b {
 	}
 
 	/* The generalized rule under the worked third: quieter than the concrete line. */

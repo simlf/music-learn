@@ -41,7 +41,7 @@ export const learn = {
 		'learn.comping.label': 'Play along',
 		'learn.comping.heading': 'Comping loop',
 		'learn.comping.intro':
-			'The loop plays the changes and you improvise. Nothing is graded.',
+			'The loop plays the changes and you improvise. Nothing is graded. There is no right answer.',
 		'learn.comping.formLabel': 'Form',
 		'learn.comping.keyLabel': 'Key',
 		'learn.comping.tempoLabel': 'Tempo',
@@ -131,7 +131,7 @@ export const learn = {
 		'learn.comping.label': 'Jouer dessus',
 		'learn.comping.heading': "Boucle d'accompagnement",
 		'learn.comping.intro':
-			"La boucle joue la grille et tu improvises. Rien n'est noté.",
+			"La boucle joue la grille et tu improvises. Rien n'est noté. Il n'y a pas de bonne réponse.",
 		'learn.comping.formLabel': 'Forme',
 		'learn.comping.keyLabel': 'Ton',
 		'learn.comping.tempoLabel': 'Tempo',

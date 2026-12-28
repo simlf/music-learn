@@ -125,10 +125,10 @@ export const home = {
 		'home.mic.start': 'Commencer à écouter',
 		'home.mic.requesting': "Demande d'accès au microphone...",
 		'home.mic.stop': "Arrêter l'écoute",
-		'home.mic.status-waiting': "En écoute. Jouez l'accord.",
+		'home.mic.status-waiting': "En écoute. Joue l'accord.",
 		'home.mic.status-missing': 'Pas encore. Il manque {NOTES}.',
 		'home.mic.status-extra': 'Pas encore. En trop : {NOTE}.',
-		'home.mic.status-holding': 'Presque. Tenez : {RUN} sur {STABILITY}.',
+		'home.mic.status-holding': 'Presque. Tiens : {RUN} sur {STABILITY}.',
 		'home.mic.status-confirmed': "Oui. C'est le bon accord.",
 		'home.mic.status-muted': "En pause pendant que l'application joue son propre son.",
 		'home.mic.hearing-prefix': 'Entendu :',
@@ -138,8 +138,8 @@ export const home = {
 		'home.mic.unavailable-insecure':
 			'La vérification au micro nécessite une connexion sécurisée : https, ou http://localhost en développement.',
 		'home.mic.unavailable-permission-denied':
-			"L'accès au microphone a été refusé. Autorisez-le dans les réglages du site de votre navigateur pour utiliser ce test.",
+			"L'accès au microphone a été refusé. Autorise-le dans les réglages du site de ton navigateur pour utiliser ce test.",
 		'home.mic.unavailable-no-device': 'Aucun microphone trouvé sur cet appareil.',
-		'home.mic.unavailable-unknown': "Le microphone n'a pas pu démarrer. Réessayez dans un instant."
+		'home.mic.unavailable-unknown': "Le microphone n'a pas pu démarrer. Réessaie dans un instant."
 	}
 } satisfies LocaleDict;

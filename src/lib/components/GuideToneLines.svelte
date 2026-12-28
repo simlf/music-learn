@@ -145,7 +145,7 @@
 		</div>
 	</div>
 
-	<p class="text-body font-bold" data-testid="guide-lines-symbols">{symbols.join(' ')}</p>
+	<p class="text-body font-chord" data-testid="guide-lines-symbols">{symbols.join(' ')}</p>
 	<p class="text-body" data-testid="guide-lines-upper">{t('book.ch11.lines.upper')} {upperLetters}</p>
 	<p class="text-body" data-testid="guide-lines-lower">{t('book.ch11.lines.lower')} {lowerLetters}</p>
 

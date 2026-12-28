@@ -1332,6 +1332,17 @@
 		outline-offset: -2px;
 	}
 
+	/* The selected mark is an outline, which would otherwise replace the focus
+	   ring and leave a keyboard user without a place. */
+	.piano-keyboard__key--selected:focus-visible {
+		outline: 4px solid var(--color-verdigris);
+		outline-offset: -4px;
+	}
+
+	.piano-keyboard__key--black.piano-keyboard__key--selected:focus-visible {
+		outline-color: var(--color-mustard);
+	}
+
 	/*
 	 * Study-mode "not yet sounded" dim (Phase 16, HEAR-02): the key already
 	 * shows its final interval-color fill; this modifier just lowers its

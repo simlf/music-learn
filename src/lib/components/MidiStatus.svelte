@@ -218,7 +218,7 @@
 		white-space: nowrap;
 	}
 
-	/* The ink hairline is the Print Shop signal that an element is tappable. */
+	/* The ink hairline marks the chip as tappable. */
 	.midi-status--action {
 		border: 1px solid var(--color-ink);
 		background: transparent;

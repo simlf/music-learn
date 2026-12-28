@@ -112,9 +112,11 @@
 	}
 
 	let findText = $state('');
-	/* The field is read-only in the prerendered page: Enter there would submit
-	   the form natively and reload, losing what was typed. */
+	/* Until the scripts run, the form's disabled submit button keeps Enter from
+	   submitting natively, which would reload and lose what was typed. */
 	let findReady = $state(false);
+	/* The phone header with the streak showing has no room for the full words. */
+	let narrow = $state(false);
 
 	/** The header's Find a chord field: Enter opens Lookup as a sheet on what was typed. */
 	function submitFind(event: SubmitEvent): void {
@@ -167,6 +169,10 @@
 
 	onMount(() => {
 		findReady = true;
+		const phone = window.matchMedia?.('(max-width: 639px)');
+		const followWidth = () => (narrow = phone?.matches ?? false);
+		followWidth();
+		phone?.addEventListener('change', followWidth);
 		// Dev-only guard (30-REVIEW WR-03): navLinks/TAB_ICONS/bottomTabLinks
 		// must stay in lockstep by hand. Fail loudly here instead of letting a
 		// missing TAB_ICONS entry silently render a blank {@html} icon slot.
@@ -210,6 +216,7 @@
 
 		return () => {
 			document.removeEventListener('visibilitychange', onVisible);
+			phone?.removeEventListener('change', followWidth);
 		};
 	});
 </script>
@@ -242,12 +249,21 @@
 		<input
 			type="text"
 			bind:value={findText}
-			readonly={!findReady}
 			class="masthead__find-input"
-			placeholder={t('nav.find.placeholder')}
+			placeholder={narrow && streakCount > 0
+				? t('nav.find.placeholderShort')
+				: t('nav.find.placeholder')}
 			aria-label={t('nav.find.aria')}
 			data-testid="find-chord"
 		/>
+		<button
+			type="submit"
+			class="sr-only"
+			tabindex="-1"
+			aria-hidden="true"
+			disabled={!findReady}
+			data-testid="find-submit"
+		></button>
 	</form>
 	<Button
 		href="/settings"
@@ -300,6 +316,13 @@
 		   what its placeholder needs, then the streak text breaks onto two lines. */
 		flex: 1 1 6rem;
 		min-width: 5rem;
+	}
+
+	@media (min-width: 640px) {
+		/* Wide enough for the full placeholder; the row wraps before cutting it. */
+		.masthead__find {
+			min-width: 11rem;
+		}
 	}
 
 	.masthead__find-input {

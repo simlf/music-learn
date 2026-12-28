@@ -130,7 +130,7 @@ export const progress = {
 		'progress.calibration.level.unsure': 'Not sure',
 		'progress.calibration.level.somewhat': 'Somewhat',
 		'progress.calibration.level.certain': 'Certain',
-		'progress.calibration.miscalibrated': 'Off',
+		'progress.calibration.miscalibrated': 'Your confidence does not match your answers.',
 		'progress.calibration.danger.heading': 'Confident but wrong',
 		'progress.calibration.danger.meta': 'certain {N}× wrong · {MODE}',
 		'progress.calibration.danger.cta': 'Drill the danger cards'
@@ -218,7 +218,7 @@ export const progress = {
 		'progress.calibration.level.unsure': 'Pas sûr·e',
 		'progress.calibration.level.somewhat': 'Plutôt sûr·e',
 		'progress.calibration.level.certain': 'Certain·e',
-		'progress.calibration.miscalibrated': 'Décalé',
+		'progress.calibration.miscalibrated': 'Ta confiance ne correspond pas à tes réponses.',
 		'progress.calibration.danger.heading': 'Sûr·e, mais faux',
 		'progress.calibration.danger.meta': 'certain·e {N}× faux · {MODE}',
 		'progress.calibration.danger.cta': 'Exercer les cartes à risque'

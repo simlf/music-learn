@@ -104,7 +104,7 @@ broken route shows up as a build failure, and the built CSS is what users get.
 | Contrast | Nav active state, the due-count badge, and the streak chip, computed from rendered colours against the WCAG 1.4.3 threshold for each element's own size and weight. |
 | Drill entry | All six practice families (name-it, build-it, interval, voicing, progression, inversion) opened deterministically as the first question of a session, each screenshotted. |
 | Screenshots | The four hubs at phone and desktop width, plus one per drill family. |
-| The look (`look.spec.ts`) | Every screen at 375x812: no box shadow, no border of 2px or more outside the chart barlines and the tune-colour rule, no Courier or Georgia, no capitals outside tune titles, and WCAG 1.4.3 contrast on every visible text. Pictures land in `screenshots/look/`. |
+| The look (`look.spec.ts`) | Every screen at 375x812 and at 1280x800: no box shadow, no border of 2px or more outside the chart barlines and the tune-colour rule, no Courier or Georgia, no capitals outside tune titles, and WCAG 1.4.3 contrast on every visible text. Pictures land in `screenshots/look/phone/` and `screenshots/look/desktop/`. |
 
 ### The tap-target rule
 

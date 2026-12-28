@@ -14,8 +14,8 @@ describe('streak copy pools', () => {
 	it('activePracticedToday has the exact UI-SPEC lines', () => {
 		expect(activePracticedToday).toEqual([
 			'{N} days running. Bravo.',
-			'{N} in a row. Et voilà.',
-			'{N} days strong. Keep the presses warm.'
+			'{N} days in a row. Done for today.',
+			'{N} days in a row. Today is counted.'
 		]);
 	});
 
@@ -31,7 +31,7 @@ describe('streak copy pools', () => {
 		expect(zeroStreak).toEqual([
 			'No streak yet. Every run starts with day one.',
 			'Fresh page. Play a few chords to start the count.',
-			'Day one is free. Go stamp something.'
+			'Play one chord today to start a streak.'
 		]);
 	});
 

@@ -22,9 +22,7 @@
 	 * 40-day run and a first-ever visit both show nothing here, and neither is
 	 * told what it lost.
 	 *
-	 * `hero` always renders the numeral at display size in (the
-	 * UI-SPEC's "display + mono = big data numeral" rule, distinct from
-	 * ChordGlyph's display + serif "chord glyph" rule). It's vermilion only
+	 * `hero` renders the numeral at display size. It's vermilion only
 	 * when the streak is active (count >= 1); a zero streak renders in ink,
 	 * so vermilion stays a reward signal, not decoration.
 	 *

@@ -24,8 +24,8 @@ import { currentLocale } from '$lib/i18n/locale.svelte';
 /** Streak is active and today has already been practiced. */
 export const activePracticedToday: string[] = [
 	'{N} days running. Bravo.',
-	'{N} in a row. Et voilà.',
-	'{N} days strong. Keep the presses warm.'
+	'{N} days in a row. Done for today.',
+	'{N} days in a row. Today is counted.'
 ];
 
 /** Streak is active but today has not been practiced yet: a gentle nudge, never guilt. */
@@ -39,14 +39,14 @@ export const activeNudge: string[] = [
 export const zeroStreak: string[] = [
 	'No streak yet. Every run starts with day one.',
 	'Fresh page. Play a few chords to start the count.',
-	'Day one is free. Go stamp something.'
+	'Play one chord today to start a streak.'
 ];
 
 /** Fr parallel of activePracticedToday, same {N} placeholder, same count. */
 export const activePracticedTodayFr: string[] = [
 	'{N} jours de suite. Bravo.',
-	"{N} d'affilée. Et voilà.",
-	'{N} jours de suite. Presses encore chaudes.'
+	"{N} jours d'affilée. C'est fait pour aujourd'hui.",
+	'{N} jours de suite. La journée compte.'
 ];
 
 /** Fr parallel of activeNudge: gentle nudge, never guilt. */
@@ -60,7 +60,7 @@ export const activeNudgeFr: string[] = [
 export const zeroStreakFr: string[] = [
 	'Pas encore de série. Chaque parcours commence au jour un.',
 	'Page vierge. Joue quelques accords pour lancer le compteur.',
-	'Le jour un est gratuit. Va tamponner quelque chose.'
+	"Joue un accord aujourd'hui pour commencer une série."
 ];
 
 export type StreakLineKind = 'activePracticedToday' | 'activeNudge' | 'zeroStreak';
