@@ -114,6 +114,14 @@ const lastAttackAt = new Map<string, number>();
 const heldNotes: string[] = [];
 /** The single running comping loop, or null. See startCompLoop. */
 let activeLoop: ActiveLoop | null = null;
+/** The single running band, or null. See startBand. */
+let activeBand: ActiveBand | null = null;
+/**
+ * Band generation, bumped by every start and every stop like loopToken, so a
+ * start still awaiting its samples when a newer one begins never schedules.
+ */
+let bandToken = 0;
+let bandKit: BandKit | null = null;
 /**
  * Timestamp (Date.now()) until which a one-shot playNote/playChord/
  * playArpeggio attack might still be ringing. Read only through
@@ -161,6 +169,7 @@ export function setSoundEnabled(value: boolean): void {
 	if (!value) {
 		stopChordDemo();
 		stopCompLoop();
+		stopBand();
 		releaseAll();
 		audioBusyUntilMs = 0;
 	}
@@ -177,7 +186,7 @@ export function setSoundEnabled(value: boolean): void {
  */
 export function isAppAudioActive(): boolean {
 	if (heldNotes.length > 0) return true;
-	if (activeLoop !== null) return true;
+	if (activeLoop !== null || activeBand !== null) return true;
 	return Date.now() < audioBusyUntilMs;
 }
 
@@ -879,6 +888,8 @@ export async function startCompLoop(opts: CompLoopOptions): Promise<CompLoopHand
 	// stale by the time it resolves, then tear down whatever is playing.
 	const token = (loopToken += 1);
 	teardownActiveLoop();
+	// The band and the loop share the Transport: only one may own it.
+	stopBand();
 
 	const beatsPerBar =
 		Number.isFinite(opts.beatsPerBar) && (opts.beatsPerBar ?? 0) > 0
@@ -968,6 +979,288 @@ export async function startCompLoop(opts: CompLoopOptions): Promise<CompLoopHand
 }
 
 /**
+ * ---- The band ----
+ *
+ * A one-shot rhythm section for the sit-in and the round-end pass: the caller
+ * hands over parts (what sounds at which beat, already chosen by
+ * `$lib/practice/band`) and cues (what the screen is told at which beat); this
+ * engine only plays them. Like the comping loop it runs on Tone's Transport,
+ * so a bar is never late, and a generation token makes a second start cancel
+ * the first.
+ *
+ * Sound off does not stop the pass: the cues still fire in time from a plain
+ * timer so a chart can still go into ink on the beat, and nothing is loaded or
+ * played. Turning sound off WHILE a band plays stops it (`onEnd(false)`).
+ * Tone failing to load falls back to the same silent clock, since audio is an
+ * enhancement.
+ */
+
+export type BandVoiceName = 'stick' | 'ride' | 'hat' | 'shaker' | 'rim' | 'bass' | 'piano';
+
+export interface BandPart {
+	/** Beats from the start of the pass. */
+	beat: number;
+	voice: BandVoiceName;
+	/** Length in beats. */
+	beats: number;
+	velocity: number;
+	/** Tone-ready pitches for the bass and piano. */
+	pitches?: string[];
+}
+
+export interface BandCue<T> {
+	beat: number;
+	tag: T;
+}
+
+export interface BandPlay<T> {
+	parts: BandPart[];
+	/** The pass lasts this many beats. */
+	totalBeats: number;
+	bpm: number;
+	cues?: BandCue<T>[];
+	/** Fired as each cue's beat SOUNDS (synchronised to the audio clock, not to scheduling). */
+	onCue?: (tag: T) => void;
+	/** `true` when the pass ran to its end, `false` when sound was turned off or another sound took over. */
+	onEnd?: (finished: boolean) => void;
+}
+
+export interface BandHandle {
+	/** Stops the band and releases its voices. Idempotent; does not call onEnd. */
+	stop(): void;
+	isRunning(): boolean;
+}
+
+interface ActiveBand {
+	token: number;
+	tone: ToneModule | null;
+	transportIds: number[];
+	timers: ReturnType<typeof setTimeout>[];
+	onEnd?: (finished: boolean) => void;
+}
+
+interface BandKit {
+	drums: Record<'stick' | 'ride' | 'hat' | 'shaker' | 'rim', ToneNS.NoiseSynth>;
+	bass: ToneNS.Synth;
+}
+
+/** Highpass corner and decay of each unpitched voice, and its gain in dB. */
+const DRUM_VOICES: Record<
+	'stick' | 'ride' | 'hat' | 'shaker' | 'rim',
+	{ highpass: number; decay: number; volume: number }
+> = {
+	stick: { highpass: 2400, decay: 0.03, volume: -8 },
+	ride: { highpass: 7000, decay: 0.28, volume: -20 },
+	hat: { highpass: 9000, decay: 0.06, volume: -16 },
+	shaker: { highpass: 7000, decay: 0.07, volume: -20 },
+	rim: { highpass: 1800, decay: 0.035, volume: -12 }
+};
+
+function ensureBandKit(t: ToneModule): BandKit {
+	if (bandKit) return bandKit;
+	const make = (name: keyof typeof DRUM_VOICES): ToneNS.NoiseSynth => {
+		const spec = DRUM_VOICES[name];
+		const filter = new t.Filter(spec.highpass, 'highpass').toDestination();
+		return new t.NoiseSynth({
+			noise: { type: 'white' },
+			envelope: { attack: 0.001, decay: spec.decay, sustain: 0, release: 0.01 },
+			volume: spec.volume
+		}).connect(filter);
+	};
+	bandKit = {
+		drums: {
+			stick: make('stick'),
+			ride: make('ride'),
+			hat: make('hat'),
+			shaker: make('shaker'),
+			rim: make('rim')
+		},
+		bass: new t.Synth({
+			oscillator: { type: 'triangle' },
+			envelope: { attack: 0.012, decay: 0.25, sustain: 0.45, release: 0.2 },
+			volume: -4
+		}).toDestination()
+	};
+	return bandKit;
+}
+
+function teardownActiveBand(): void {
+	const band = activeBand;
+	activeBand = null;
+	if (!band) return;
+	for (const timer of band.timers) clearTimeout(timer);
+	if (band.tone) {
+		try {
+			const transport = band.tone.getTransport();
+			for (const id of band.transportIds) transport.clear(id);
+			transport.stop();
+			transport.cancel(0);
+			transport.position = 0;
+			band.tone.getDraw().cancel(0);
+		} catch {
+			// Teardown runs from component destroy paths and must never throw.
+		}
+		releaseAll();
+		markAudioBusyFor(CHORD_AUDIO_GATE_MS);
+	}
+}
+
+/**
+ * Stops the band, if one plays, and invalidates a start still awaiting its
+ * samples. Tells the band's `onEnd(false)` so a screen waiting on the pass
+ * can settle. Safe to call with nothing playing.
+ */
+export function stopBand(): void {
+	bandToken += 1;
+	const onEnd = activeBand?.onEnd;
+	teardownActiveBand();
+	try {
+		onEnd?.(false);
+	} catch {
+		// A listener must never break playback.
+	}
+}
+
+export function bandRunning(): boolean {
+	return activeBand !== null;
+}
+
+function startSilentBand<T>(token: number, play: BandPlay<T>): BandHandle {
+	const spb = secondsPerBeat(clampBpm(play.bpm));
+	const band: ActiveBand = { token, tone: null, transportIds: [], timers: [], onEnd: play.onEnd };
+	for (const cue of play.cues ?? []) {
+		band.timers.push(
+			setTimeout(() => {
+				if (bandToken === token) play.onCue?.(cue.tag);
+			}, cue.beat * spb * 1000)
+		);
+	}
+	band.timers.push(
+		setTimeout(() => {
+			if (bandToken !== token) return;
+			teardownActiveBand();
+			play.onEnd?.(true);
+		}, play.totalBeats * spb * 1000)
+	);
+	activeBand = band;
+	return bandHandle(token);
+}
+
+function bandHandle(token: number): BandHandle {
+	return {
+		stop() {
+			if (activeBand?.token !== token) return;
+			bandToken += 1;
+			teardownActiveBand();
+		},
+		isRunning() {
+			return activeBand?.token === token;
+		}
+	};
+}
+
+/**
+ * Plays the band once and resolves with a handle, or null when it was
+ * superseded or stopped before it began. Never rejects.
+ *
+ * Order matters: a second start first claims a new token and tears the
+ * running band down; the Strudel engine's surfaces are told to stop BEFORE
+ * anything sounds (announceStart); a running comping loop is stopped because
+ * the two share the Transport.
+ */
+export async function startBand<T>(play: BandPlay<T>): Promise<BandHandle | null> {
+	const token = (bandToken += 1);
+	const previous = activeBand?.onEnd;
+	teardownActiveBand();
+	try {
+		previous?.(false);
+	} catch {
+		// Never break the new start for the old band's listener.
+	}
+	stopCompLoop();
+	if (play.parts.length === 0 && (play.cues?.length ?? 0) === 0) return null;
+
+	if (!soundEnabled()) return startSilentBand(token, play);
+	announceStart();
+
+	try {
+		const t = await loadTone();
+		await t.start();
+		beginSampleLoad(t);
+		if (samplerReady) await samplerReady;
+		if (token !== bandToken) return null;
+
+		const kit = ensureBandKit(t);
+		const transport = t.getTransport();
+		transport.stop();
+		transport.cancel(0);
+		transport.position = 0;
+		transport.bpm.value = clampBpm(play.bpm);
+		const spb = secondsPerBeat(clampBpm(play.bpm));
+
+		const band: ActiveBand = { token, tone: t, transportIds: [], timers: [], onEnd: play.onEnd };
+		for (const part of play.parts) {
+			band.transportIds.push(
+				transport.schedule((time) => {
+					if (bandToken !== token) return;
+					try {
+						if (part.voice === 'bass') {
+							kit.bass.triggerAttackRelease(
+								part.pitches?.[0] ?? 'E2',
+								part.beats * spb * 0.9,
+								time,
+								part.velocity
+							);
+						} else if (part.voice === 'piano') {
+							activeInstrument()?.triggerAttackRelease(
+								part.pitches ?? [],
+								part.beats * spb,
+								time,
+								part.velocity
+							);
+						} else {
+							kit.drums[part.voice].triggerAttackRelease(
+								Math.max(0.02, part.beats * spb),
+								time,
+								part.velocity
+							);
+						}
+					} catch {
+						// Two attacks in one audio tick on one voice: skip the second.
+					}
+				}, part.beat * spb)
+			);
+		}
+		for (const cue of play.cues ?? []) {
+			band.transportIds.push(
+				transport.schedule((time) => {
+					t.getDraw().schedule(() => {
+						if (bandToken === token) play.onCue?.(cue.tag);
+					}, time);
+				}, cue.beat * spb)
+			);
+		}
+		// The last parts ring out before the pass is called over.
+		band.transportIds.push(
+			transport.schedule((time) => {
+				t.getDraw().schedule(() => {
+					if (bandToken !== token) return;
+					teardownActiveBand();
+					play.onEnd?.(true);
+				}, time);
+			}, play.totalBeats * spb + 0.25)
+		);
+
+		activeBand = band;
+		transport.start('+0.05');
+		return bandHandle(token);
+	} catch {
+		if (token !== bandToken) return null;
+		return startSilentBand(token, play);
+	}
+}
+
+/**
  * Defensive BPM floor/ceiling for the Transport itself. The UI already clamps
  * to the learner range via loopTiming.clampTempo; this only guarantees the
  * Transport never receives 0 or a non-finite value, which would stall or
@@ -995,6 +1288,9 @@ export function _resetForTests(): void {
 	stopChordDemo();
 	demoToken = 0;
 	teardownActiveLoop();
+	teardownActiveBand();
+	bandToken = 0;
+	bandKit = null;
 	audioBusyUntilMs = 0;
 	loopToken = 0;
 	tonePromise = null;
