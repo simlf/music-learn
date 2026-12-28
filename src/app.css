@@ -163,9 +163,6 @@ body {
 	font-family: var(--font-sans);
 }
 
-/* Hairline rules are the default border: a bare `border` utility draws a
-   1px line in --color-hairline instead of currentColor. A component that
-   wants emphasis sets its own colour (ink) explicitly. */
 /* A tune title in a list: League Gothic ships one weight. */
 .tune-name {
 	font-weight: 400;
@@ -174,11 +171,19 @@ body {
 	text-transform: uppercase;
 }
 
+/* Hairline rules are the default border: a bare `border` utility draws a
+   1px line in --color-hairline instead of currentColor. A component that
+   wants emphasis sets its own colour (ink) explicitly. */
 @layer base {
 	*,
 	::before,
 	::after {
 		border-color: var(--color-hairline);
+	}
+
+	/* The framework's half-strength ink hint falls below AA contrast. */
+	::placeholder {
+		color: var(--color-muted);
 	}
 }
 

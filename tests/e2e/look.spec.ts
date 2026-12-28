@@ -118,7 +118,11 @@ async function faults(page: Page): Promise<string[]> {
 
 			// WCAG 1.4.3 exempts inactive controls.
 			if (element.closest('[disabled], [aria-disabled="true"]')) continue;
-			const colour = parse(inSvgText ? style.fill : style.color);
+			// An empty field shows its hint, which has a colour of its own.
+			const hint = element instanceof HTMLInputElement && element.value === '' && element.placeholder !== '';
+			const colour = parse(
+				hint ? getComputedStyle(element, '::placeholder').color : inSvgText ? style.fill : style.color
+			);
 			// An SVG label sits on the shape drawn just before it, not on a CSS background.
 			const shape = inSvgText ? element.parentElement?.querySelector(':scope > circle') : null;
 			const around = shape?.getBoundingClientRect();
@@ -223,6 +227,10 @@ for (const [size, viewport] of [
 			await check(page, 'today');
 			await page.getByTestId('today-game-row').click();
 			await check(page, 'today-game');
+			// The tune picked above is now marked as added on the shelf.
+			await page.goto('/tunes');
+			await page.getByTestId('preset-added-marker').waitFor();
+			await check(page, 'tunes-added');
 			await page.goto('/sit-in');
 			await page.getByRole('button', { name: 'Start' }).waitFor();
 			await check(page, 'sit-in');

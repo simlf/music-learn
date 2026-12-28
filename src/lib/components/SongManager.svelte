@@ -677,9 +677,10 @@
 		font-size: var(--text-body);
 	}
 
-	/* DPOL-01: already-added preset stays discoverable/clickable, just visually receded. */
+	/* An added preset stays clickable and sits back on the page's own paper: a fade
+	   would take its text below AA contrast. */
 	.preset-card--added {
-		opacity: 0.7;
+		background: var(--color-paper);
 	}
 
 	.chip {
