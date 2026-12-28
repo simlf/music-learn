@@ -81,6 +81,26 @@ export interface PhraseLeadOptions {
  */
 export async function leadWithPhrase(options: PhraseLeadOptions): Promise<PhraseLead | null> {
 	const now = options.now ?? new Date();
+	const plan = await planPhrase(options);
+	if (plan === null) return null;
+
+	const spent = claimIntroductions(plan.lead.phrase.introducedFactIds, now);
+	if (spent.length > 0) {
+		if (plan.allowance.trickle) consumeTrickle(spent.length, now);
+		else consumeIntroBudget(spent.length, now);
+	}
+	return plan.lead;
+}
+
+/**
+ * The phrase leadWithPhrase would lead with, built without spending any
+ * intake: what Today reads to name the bars on its button. The allowance it
+ * was cut by comes with it so the one caller that spends can spend it.
+ */
+export async function planPhrase(
+	options: PhraseLeadOptions
+): Promise<{ lead: PhraseLead; allowance: { facts: number; trickle: boolean } } | null> {
+	const now = options.now ?? new Date();
 	// The phrase counts inside what the day owes and leaves the composed floor
 	// its questions, so it is cut to the room there is, or skipped.
 	const questionCap = phraseQuestionCap(options.baseTarget);
@@ -104,16 +124,13 @@ export async function leadWithPhrase(options: PhraseLeadOptions): Promise<Phrase
 	});
 	if (phrase.items.length === 0) return null;
 
-	const spent = claimIntroductions(phrase.introducedFactIds, now);
-	if (spent.length > 0) {
-		if (allowance.trickle) consumeTrickle(spent.length, now);
-		else consumeIntroBudget(spent.length, now);
-	}
-
 	return {
-		songId: song.id,
-		phrase,
-		composedTarget: composedTargetAfterPhrase(options.baseTarget, phrase.items.length)
+		lead: {
+			songId: song.id,
+			phrase,
+			composedTarget: composedTargetAfterPhrase(options.baseTarget, phrase.items.length)
+		},
+		allowance
 	};
 }
 

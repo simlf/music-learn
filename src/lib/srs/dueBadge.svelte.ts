@@ -1,5 +1,5 @@
 /**
- * Reactive "cards due now" count for the Practice tab badge (B7).
+ * Reactive "cards due now" count for the Today tab badge (B7).
  *
  * A `.svelte.ts` module (not plain `.ts`) so the module-level `$state` below
  * is genuinely reactive, mirroring `locale.svelte.ts` and

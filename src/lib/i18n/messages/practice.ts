@@ -42,7 +42,7 @@ export const practice = {
 		'practice.pre.today': '{N} TODAY',
 		'practice.pre.waiting': '{N} WAITING',
 		'practice.placement.heading': 'What do you already know?',
-		'practice.placement.hint': 'Pick the closest. You can change it any time on this page.',
+		'practice.placement.hint': 'Pick the closest. You can change it any time in settings.',
 		'practice.placement.nothing.label': 'Nothing yet',
 		'practice.placement.nothing.body': 'Start with white-key major and minor triads.',
 		'practice.placement.triads.label': 'Triads',
@@ -220,7 +220,7 @@ export const practice = {
 		'practice.pre.today': "{N} AUJOURD'HUI",
 		'practice.pre.waiting': '{N} EN ATTENTE',
 		'practice.placement.heading': 'Que sais-tu déjà ?',
-		'practice.placement.hint': 'Choisis le plus proche. Tu peux le changer à tout moment sur cette page.',
+		'practice.placement.hint': 'Choisis le plus proche. Tu peux le changer à tout moment dans les réglages.',
 		'practice.placement.nothing.label': 'Rien encore',
 		'practice.placement.nothing.body':
 			'Commence par les triades majeures et mineures sur les touches blanches.',

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { DESKTOP, HUBS, PHONE, SCREENSHOT_DIR } from './helpers';
+import { DESKTOP, HUBS, PHONE, SCREENSHOT_DIR, skipPlacement } from './helpers';
 
 /**
- * Phone-first layout checks for the four hubs.
+ * Phone-first layout checks for the pages the nav reaches (Today, Tunes, Book, settings).
  *
  * Retires the recurring "do the hubs render on a phone / does the tab bar show
  * / does anything overflow sideways" half of the manual visual UAT backlog.
@@ -17,6 +17,7 @@ test.describe('phone viewport 375x812', () => {
 		test(`${hub.name} renders with the bottom tab bar and no sideways scroll`, async ({
 			page
 		}) => {
+			await skipPlacement(page);
 			await page.goto(hub.path);
 
 			await expect(page.getByRole('heading', { level: 1, name: hub.heading })).toBeVisible();
@@ -25,7 +26,7 @@ test.describe('phone viewport 375x812', () => {
 			// The phone tab bar is the primary nav below the 640px `sm:` breakpoint.
 			const tabBar = page.getByTestId('bottom-tab-bar');
 			await expect(tabBar).toBeVisible();
-			await expect(tabBar.getByRole('link')).toHaveCount(4);
+			await expect(tabBar.getByRole('link')).toHaveCount(3);
 
 			/*
 			 * Horizontal overflow check. Compared against clientWidth, not
@@ -44,10 +45,19 @@ test.describe('phone viewport 375x812', () => {
 	}
 
 	test('the active tab is the one matching the current route', async ({ page }) => {
+		await skipPlacement(page);
+		await page.goto('/tunes');
+		const active = page.locator('.bottom-tab-bar__item--active');
+		await expect(active).toHaveCount(1);
+		await expect(active).toContainText('Tunes');
+	});
+
+	test('a practice round keeps Today lit, since Today starts it', async ({ page }) => {
+		await skipPlacement(page);
 		await page.goto('/practice');
 		const active = page.locator('.bottom-tab-bar__item--active');
 		await expect(active).toHaveCount(1);
-		await expect(active).toContainText('Practice');
+		await expect(active).toContainText('Today');
 	});
 });
 
@@ -56,6 +66,7 @@ test.describe('desktop viewport 1280x800', () => {
 
 	for (const hub of HUBS) {
 		test(`${hub.name} renders with the masthead nav and no sideways scroll`, async ({ page }) => {
+			await skipPlacement(page);
 			await page.goto(hub.path);
 
 			await expect(page.getByRole('heading', { level: 1, name: hub.heading })).toBeVisible();
@@ -85,8 +96,9 @@ test.describe('screenshot capture', () => {
 		['phone', PHONE],
 		['desktop', DESKTOP]
 	] as const) {
-		test(`captures the four hubs at ${label} width`, async ({ page }) => {
+		test(`captures the nav pages at ${label} width`, async ({ page }) => {
 			await page.setViewportSize(viewport);
+			await skipPlacement(page);
 			for (const hub of HUBS) {
 				await page.goto(hub.path);
 				await expect(page.getByRole('heading', { level: 1, name: hub.heading })).toBeVisible();
@@ -102,13 +114,12 @@ test.describe('screenshot capture', () => {
 test.describe('placement on a fresh device (phone)', () => {
 	test.use({ viewport: PHONE });
 
-	test('asks what the user knows, and a triads answer lands on the pre-start card', async ({
+	test('asks what the user knows, and a triads answer lands on the tune shelf', async ({
 		page
 	}) => {
-		await page.goto('/practice');
+		await page.goto('/');
 		await expect(page.getByTestId('practice-placement')).toBeVisible();
 		await page.getByTestId('practice-placement-triads').click();
-		await expect(page.getByTestId('practice-pre-start')).toBeVisible();
-		await expect(page.getByTestId('practice-first-run-gloss')).toBeVisible();
+		await expect(page.getByTestId('today-shelf')).toBeVisible();
 	});
 });

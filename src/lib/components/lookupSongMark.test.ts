@@ -12,7 +12,7 @@ import { saveSong } from '$lib/practice/songs';
  * only) - this suite only asserts the mark itself.
  */
 
-const { default: Page } = await import('./+page.svelte');
+const { default: Page } = await import('./LookupPanel.svelte');
 
 function renderPage() {
 	return render(Page);

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DESKTOP, HUBS, PHONE, SCREENSHOT_DIR, skipPlacement } from './helpers';
+import { DESKTOP, HUBS, openLookup, PHONE, SCREENSHOT_DIR, skipPlacement } from './helpers';
 
 /**
  * Automates what a browser can show of the two visual checks still owed to a
@@ -46,14 +46,16 @@ for (const [label, viewport] of [
 	test.describe(`hub accent and layout at ${label} width`, () => {
 		test.use({ viewport });
 
-		test(`the active nav item is ink on paper and the Practice start button is the tune colour (${label})`, async ({
+		test(`the active nav item is ink on paper (${label})`, async ({
 			page
 		}) => {
-			// The primary Button fills with the tune colour; the nav's active item is ink fill.
+			// The nav's active item is ink fill (the Play button's tune fill is checked in today.spec.ts).
 			await skipPlacement(page);
 			for (const hub of HUBS) {
 				await page.goto(hub.path);
 				await expect(page.getByRole('heading', { level: 1, name: hub.heading })).toBeVisible();
+				// Settings sits behind the header button, so no nav item is lit on it.
+				if (hub.name === 'settings') continue;
 				const selector =
 					label === 'phone' ? '.bottom-tab-bar__item--active' : '.masthead__link--active';
 				const active = page.locator(selector).first();
@@ -64,13 +66,6 @@ for (const [label, viewport] of [
 					expect(bg.replace(/\s/g, ''), `${hub.path} active tab fill`).toBe(
 						inkColour.replace(/\s/g, '')
 					);
-				}
-				if (hub.name === 'practice') {
-					const start = page.getByRole('button', { name: 'Start practice' });
-					await expect(start).toBeVisible();
-					const tune = await tokenColour(page, '--color-tune');
-					const fill = await start.evaluate((el) => getComputedStyle(el).backgroundColor);
-					expect(fill.replace(/\s/g, ''), 'Start practice fill').toBe(tune.replace(/\s/g, ''));
 				}
 				await page.screenshot({
 					path: `${SCREENSHOT_DIR}/hub-accent-${label}-${hub.name}.png`,
@@ -93,10 +88,7 @@ test.describe('bass ink-ring over interval-coloured keys', () => {
 	 * and measures the real computed colours.
 	 */
 	test('the ink ring and B badge read on every interval fill', async ({ page }) => {
-		await page.goto('/');
-		await page.getByRole('heading', { level: 1, name: 'Chord lookup' }).waitFor();
-		await page.getByRole('textbox').fill('Cmaj7');
-		await page.getByRole('button', { name: /stamp/i }).click();
+		await openLookup(page, 'Cmaj7');
 		await page.locator('.piano-keyboard__key--root').first().waitFor();
 		const roles = ['root', 'third', 'fifth', 'seventh'] as const;
 		const inkColour = await tokenColour(page, '--color-ink');

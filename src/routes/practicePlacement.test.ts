@@ -12,7 +12,7 @@ import { TIER_SEEN_KEY } from '$lib/practice/tierPath';
  * Start where you are: an empty device asks what the user already knows
  * before anything is taught; the two numbers on the pre-start card are
  * glossed until a first answer is graded; and the tier is changeable from
- * Practice itself. Mock harness mirrors practiceSeedHandoff.test.ts.
+ * settings. Mock harness mirrors practiceSeedHandoff.test.ts.
  */
 
 const introduceNewCardsMock = vi.fn();
@@ -156,7 +156,7 @@ describe('first-run gloss of TODAY and WAITING', () => {
 	});
 });
 
-describe('tier control on Practice', () => {
+describe('tier control in settings', () => {
 	beforeEach(() => {
 		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 1, unlockedTiers: [1], startTier: 1 }));
 		getAllCardsMock.mockResolvedValue([dueCard('chord-formula:C')]);
@@ -164,8 +164,8 @@ describe('tier control on Practice', () => {
 	});
 
 	it('applies a tapped tier at once, names it, and marks it seen so it is not celebrated', async () => {
-		const { default: PracticePage } = await import('./practice/+page.svelte');
-		render(PracticePage);
+		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
+		render(TierSettings);
 		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
 		const control = screen.getByTestId('practice-tier-control');
 
@@ -176,72 +176,58 @@ describe('tier control on Practice', () => {
 		await waitFor(() =>
 			expect(within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 3' })).toHaveAttribute('aria-pressed', 'true')
 		);
-		expect(screen.queryByTestId('tier-path-unlocked')).not.toBeInTheDocument();
 	});
 
-	it('says so too when budget remains but the reload introduced nothing (over-backlog trickle spent)', async () => {
+	async function pickTier(tier: number): Promise<void> {
+		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
+		render(TierSettings);
+		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
+		await fireEvent.click(
+			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: `Set tier ${tier}` })
+		);
+		await waitFor(() => expect(getLevelState().currentTier).toBe(tier));
+		// The notice is set after the deck read that follows the tier write.
+		await tick();
+		await tick();
+	}
+
+	// Every tier is offered, mastery gates who reaches one.
+	it('offers all six tiers, every one enabled', async () => {
+		const { default: TierSettings } = await import('$lib/components/TierSettings.svelte');
+		render(TierSettings);
+		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
+		const control = screen.getByTestId('practice-tier-control');
+		for (const tier of [1, 2, 3, 4, 5, 6]) {
+			expect(within(control).getByRole('button', { name: `Set tier ${tier}` })).toBeEnabled();
+		}
+	});
+
+	// Source: review finding: changing the level must not spend the day's intake, because Today
+	// plans the stand tune's phrase first and phraseRound needs that order.
+	it('never introduces cards itself, whatever the budget', async () => {
+		remainingIntroBudgetMock.mockReturnValue(10);
+		await pickTier(3);
+		expect(introduceNewCardsMock).not.toHaveBeenCalled();
+	});
+
+	it('says so too when budget remains but an over-backlog deck has used its daily trickle', async () => {
 		remainingIntroBudgetMock.mockReturnValue(9);
 		trickleSpentTodayMock.mockReturnValue(true);
-		const { default: PracticePage } = await import('./practice/+page.svelte');
-		render(PracticePage);
-		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
-		await fireEvent.click(
-			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 4' })
-		);
-		expect(await screen.findByTestId('practice-tier-notice')).toBeInTheDocument();
+		const symbols = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'Db', 'Eb', 'Gb', 'Ab', 'Bb', 'Cm', 'Dm', 'Em', 'Fm', 'Gm', 'Am', 'Bm', 'Cm7', 'Dm7'];
+		getDueCardsMock.mockResolvedValue(symbols.map((symbol) => dueCard(`chord-formula:${symbol}`)));
+		await pickTier(4);
+		expect(screen.getByTestId('practice-tier-notice')).toBeInTheDocument();
 	});
 
-	it('says nothing when budget remains and the chosen tier simply has nothing new to teach', async () => {
+	it('says nothing when budget remains: the next round will teach the new level', async () => {
 		remainingIntroBudgetMock.mockReturnValue(10);
-		const { default: PracticePage } = await import('./practice/+page.svelte');
-		render(PracticePage);
-		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
-		await fireEvent.click(
-			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 2' })
-		);
-		await waitFor(() => expect(getLevelState().currentTier).toBe(2));
-		await waitFor(() =>
-			expect(
-				within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 2' })
-			).toHaveAttribute('aria-pressed', 'true')
-		);
-		// The notice is set in the continuation after load(); flush it before asserting absence.
-		await tick();
-		await tick();
-		expect(screen.queryByTestId('practice-tier-notice')).not.toBeInTheDocument();
-	});
-
-	it('shows no notice when the reload did introduce new cards', async () => {
-		remainingIntroBudgetMock.mockReturnValueOnce(10).mockReturnValue(10);
-		const { default: PracticePage } = await import('./practice/+page.svelte');
-		render(PracticePage);
-		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
-		// The budget drops across the reload that introduces.
-		remainingIntroBudgetMock.mockReset().mockReturnValueOnce(10).mockReturnValue(0);
-		await fireEvent.click(
-			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 3' })
-		);
-		await waitFor(() => expect(getLevelState().currentTier).toBe(3));
-		await waitFor(() =>
-			expect(
-				within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 3' })
-			).toHaveAttribute('aria-pressed', 'true')
-		);
-		// The notice is set in the continuation after load(); flush it before asserting absence.
-		await tick();
-		await tick();
+		await pickTier(2);
 		expect(screen.queryByTestId('practice-tier-notice')).not.toBeInTheDocument();
 	});
 
 	it('says plainly that the tier starts tomorrow when today\'s intake is spent', async () => {
 		remainingIntroBudgetMock.mockReturnValue(0);
-		const { default: PracticePage } = await import('./practice/+page.svelte');
-		render(PracticePage);
-		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
-		await fireEvent.click(
-			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 4' })
-		);
-		const notice = await screen.findByTestId('practice-tier-notice');
-		expect(notice).toHaveTextContent("start with tomorrow's new cards");
+		await pickTier(4);
+		expect(screen.getByTestId('practice-tier-notice')).toHaveTextContent("start with tomorrow's new cards");
 	});
 });

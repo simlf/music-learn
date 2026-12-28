@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { openLookup } from './helpers';
 
 /**
- * The masthead MIDI chip's connect lifecycle and self-hiding behavior, in
+ * The settings MIDI chip's connect lifecycle and self-hiding behavior, in
  * real Chromium (Phase 38 Plan 04, MIDI-01/MIDI-04).
  *
  * THE BOUNDARY THIS SPEC DELIBERATELY DOES NOT CROSS: Chromium has a Web
@@ -26,7 +27,7 @@ import { expect, test } from '@playwright/test';
 test.use({ permissions: ['midi'] });
 
 test('tapping the chip always reaches a terminal connection state', async ({ page }) => {
-	await page.goto('/');
+	await page.goto('/settings');
 
 	const chip = page.getByTestId('midi-status');
 	await expect(chip).toBeVisible();
@@ -60,14 +61,14 @@ test('a browser without Web MIDI shows no MIDI chrome and every existing flow st
 		});
 	});
 
-	await page.goto('/');
+	await page.goto('/settings');
 
 	await expect(page.getByTestId('midi-status')).toHaveCount(0);
 
 	// The real-browser proof of the ROADMAP's third success criterion: no
 	// MIDI chrome, and the non-MIDI on-screen-keyboard path is not a
 	// degraded fallback - it still works end to end.
-	await page.getByTestId('starter-chord').first().click();
+	await openLookup(page, 'Cmaj7');
 	await expect(page.getByTestId('chord-result')).toBeVisible();
 });
 
@@ -75,7 +76,7 @@ test('navigating away during a connect attempt leaves the app healthy', async ({
 	const pageErrors: Error[] = [];
 	page.on('pageerror', (err) => pageErrors.push(err));
 
-	await page.goto('/');
+	await page.goto('/settings');
 	await page.getByTestId('midi-status').click();
 
 	/*
@@ -87,12 +88,13 @@ test('navigating away during a connect attempt leaves the app healthy', async ({
 	 * preserves the realm, so the pending promise really does resolve into a
 	 * still-live module while the user is on another route.
 	 */
-	await page.getByRole('link', { name: 'Learn' }).click();
-	await expect(page.getByRole('heading', { name: 'Learn' })).toBeVisible();
+	await page.getByRole('link', { name: 'Book' }).click();
+	await expect(page.getByRole('heading', { name: 'Book' })).toBeVisible();
 
-	// The chip is still mounted (it lives in the masthead, which every route
-	// shares), so the observable guarantee is assertable: the connect attempt
-	// resolved into a terminal state rather than getting stuck on "connecting".
+	// Coming back to settings client-side, the connect attempt that started
+	// before leaving must have resolved into a terminal state rather than
+	// getting stuck on "connecting".
+	await page.getByTestId('settings-button').click();
 	const chip = page.getByTestId('midi-status');
 	await expect
 		.poll(() => chip.getAttribute('data-midi-state'), { timeout: 5_000 })
@@ -127,7 +129,7 @@ test('the connect path never requests system-exclusive access (T-38-01, real bro
 		});
 	});
 
-	await page.goto('/');
+	await page.goto('/settings');
 
 	const chip = page.getByTestId('midi-status');
 	await expect(chip).toHaveAttribute('data-midi-state', 'idle');

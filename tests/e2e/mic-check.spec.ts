@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openLookup } from './helpers';
 
 /**
  * The opt-in "check it on your piano" mic panel (Spike 025) on the Lookup
@@ -13,10 +14,7 @@ import { expect, test } from '@playwright/test';
  */
 
 async function lookUpCm7(page: import('@playwright/test').Page): Promise<void> {
-	await page.goto('/');
-	// The empty-state starter chips (D-09) are the deterministic zero-typing
-	// path into a recognized, non-slash chord result.
-	await page.getByTestId('starter-chord').first().click();
+	await openLookup(page, 'Cm7');
 	await expect(page.getByTestId('chord-result')).toBeVisible();
 	await expect(page.getByTestId('mic-check-panel')).toBeVisible();
 }
@@ -48,7 +46,7 @@ test('permission denied shows a calm fallback and never breaks the rest of the p
 	await expect(page.getByTestId('mic-check-status')).toContainText(/denied|micro/i);
 
 	// The rest of the page still works: no broken state, no crash.
-	await expect(page.getByRole('heading', { name: 'Chord lookup' })).toBeVisible();
+	await expect(page.getByTestId('lookup-panel')).toBeVisible();
 	await expect(page.getByTestId('mic-check-stop')).toHaveCount(0);
 	expect(pageErrors).toEqual([]);
 });

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PracticePage from './practice/+page.svelte';
+import TierSettings from '$lib/components/TierSettings.svelte';
 import { newCard, Rating } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
 import { DAILY_TARGET, answeredToday, recordDailyAnswer } from '$lib/practice/dailySession';
@@ -218,20 +219,20 @@ describe('B1: a small due set is not padded up to the target', () => {
 	});
 });
 
-describe('the quiet tier line on the pre-start card (ml-practice-variety)', () => {
+describe('the quiet tier line in settings (ml-practice-variety)', () => {
 	it('names the tier the round draws new material from, and nothing more', async () => {
 		localStorage.setItem(LEVEL_KEY, JSON.stringify({ currentTier: 2, unlockedTiers: [1, 2], startTier: 1 }));
 		getDueCardsMock.mockResolvedValue(TWENTY_SYMBOLS.slice(0, 3).map(makeChordCard));
-		render(PracticePage);
-		await screen.findByTestId('practice-pre-start');
+		render(TierSettings);
+		await screen.findByTestId('practice-tier-line');
 
 		expect(screen.getByTestId('practice-tier-line')).toHaveTextContent('TIER 2 · All-key triads');
 	});
 
 	it('defaults to tier 1 on a fresh device', async () => {
 		getDueCardsMock.mockResolvedValue(TWENTY_SYMBOLS.slice(0, 3).map(makeChordCard));
-		render(PracticePage);
-		await screen.findByTestId('practice-pre-start');
+		render(TierSettings);
+		await screen.findByTestId('practice-tier-line');
 
 		expect(screen.getByTestId('practice-tier-line')).toHaveTextContent('TIER 1 · White-key triads');
 	});

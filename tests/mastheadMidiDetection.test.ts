@@ -15,8 +15,8 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
  * not the detection.
  *
  * This file supplies the discriminator: with `navigator.requestMIDIAccess`
- * present, the masthead MUST render the chip. That can only happen if the root
- * layout mounts MidiStatus AND `initMidi()` runs AND the feature detect resolves
+ * present, MidiStatus MUST render the chip. That can only happen if the root
+ * layout's mount runs `initMidi()` AND the feature detect resolves
  * to supported, so the pair of files brackets the real behaviour.
  *
  * WHY ITS OWN FILE: `initMidi()` is once-per-module-load by design (a second
@@ -44,6 +44,7 @@ vi.mock('$app/state', () => ({
 }));
 
 const { default: RootLayout } = await import('../src/routes/+layout.svelte');
+const { default: MidiStatus } = await import('../src/lib/components/MidiStatus.svelte');
 
 afterEach(() => {
 	cleanup();
@@ -54,12 +55,14 @@ afterAll(() => {
 });
 
 describe('MidiStatus renders MIDI chrome once Web MIDI is detected (MIDI-04 positive control)', () => {
-	it('renders the masthead midi-status chip, in its idle state, with requestMIDIAccess present', () => {
+	it('shows the settings midi-status chip in its idle state, with requestMIDIAccess present', () => {
 		const emptyChildren = createRawSnippet(() => ({
 			render: () => '<div></div>'
 		}));
 
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
+		// The layout's initMidi() drives the chip that settings shows.
+		render(MidiStatus);
 
 		const chip = screen.getByTestId('midi-status');
 		expect(chip).toBeInTheDocument();

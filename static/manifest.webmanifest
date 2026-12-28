@@ -1,7 +1,7 @@
 {
 	"name": "Music Learn",
 	"short_name": "Music Learn",
-	"start_url": "/practice",
+	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",
 	"background_color": "#f3f0e8",
@@ -28,22 +28,9 @@
 	],
 	"shortcuts": [
 		{
-			"name": "Practice",
-			"short_name": "Practice",
-			"description": "Start a practice session",
-			"url": "/practice",
-			"icons": [
-				{
-					"src": "/icons/icon-192.png",
-					"sizes": "192x192",
-					"type": "image/png"
-				}
-			]
-		},
-		{
-			"name": "Look up a chord",
-			"short_name": "Lookup",
-			"description": "Decode a chord symbol from sheet music",
+			"name": "Today",
+			"short_name": "Today",
+			"description": "Play today's bars of your tune",
 			"url": "/",
 			"icons": [
 				{
@@ -54,10 +41,23 @@
 			]
 		},
 		{
-			"name": "Progress",
-			"short_name": "Progress",
-			"description": "See the streak and what needs practice",
-			"url": "/progress",
+			"name": "Tunes",
+			"short_name": "Tunes",
+			"description": "Pick the tune on your stand",
+			"url": "/tunes",
+			"icons": [
+				{
+					"src": "/icons/icon-192.png",
+					"sizes": "192x192",
+					"type": "image/png"
+				}
+			]
+		},
+		{
+			"name": "Settings",
+			"short_name": "Settings",
+			"description": "See your stats and change your level",
+			"url": "/settings",
 			"icons": [
 				{
 					"src": "/icons/icon-192.png",

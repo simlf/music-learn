@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+	openLookup,
 	DESKTOP,
 	exhaustIntroBudget,
 	openPracticeFamily,
@@ -60,7 +61,7 @@ const WCAG_MINIMUM_PX = 24;
 const ONE_OCTAVE_FIT_FLOOR_PX = 40;
 
 /**
- * Stamps a chord on the Lookup hub, which reveals a PianoKeyboard
+ * Opens a chord in the Lookup sheet, which reveals a PianoKeyboard
  * deterministically, then WAITS FOR THE REVEAL ANIMATION TO SETTLE.
  *
  * The settle step is load-bearing, not politeness. The lookup result animates in
@@ -73,9 +74,7 @@ const ONE_OCTAVE_FIT_FLOOR_PX = 40;
  * the transform to reach identity or it is measuring an animation, not a layout.
  */
 async function revealKeyboard(page: Page): Promise<void> {
-	await page.goto('/');
-	await page.getByRole('textbox').first().fill('Cm7');
-	await page.getByRole('button', { name: 'Stamp', exact: true }).click();
+	await openLookup(page, 'Cm7');
 	await expect(page.locator('.piano-keyboard')).toBeVisible();
 
 	await page
@@ -119,7 +118,7 @@ test.describe('bottom tab bar', () => {
 		await expect(page.getByTestId('bottom-tab-bar')).toBeVisible();
 
 		const boxes = await boxesOf(page, '.bottom-tab-bar__item');
-		expect(boxes).toHaveLength(4);
+		expect(boxes).toHaveLength(3);
 
 		for (const [index, box] of boxes.entries()) {
 			expect(box.width, `tab ${index} width`).toBeGreaterThanOrEqual(FINGERTIP_PX);
@@ -129,19 +128,18 @@ test.describe('bottom tab bar', () => {
 });
 
 /*
- * WR-10. The masthead MIDI chip renders at EVERY viewport width (unlike the
- * locale toggle, which is wrapped in a desktop-only container), so on a
- * Web-MIDI-capable phone it is a real finger target. Its stylesheet only
+ * WR-10. The MIDI chip in settings' device row renders at EVERY viewport width,
+ * so on a Web-MIDI-capable phone it is a real finger target. Its stylesheet only
  * guarantees the vertical half: `min-height: 44px` pins the height, while the
  * width is content-driven and capped at `max-width: 18ch` with an ellipsis. The
- * narrow phone is the case worth pinning, because that is where the masthead is
- * tightest and where its width clamp has to hold.
+ * narrow phone is the case worth pinning, because that is where the settings
+ * page is tightest and where its width clamp has to hold.
  */
-test.describe('masthead MIDI chip', () => {
+test.describe('settings MIDI chip', () => {
 	test.use({ viewport: PHONE_NARROW, permissions: ['midi'] });
 
 	test('is at least 44x44 on a narrow phone', async ({ page }) => {
-		await page.goto('/');
+		await page.goto('/settings');
 
 		const chip = page.getByTestId('midi-status');
 		await expect(chip).toHaveAttribute('data-midi-state', 'idle');
@@ -153,7 +151,7 @@ test.describe('masthead MIDI chip', () => {
 	});
 
 	test('stays at least 44x44 after a connect attempt resolves', async ({ page }) => {
-		await page.goto('/');
+		await page.goto('/settings');
 
 		const chip = page.getByTestId('midi-status');
 		await chip.click();
@@ -170,17 +168,16 @@ test.describe('masthead MIDI chip', () => {
 
 	/*
 	 * The chip's width clamp exists so a rogue or verbose USB descriptor cannot
-	 * shove the masthead around, so the masthead must not gain horizontal scroll
-	 * at the narrowest supported width.
+	 * widen the settings page, so the page must not gain horizontal scroll at the
+	 * narrowest supported width.
 	 */
-	test('does not give the masthead horizontal overflow', async ({ page }) => {
-		await page.goto('/');
+	test('does not give the settings page horizontal overflow', async ({ page }) => {
+		await page.goto('/settings');
 		await expect(page.getByTestId('midi-status')).toBeVisible();
 
 		const overflow = await page.evaluate(() => {
-			const masthead = document.querySelector('[data-testid="masthead"]');
-			if (!masthead) return null;
-			return { scrollWidth: masthead.scrollWidth, clientWidth: masthead.clientWidth };
+			const page = document.documentElement;
+			return { scrollWidth: page.scrollWidth, clientWidth: page.clientWidth };
 		});
 
 		expect(overflow).not.toBeNull();
@@ -834,7 +831,7 @@ for (const locale of ['en', 'fr']) {
 					truncated: element.scrollWidth > element.clientWidth
 				}))
 			);
-			expect(labels).toHaveLength(4);
+			expect(labels).toHaveLength(3);
 			for (const label of labels) {
 				expect(label.fontSize, `${label.text} font`).toBeGreaterThanOrEqual(MIN_TEXT_PX);
 				expect(label.truncated, `${label.text} truncated`).toBe(false);
@@ -852,6 +849,23 @@ for (const locale of ['en', 'fr']) {
 	});
 }
 
+for (const width of [360, 375]) {
+	test.describe(`masthead, phone ${width}px`, () => {
+		test.use({ viewport: { width, height: 800 } });
+
+		// Brand, Find a chord field and the icon Settings button share one 44px row.
+		test('stays one row and the Settings button is 44px square', async ({ page }) => {
+			await skipPlacement(page);
+			await page.goto('/');
+			const masthead = await page.getByTestId('masthead').boundingBox();
+			expect(masthead!.height).toBeLessThanOrEqual(FINGERTIP_PX + 8 * 2 + 2);
+			const settings = await page.getByTestId('settings-button').boundingBox();
+			expect(settings!.width).toBeGreaterThanOrEqual(FINGERTIP_PX);
+			expect(settings!.height).toBeGreaterThanOrEqual(FINGERTIP_PX);
+		});
+	});
+}
+
 for (const width of [768, 1280, 1440]) {
 	test.describe(`masthead links, ${width}px`, () => {
 		test.use({ viewport: { width, height: 900 } });
@@ -860,15 +874,15 @@ for (const width of [768, 1280, 1440]) {
 		test('are at least 44px tall and the unwrapped masthead stays one 44px row', async ({
 			page
 		}) => {
+			await skipPlacement(page);
 			await page.goto('/');
 			const links = await boxesOf(page, '.masthead__link');
-			expect(links).toHaveLength(4);
+			expect(links).toHaveLength(3);
 			for (const box of links) expect(box.height).toBeGreaterThanOrEqual(FINGERTIP_PX);
 
-			const chip = await page.getByTestId('midi-status').boundingBox();
 			const masthead = await page.getByTestId('masthead').boundingBox();
 			const padding = width >= 768 ? 16 * 2 : 8 * 2;
-			expect(masthead!.height).toBeLessThanOrEqual(Math.max(chip!.height, FINGERTIP_PX) + padding + 2);
+			expect(masthead!.height).toBeLessThanOrEqual(FINGERTIP_PX + padding + 2);
 		});
 	});
 }

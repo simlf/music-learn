@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import {
 		deleteSong,
@@ -17,13 +18,16 @@
 	import { drillableSongSymbols } from '$lib/practice/songProvenance';
 	import { setSongPlaythrough } from '$lib/practice/songPlaythrough';
 	import { setCompSongSeed } from '$lib/practice/compSongSeed';
+	import { inkForBars } from '$lib/practice/ink';
+	import { setStand, standSong } from '$lib/practice/phraseState';
+	import { songBars } from '$lib/practice/songBars';
+	import { getAllCards, type CardRecord } from '$lib/srs/deck';
 	import { t, type MessageKey } from '$lib/i18n/locale.svelte';
 
 	/**
 	 * Phase 29-02: `heading` gates only the list-view page heading + subtitle
-	 * (the internal `/songs` title). Default true keeps `/songs` byte-identical;
-	 * the Progress hub passes false to avoid a duplicate title under its own
-	 * shared hub title.
+	 * (the page title and subtitle). Default true shows them; the Tunes page
+	 * passes false because it draws its own title.
 	 */
 	let { heading = true }: { heading?: boolean } = $props();
 
@@ -33,6 +37,37 @@
 	 * this is prerender-safe too.
 	 */
 	let songs = $state<Song[]>(listSongs());
+
+	/**
+	 * Tunes carries each tune's ink count and the choice of which one is on
+	 * the stand. Ink is derived from the deck's cards, read once on mount; a
+	 * failed read leaves the counts off rather than the list empty.
+	 */
+	let cards = $state<CardRecord[] | null>(null);
+	let standId = $state<string | undefined>(standSong(listSongs())?.id);
+
+	onMount(() => {
+		getAllCards().then(
+			(all) => {
+				cards = Array.isArray(all) ? all : [];
+			},
+			() => {
+				cards = null;
+			}
+		);
+	});
+
+	function inkLine(song: Song): string | null {
+		if (cards === null) return null;
+		const bars = songBars(song);
+		const ink = inkForBars(bars, cards).filter((state) => state === 'ink').length;
+		return t('today.barsInInk').replace('{N}', String(ink)).replace('{M}', String(bars.length));
+	}
+
+	function putOnStand(song: Song): void {
+		setStand(song.id);
+		standId = song.id;
+	}
 
 	/** Edit-form draft. null = list view; id null inside = creating a new song. */
 	interface Draft {
@@ -328,6 +363,11 @@
 							<span class="text-label text-muted mt-1 block font-mono uppercase">
 								{registerLine(song)}
 							</span>
+							{#if inkLine(song) !== null}
+								<span class="text-label text-muted block" data-testid="song-ink-count">
+									{inkLine(song)}
+								</span>
+							{/if}
 						</button>
 						<button
 							type="button"
@@ -350,6 +390,15 @@
 						<button
 							type="button"
 							class="song-action cursor-pointer"
+							data-testid="song-stand"
+							aria-pressed={standId === song.id}
+							onclick={() => putOnStand(song)}
+						>
+							{standId === song.id ? t('tunes.onStand') : t('tunes.putOnStand')}
+						</button>
+						<button
+							type="button"
+							class="song-action song-action--border cursor-pointer"
 							data-testid="song-play-through"
 							onclick={() => playThroughSong(song)}
 						>

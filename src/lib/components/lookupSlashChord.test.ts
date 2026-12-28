@@ -16,13 +16,9 @@ vi.mock('$lib/practice/drillSeeds', () => ({
 	setDrillSeeds: (...args: unknown[]) => setDrillSeedsMock(...args)
 }));
 
-// afterNavigate is stubbed as a no-op: the lookup page registers a callback
-// through it to decide whether the input autofocuses (B6), and a factory mock
-// must expose every export the component imports.
 const gotoMock = vi.fn();
 vi.mock('$app/navigation', () => ({
-	goto: (...args: unknown[]) => gotoMock(...args),
-	afterNavigate: vi.fn()
+	goto: (...args: unknown[]) => gotoMock(...args)
 }));
 
 const playChordMock = vi.fn();
@@ -35,7 +31,7 @@ vi.mock('$lib/audio/audio', () => ({
 	ensureAudioReady: async () => {}
 }));
 
-const { default: Page } = await import('./+page.svelte');
+const { default: Page } = await import('./LookupPanel.svelte');
 
 function renderPage() {
 	return render(Page);

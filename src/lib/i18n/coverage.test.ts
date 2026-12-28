@@ -116,8 +116,8 @@ vi.mock('$lib/practice/levelState', () => ({
 }));
 
 const { default: RootLayout } = await import('../../routes/+layout.svelte');
-const { default: HomePage } = await import('../../routes/+page.svelte');
-const { default: ProgressPage } = await import('../../routes/progress/+page.svelte');
+const { default: HomePage } = await import('$lib/components/LookupPanel.svelte');
+const { default: ProgressPage } = await import('../../routes/settings/+page.svelte');
 
 function makeCard(
 	factId: string,
@@ -179,15 +179,15 @@ describe('Masthead FR wiring + nav flex-wrap fit rule (I18N-01/03)', () => {
 		render(RootLayout, { params: {}, data: {}, children: emptyChildren });
 		// jsdom does not evaluate media queries, so Phase 23 1A's phone-only
 		// bottom-tab-bar renders alongside the desktop masthead nav,
-		// duplicating Lookup/Drills/Recall/Songs - scope to the masthead
+		// duplicating Today/Tunes/Book - scope to the masthead
 		// (getByTestId) to resolve the desktop copy unambiguously.
 		const masthead = within(screen.getByTestId('masthead'));
 
-		expect(masthead.getByRole('link', { name: 'Practice' })).toBeInTheDocument();
+		expect(masthead.getByRole('link', { name: 'Today' })).toBeInTheDocument();
 		expect(screen.getByText('MUSIC LEARN')).toBeInTheDocument();
 
 		flushSync(() => setLocale('fr'));
-		const practiceLink = masthead.getByRole('link', { name: 'Pratiquer' });
+		const practiceLink = masthead.getByRole('link', { name: "Aujourd'hui" });
 		expect(practiceLink).toBeInTheDocument();
 		expect(screen.getByText('MUSIC LEARN')).toBeInTheDocument();
 
@@ -197,23 +197,21 @@ describe('Masthead FR wiring + nav flex-wrap fit rule (I18N-01/03)', () => {
 		expect(navContainer?.className).toContain('flex-wrap');
 
 		flushSync(() => setLocale('en'));
-		expect(masthead.getByRole('link', { name: 'Practice' })).toBeInTheDocument();
+		expect(masthead.getByRole('link', { name: 'Today' })).toBeInTheDocument();
 	});
 });
 
 describe('Home/Lookup FR wiring (I18N-02)', () => {
-	it('flips the page title and empty-state copy live between en and fr', () => {
+	it('flips the empty-state copy live between en and fr', () => {
 		render(HomePage);
 
-		expect(screen.getByText('Chord lookup')).toBeInTheDocument();
 		expect(screen.getByText('No chord yet')).toBeInTheDocument();
 
 		flushSync(() => setLocale('fr'));
-		expect(screen.getByText("Recherche d'accord")).toBeInTheDocument();
 		expect(screen.getByText("Pas encore d'accord")).toBeInTheDocument();
 
 		flushSync(() => setLocale('en'));
-		expect(screen.getByText('Chord lookup')).toBeInTheDocument();
+		expect(screen.getByText('No chord yet')).toBeInTheDocument();
 	});
 });
 
@@ -338,14 +336,14 @@ describe('No raw-key leak across every domain (I18N-02)', () => {
 
 	it('t() resolves a representative key from every domain under both locales', () => {
 		const sample: MessageKey[] = [
-			'nav.practice', // chrome
+			'nav.today', // chrome
 			'recall.grade.again', // recall
 			'build.caption.root', // build
 			'drills.score.right', // drills
 			'songs.page.title', // songs
 			'theory.page.title', // theory
 			'scales.page.title', // scales
-			'progress.page.title', // progress
+			'progress.token.heading', // progress
 			'home.title' // home
 		];
 

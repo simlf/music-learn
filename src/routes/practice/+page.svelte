@@ -17,9 +17,7 @@
 		type PhraseLead
 	} from '$lib/practice/phraseRound';
 	import { nameItVariantFor } from '$lib/drills/generateQuestion';
-	import { chooseStartTier, getLevelState } from '$lib/practice/levelState';
-	import { remainingIntroBudget, trickleSpentToday } from '$lib/srs/introBudget';
-	import { availableTierIds, type TierId } from '$lib/practice/tiers';
+	import { getLevelState } from '$lib/practice/levelState';
 	import {
 		DAILY_TARGET,
 		answeredToday,
@@ -60,7 +58,13 @@
 	import PracticeDegreeDrill from '$lib/components/PracticeDegreeDrill.svelte';
 	import ScaleKeyboardDrill from '$lib/components/ScaleKeyboardDrill.svelte';
 	import { MAJOR_SCALE_ROOTS, majorScaleNotes } from '$lib/theory/scale';
-	import TierPath from '$lib/components/TierPath.svelte';
+	import PlacementChoice from '$lib/components/PlacementChoice.svelte';
+	import TuneChart from '$lib/components/TuneChart.svelte';
+	import { inkForBars, type BarInk } from '$lib/practice/ink';
+	import { songBars, type Bar } from '$lib/practice/songBars';
+	import { listSongs, type Song } from '$lib/practice/songs';
+	import { tuneColour } from '$lib/ui/tuneColour';
+	import { openLookup } from '$lib/ui/lookupSheet.svelte';
 	import ChallengeCards from '$lib/components/ChallengeCards.svelte';
 	import SprintChallenge from '$lib/components/SprintChallenge.svelte';
 	import EarDuelChallenge from '$lib/components/EarDuelChallenge.svelte';
@@ -71,12 +75,6 @@
 		keyClimbQuality,
 		type ChallengeId
 	} from '$lib/practice/challenges';
-	import {
-		markTierSeen,
-		takeUnlockMoment,
-		tierPath,
-		type TierPath as TierPathData
-	} from '$lib/practice/tierPath';
 
 	/**
 	 * Phase 27 Plan 04+05: the thin `/practice` host. Owns ONLY reactive
@@ -151,6 +149,17 @@
 	/** The phrase leading this round (null when none), and the phrase questions missed so far: a right answer after a miss grades Hard, not Good. */
 	let phraseLead: PhraseLead | null = null;
 	let missedPhraseIds = new Set<string>();
+	/**
+	 * The chart the round-done screen shows: the tune the phrase came from, with
+	 * the ink it had when the round loaded (`chartInkBefore`) and after the
+	 * last answer (`endInk`). A bar in `endInked` was pencil before and is ink
+	 * now. Null when no phrase led the round.
+	 */
+	let chartSong = $state<Song | null>(null);
+	let chartBars = $state<Bar[]>([]);
+	let chartInkBefore = $state<BarInk[]>([]);
+	let endInk = $state<BarInk[]>([]);
+	let endInked = $state<Set<number>>(new Set());
 	let roundSize = $state(0);
 	let seededCount = $state(0);
 	let waiting = $state(0);
@@ -182,23 +191,6 @@
 	 * session then keeps.
 	 */
 	let lastSession = $state<DaySummary | undefined>(undefined);
-
-	/**
-	 * The tier line under the pre-start register (ml-practice-variety):
-	 * "TIER 2 · ALL-KEY TRIADS". Read after the round's introduction pass,
-	 * which is where a mastered tier silently opens the next, so the line is
-	 * the tier this round's new material came from.
-	 *
-	 * ml-practice-game draws it as a path (TierPath): every tier as a stop, a
-	 * bar filling toward the next tier, and one unlock moment when a tier
-	 * opens. The bar only fills (mastery never drains) and no stop is ever a
-	 * padlock: the game-layer rule in .planning/design/guided-path.md section
-	 * 5.2. `path` stays null until the deck has been read, and the plain line
-	 * renders in its place, so a deck read failure never costs the round.
-	 */
-	let currentTier = $state<TierId>(1);
-	let path = $state<TierPathData | null>(null);
-	let unlockedTier = $state<TierId | null>(null);
 
 	/**
 	 * The challenges (ml-practice-game, practice/challenges.ts): a game layer
@@ -236,24 +228,11 @@
 		activeChallenge = null;
 	}
 
-	/**
-	 * Reads the deck for the tier path and refreshes what the challenges draw
-	 * from, after load() (whose introduction pass is where a tier opens).
-	 * Defensive on purpose: the path is decoration on top of the round, so any
-	 * failure leaves `path` null and the plain tier line stands in.
-	 */
-	async function refreshPath(): Promise<void> {
+	/** Refreshes what the challenges draw from, after load() (whose introduction pass can open a tier). */
+	function refreshChallenges(): void {
 		const level = getLevelState();
 		order = challengeOrder(today);
 		climbQuality = keyClimbQuality(today, level);
-		try {
-			const cards = await getAllCards();
-			path = tierPath(level, Array.isArray(cards) ? cards : []);
-			unlockedTier =
-				pageState === 'pre-start' && !isPlaythrough ? takeUnlockMoment(level.currentTier) : null;
-		} catch {
-			path = null;
-		}
 	}
 	let returningItems = $state<string[]>([]);
 
@@ -447,16 +426,6 @@
 		pageState = 'pre-start';
 	}
 
-	/**
-	 * The placement answers, each a start tier: nothing yet, triads, triads
-	 * and sevenths (the tier whose chords come next after what they know).
-	 */
-	const PLACEMENT_CHOICES: { key: 'nothing' | 'triads' | 'sevenths'; tier: TierId }[] = [
-		{ key: 'nothing', tier: 1 },
-		{ key: 'triads', tier: 3 },
-		{ key: 'sevenths', tier: 4 }
-	];
-
 	/** True when this device has no deck and the user has never said where they start. */
 	async function needsPlacement(): Promise<boolean> {
 		if (getLevelState().startTier !== undefined) return false;
@@ -464,33 +433,9 @@
 		return Array.isArray(all) && all.length === 0;
 	}
 
-	async function choosePlacement(tier: TierId): Promise<void> {
-		chooseStartTier(tier);
-		markTierSeen(tier);
+	async function choosePlacement(): Promise<void> {
 		await load();
-		await refreshPath();
-	}
-
-	let tierControlOpen = $state(false);
-	let tierControlNotice = $state<string | null>(null);
-
-	/** The Practice tier control: applies at once, no confirmation, and re-plans the round. */
-	async function changeTier(tier: TierId): Promise<void> {
-		chooseStartTier(tier);
-		markTierSeen(tier);
-		const budgetBefore = remainingIntroBudget(new Date());
-		await load();
-		// Only when the reload introduced nothing AND today's intake is spent
-		// (budget used up, or an over-backlog deck whose daily trickle is
-		// used). A tier with nothing left to teach, with budget remaining,
-		// says nothing: tomorrow would not change it.
-		const now = new Date();
-		const remaining = remainingIntroBudget(now);
-		tierControlNotice =
-			remaining === budgetBefore && (remaining <= 0 || trickleSpentToday(now))
-				? t('practice.tier.startsTomorrow')
-				: null;
-		await refreshPath();
+		refreshChallenges();
 	}
 
 	async function load(): Promise<void> {
@@ -524,6 +469,15 @@
 			phraseLead = await leadWithPhrase({ baseTarget });
 			missedPhraseIds = new Set();
 			const phraseItems: CardedQueueItem[] = phraseLead?.phrase.items ?? [];
+			chartSong = null;
+			if (phraseLead !== null) {
+				const led = phraseLead;
+				chartSong = listSongs().find((song) => song.id === led.songId) ?? null;
+				if (chartSong !== null) {
+					chartBars = songBars(chartSong);
+					chartInkBefore = inkForBars(chartBars, await getAllCards());
+				}
+			}
 			const composedTarget = phraseLead?.composedTarget ?? baseTarget;
 
 			const dueBase = await loadDueWithIntroduction();
@@ -584,7 +538,6 @@
 				return;
 			}
 
-			currentTier = getLevelState().currentTier;
 			queue = [...seededItems, ...phraseItems, ...composed.round];
 			roundTarget =
 				composedTarget + phraseItems.length + seededItems.length * SEED_QUESTION_BUDGET;
@@ -618,8 +571,25 @@
 		}
 	}
 
+	/**
+	 * Today's button arrives with ?go=1 (the phrase-led round of the day) or
+	 * ?go=extra (a round past a spent day): the question is already on the
+	 * button's promise, so the round starts without the pre-start card.
+	 */
+	async function startFromToday(go: string | null): Promise<void> {
+		if (go === null) return;
+		if (go === 'extra') {
+			await keepGoing();
+			return;
+		}
+		if (pageState === 'pre-start' && roundSize > 0 && !isPlaythrough) startSession();
+	}
+
 	onMount(() => {
-		void load().then(refreshPath);
+		const go = new URLSearchParams(window.location.search).get('go');
+		void load()
+			.then(refreshChallenges)
+			.then(() => startFromToday(go));
 	});
 
 	const currentItem = $derived(queue[0]);
@@ -872,12 +842,34 @@
 		 * fell outside the budget). Both are still FSRS-due, so both belong in
 		 * the number the card shows.
 		 */
+		void refreshEndChart();
 		waiting = waiting + queue.length;
 		bankedToday = answeredToday();
 		dayDone = bankedToday >= DAILY_TARGET || waiting === 0;
 		if (dayDone) markDoneToday();
 		refreshEndStreak();
 		pageState = 'complete';
+	}
+
+	/**
+	 * Reads the deck once the round's last grade is stored and marks the bars
+	 * that turned from pencil to ink. A chord answered after Show me graded
+	 * Again, so its bar is still pencil here, which is what the screen says.
+	 */
+	async function refreshEndChart(): Promise<void> {
+		if (chartSong === null) return;
+		try {
+			const after = inkForBars(chartBars, await getAllCards());
+			endInk = after;
+			endInked = new Set(
+				after.flatMap((state, index) =>
+					state === 'ink' && chartInkBefore[index] !== 'ink' ? [index] : []
+				)
+			);
+		} catch {
+			endInk = chartInkBefore;
+			endInked = new Set();
+		}
 	}
 
 	/**
@@ -1170,24 +1162,8 @@
 			{t('recall.state.loading')}
 		</p>
 	{:else if pageState === 'placement'}
-		<div class="mt-6" data-testid="practice-placement">
-			<p class="text-heading font-bold">{t('practice.placement.heading')}</p>
-			<p class="text-body mt-2">{t('practice.placement.hint')}</p>
-			<div class="mt-4 flex flex-col gap-4">
-				{#each PLACEMENT_CHOICES as choice (choice.key)}
-					<div>
-						<Button
-							type="button"
-							variant="ghost"
-							data-testid={`practice-placement-${choice.key}`}
-							onclick={() => void choosePlacement(choice.tier)}
-						>
-							{t(`practice.placement.${choice.key}.label`)}
-						</Button>
-						<p class="text-body text-muted mt-1">{t(`practice.placement.${choice.key}.body`)}</p>
-					</div>
-				{/each}
-			</div>
+		<div class="mt-6">
+			<PlacementChoice onChosen={choosePlacement} />
 		</div>
 	{:else if pageState === 'empty-no-deck'}
 		<div class="mt-6" data-testid="practice-empty-no-deck">
@@ -1230,49 +1206,6 @@
 				{isPlaythrough ? playthroughPreStartLine : preStartRegister}
 			</p>
 			{#if !isPlaythrough}
-				{#if path !== null}
-					<div class="mt-4">
-						<TierPath {path} {currentTier} unlocked={unlockedTier} />
-					</div>
-				{:else}
-					<p class="text-label text-muted mt-1 font-mono uppercase" data-testid="practice-tier-line">
-						{t('progress.settings.tierPrefix')} {currentTier} · {t(`progress.tier.${currentTier}.name`)}
-					</p>
-				{/if}
-				<div class="mt-2">
-					<Button
-						type="button"
-						variant="ghost"
-						data-testid="practice-tier-change"
-						aria-expanded={tierControlOpen}
-						onclick={() => (tierControlOpen = !tierControlOpen)}
-					>
-						{t('practice.tier.change')}
-					</Button>
-				</div>
-				{#if tierControlOpen}
-					<div class="mt-2" data-testid="practice-tier-control">
-						<p class="text-label font-mono uppercase">{t('practice.tier.label')}</p>
-						<div class="mt-2 flex flex-wrap gap-2">
-							{#each availableTierIds() as id (id)}
-								<Button
-									type="button"
-									variant={id === currentTier ? 'primary' : 'ghost'}
-									aria-label={t('progress.settings.setTierAria').replace('{N}', String(id))}
-									aria-pressed={id === currentTier}
-									onclick={() => void changeTier(id)}
-								>
-									{id}
-								</Button>
-							{/each}
-						</div>
-						<p class="text-body mt-2 font-bold">{t(`progress.tier.${currentTier}.name`)}</p>
-						<p class="text-body text-muted">{t(`progress.tier.${currentTier}.blurb`)}</p>
-						{#if tierControlNotice}
-							<p class="text-body mt-1" data-testid="practice-tier-notice">{tierControlNotice}</p>
-						{/if}
-					</div>
-				{/if}
 				{#if readPracticeDays().length === 0}
 					<div class="mt-4" data-testid="practice-first-run-gloss">
 						<p class="text-body text-muted">{t('practice.gloss.today')}</p>
@@ -1398,6 +1331,9 @@
 		<div
 			class="border-ink bg-paper-bright stamp mt-8 border-2 px-2 py-6 sm:px-6"
 			data-testid="session-end-card"
+			style:--color-tune={chartSong !== null && !isPlaythrough
+				? tuneColour(chartSong.presetId ?? chartSong.id)
+				: undefined}
 		>
 			<p class="text-label font-mono uppercase">{t('drills.end.roundComplete')}</p>
 			<p class="text-display mt-2 font-mono font-bold">
@@ -1435,6 +1371,25 @@
 				</p>
 			{/if}
 
+			{#if chartSong !== null && !isPlaythrough}
+				<div class="mt-6" data-testid="practice-end-chart">
+					<p class="font-display text-heading">{chartSong.name}</p>
+					<p class="text-body text-muted mb-3" data-testid="practice-end-chart-line">
+						{endInked.size === 0
+							? t('today.end.noneInked')
+							: endInked.size === 1
+								? t('today.end.inkedOne')
+								: t('today.end.inkedMany').replace('{N}', String(endInked.size))}
+					</p>
+					<TuneChart
+						bars={chartBars}
+						ink={endInk.length > 0 ? endInk : chartInkBefore}
+						sections={chartSong.sections ?? []}
+						inked={endInked}
+						onChord={openLookup}
+					/>
+				</div>
+			{/if}
 			{#if missed.length > 0}
 				<p class="text-body mt-6">{t('drills.end.worthAnotherLook')}</p>
 				<div class="mt-2 flex flex-wrap gap-2" data-testid="practice-end-card-misses">
@@ -1457,39 +1412,44 @@
 				<p class="text-body mt-6">{t('drills.end.cleanSheet')}</p>
 			{/if}
 
-			{#if seedableMisses.length > 0 || waiting > 0 || isPlaythrough}
-				<div class="mt-6 flex flex-wrap gap-2">
-					{#if seedableMisses.length > 0}
-						<Button
-							type="button"
-							variant="primary"
-							onclick={() => void fixMisses(seedableMisses)}
-						>
-							{seedableMisses.length === 1
-								? t('practice.end.fixThis')
-								: t('practice.end.fixThese').replace('{N}', String(seedableMisses.length))}
-						</Button>
-					{/if}
-					{#if waiting > 0}
-						<Button
-							type="button"
-							variant={seedableMisses.length > 0 ? 'ghost' : 'primary'}
-							onclick={() => void keepGoing()}
-						>
-							{t('practice.cta.keepGoing')}
-						</Button>
-					{/if}
-					{#if isPlaythrough}
-						<Button
-							type="button"
-							variant={seedableMisses.length > 0 ? 'ghost' : 'primary'}
-							onclick={() => void keepGoing()}
-						>
-							{t('practice.playthrough.continueCta')}
-						</Button>
-					{/if}
-				</div>
-			{/if}
+			<div class="mt-6 flex flex-wrap gap-2">
+				<Button
+					href="/"
+					variant={seedableMisses.length > 0 || waiting > 0 || isPlaythrough ? 'ghost' : 'primary'}
+					data-testid="practice-end-done"
+				>
+					{t('today.end.done')}
+				</Button>
+				{#if seedableMisses.length > 0}
+					<Button
+						type="button"
+						variant="primary"
+						onclick={() => void fixMisses(seedableMisses)}
+					>
+						{seedableMisses.length === 1
+							? t('practice.end.fixThis')
+							: t('practice.end.fixThese').replace('{N}', String(seedableMisses.length))}
+					</Button>
+				{/if}
+				{#if waiting > 0}
+					<Button
+						type="button"
+						variant={seedableMisses.length > 0 ? 'ghost' : 'primary'}
+						onclick={() => void keepGoing()}
+					>
+						{t('practice.cta.keepGoing')}
+					</Button>
+				{/if}
+				{#if isPlaythrough}
+					<Button
+						type="button"
+						variant={seedableMisses.length > 0 ? 'ghost' : 'primary'}
+						onclick={() => void keepGoing()}
+					>
+						{t('practice.playthrough.continueCta')}
+					</Button>
+				{/if}
+			</div>
 		</div>
 	{/if}
 

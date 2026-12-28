@@ -43,13 +43,29 @@ export const DESKTOP = { width: 1280, height: 800 };
  * Routes
  * ------------------------------------------------------------------ */
 
-/** The four hubs, as the nav lists them (src/routes/+layout.svelte navLinks). */
+/**
+ * The pages the nav reaches, as +layout.svelte lists them. Today's heading is
+ * the shelf's, which a device that skipped placement and has no tune shows;
+ * specs opening these must call `skipPlacement` first.
+ */
 export const HUBS = [
-	{ path: '/', name: 'lookup', heading: 'Chord lookup' },
-	{ path: '/practice', name: 'practice', heading: 'Practice' },
-	{ path: '/learn', name: 'learn', heading: 'Learn' },
-	{ path: '/progress', name: 'progress', heading: 'Progress' }
+	{ path: '/', name: 'today', heading: 'Pick a tune' },
+	{ path: '/tunes', name: 'tunes', heading: 'Tunes' },
+	{ path: '/learn', name: 'book', heading: 'Book' },
+	{ path: '/settings', name: 'settings', heading: 'Settings' }
 ] as const;
+
+/**
+ * Opens Lookup the way a person does now: the "Find a chord" field in the
+ * header, Enter. Lookup is a sheet over whatever page is open, so this works
+ * from any route; it lands on `/` first so a spec needs no other setup.
+ */
+export async function openLookup(page: Page, symbol: string): Promise<void> {
+	await page.goto('/');
+	await page.getByTestId('find-chord').fill(symbol);
+	await page.keyboard.press('Enter');
+	await page.getByTestId('lookup-panel').waitFor();
+}
 
 /* ------------------------------------------------------------------ *
  * Deterministic randomness
@@ -167,6 +183,8 @@ export type SeedMode = 'formula' | 'formula-build' | 'see-play' | 'hear-name';
 export interface SeedCard {
 	factId: string;
 	mode: SeedMode;
+	/** Days of correct recall; defaults to 3, above the ink threshold. */
+	masteryDayCount?: number;
 }
 
 /**
@@ -236,7 +254,7 @@ export async function seedDeck(page: Page, cards: SeedCard[]): Promise<void> {
 				lapses: 0,
 				state: STATE_REVIEW,
 				lastRating: 3,
-				masteryDayCount: 3
+				masteryDayCount: card.masteryDayCount ?? 3
 			}))
 		}
 	);

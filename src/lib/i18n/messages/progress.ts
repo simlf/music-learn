@@ -35,7 +35,6 @@ import type { LocaleDict } from './index';
  */
 export const progress = {
 	en: {
-		'progress.page.title': 'Progress',
 
 		// Token-missing state.
 		'progress.standalone.heading': 'Your progress stays on this phone',
@@ -90,8 +89,6 @@ export const progress = {
 		// Practice Settings card.
 		'progress.settings.heading': 'Practice Settings',
 		'progress.settings.tierPrefix': 'TIER',
-		'progress.settings.tierBlurb':
-			'Your tier decides which chords come next. It moves up on its own once four in five of the chords here have come back to you on two separate days. Setting it yourself is fine too.',
 		'progress.settings.setTierAria': 'Set tier {N}',
 
 		'progress.settings.sound.label': 'SOUND',
@@ -139,7 +136,6 @@ export const progress = {
 		'progress.calibration.danger.cta': 'Drill the danger cards'
 	},
 	fr: {
-		'progress.page.title': 'Progrès',
 
 		'progress.standalone.heading': 'Ta progression reste sur ce téléphone',
 		'progress.standalone.body': "Cette appli garde tout sur ton appareil : tes révisions et ta série. Rien n'est envoyé ailleurs et il n'y a aucun compte à créer.",
@@ -184,8 +180,6 @@ export const progress = {
 
 		'progress.settings.heading': 'Réglages de pratique',
 		'progress.settings.tierPrefix': 'NIVEAU',
-		'progress.settings.tierBlurb':
-			"Votre niveau décide des accords qui arrivent ensuite. Il monte tout seul dès que quatre accords sur cinq d'ici vous reviennent sur deux jours différents. Le régler vous-même ne pose aucun souci.",
 		'progress.settings.setTierAria': 'Définir le niveau {N}',
 
 		'progress.settings.sound.label': 'SON',

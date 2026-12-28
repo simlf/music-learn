@@ -6,14 +6,14 @@ import { PRACTICE_DAYS_KEY } from '../src/lib/practice/practiceDays';
 import { _resetDueCount } from '../src/lib/srs/dueBadge.svelte';
 
 /**
- * Root-layout chrome: the Practice tab's due-count badge (B7) and the
+ * Root-layout chrome: the Today tab's due-count badge (B7) and the
  * local-first streak chip (B8).
  *
  * Both are about the app being honest on a phone. The streak used to be
  * server-computed behind a manually pasted bearer token on a tailnet host, so
  * off Tailscale the chip rendered nothing at all; it now comes from this
  * device's own practice-day set and the server can only ever RAISE it. The due
- * badge answers "is there anything waiting for me" without opening Practice
+ * badge answers "is there anything waiting for me" without opening Today
  * first.
  *
  * $app/state is mocked exactly as tests/masthead.e2e.test.ts does (the real
@@ -144,8 +144,8 @@ describe('local-first streak chip (B8)', () => {
 	});
 });
 
-describe('Practice tab due-count badge (B7)', () => {
-	it('shows the due count on the Practice tab in both nav surfaces', async () => {
+describe('Today tab due-count badge (B7)', () => {
+	it('shows the due count on the Today tab in both nav surfaces', async () => {
 		getDueCardsMock.mockResolvedValue(dueCards(3));
 
 		renderLayout();
@@ -173,7 +173,7 @@ describe('Practice tab due-count badge (B7)', () => {
 		expect(screen.queryByTestId('due-badge-masthead')).not.toBeInTheDocument();
 	});
 
-	it('badges only the Practice tab, never Lookup, Learn, or Progress', async () => {
+	it('badges only the Today tab, never Tunes or Book', async () => {
 		getDueCardsMock.mockResolvedValue(dueCards(5));
 
 		renderLayout();
@@ -182,9 +182,8 @@ describe('Practice tab due-count badge (B7)', () => {
 
 		const bar = within(screen.getByTestId('bottom-tab-bar'));
 		expect(bar.getAllByTestId('due-badge-tab')).toHaveLength(1);
-		expect(bar.getByRole('link', { name: 'Lookup' })).toHaveAttribute('aria-label', 'Lookup');
-		expect(bar.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-label', 'Learn');
-		expect(bar.getByRole('link', { name: 'Progress' })).toHaveAttribute('aria-label', 'Progress');
+		expect(bar.getByRole('link', { name: 'Tunes' })).toHaveAttribute('aria-label', 'Tunes');
+		expect(bar.getByRole('link', { name: 'Book' })).toHaveAttribute('aria-label', 'Book');
 	});
 
 	it('folds the count into the tab accessible name, since the visible pill is decorative', async () => {
@@ -194,9 +193,9 @@ describe('Practice tab due-count badge (B7)', () => {
 
 		const bar = within(screen.getByTestId('bottom-tab-bar'));
 		await waitFor(() =>
-			expect(bar.getByRole('link', { name: 'Practice, 3 due' })).toHaveAttribute(
+			expect(bar.getByRole('link', { name: 'Today, 3 due' })).toHaveAttribute(
 				'href',
-				'/practice'
+				'/'
 			)
 		);
 		expect(screen.getByTestId('due-badge-tab')).toHaveAttribute('aria-hidden', 'true');
@@ -208,9 +207,9 @@ describe('Practice tab due-count badge (B7)', () => {
 
 		await waitFor(() => expect(getDueCardsMock).toHaveBeenCalled());
 		const bar = within(screen.getByTestId('bottom-tab-bar'));
-		expect(bar.getByRole('link', { name: 'Practice' })).toHaveAttribute('aria-label', 'Practice');
+		expect(bar.getByRole('link', { name: 'Today' })).toHaveAttribute('aria-label', 'Today');
 		const masthead = within(screen.getByTestId('masthead'));
-		expect(masthead.getByRole('link', { name: 'Practice' })).not.toHaveAttribute('aria-label');
+		expect(masthead.getByRole('link', { name: 'Today' })).not.toHaveAttribute('aria-label');
 	});
 
 	it('translates the badged accessible name under fr (I18N-02 parity)', async () => {
@@ -221,9 +220,9 @@ describe('Practice tab due-count badge (B7)', () => {
 		flushSync(() => setLocale('fr'));
 
 		const bar = within(screen.getByTestId('bottom-tab-bar'));
-		expect(bar.getByRole('link', { name: 'Pratiquer, 4 à revoir' })).toHaveAttribute(
+		expect(bar.getByRole('link', { name: "Aujourd'hui, 4 à revoir" })).toHaveAttribute(
 			'href',
-			'/practice'
+			'/'
 		);
 	});
 

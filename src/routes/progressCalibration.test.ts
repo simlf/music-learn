@@ -32,7 +32,7 @@ vi.mock('$app/navigation', () => ({
 	goto: (...args: unknown[]) => gotoMock(...args)
 }));
 
-const { default: ProgressPage } = await import('./progress/+page.svelte');
+const { default: ProgressPage } = await import('./settings/+page.svelte');
 
 beforeEach(() => {
 	localStorage.clear();
