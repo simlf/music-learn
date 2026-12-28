@@ -101,7 +101,9 @@ describe('Flow: see-play chord', () => {
 		expect(onComplete).not.toHaveBeenCalled();
 
 		await tapKey('D♯');
-		expect(screen.getByTestId('chord-drill-incorrect')).toBeInTheDocument();
+		// The finished chord shows its notes, not a second "Incorrect" or an insight line.
+		expect(screen.queryByTestId('chord-drill-incorrect')).not.toBeInTheDocument();
+		expect(screen.getByTestId('chord-drill-notes').textContent).toBe('C E♭ G B♭');
 		expect(playChordMock).toHaveBeenCalledTimes(1);
 		vi.advanceTimersByTime(FLOW_ADVANCE_MS);
 		expect(onComplete).toHaveBeenCalledExactlyOnceWith(false);

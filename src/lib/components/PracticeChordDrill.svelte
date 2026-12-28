@@ -56,7 +56,7 @@
 	 *     rule for this mode).
 	 *
 	 * Grading is the same in every mode and both paces: `onComplete(correct)`
-	 * fires once, on Next (or by itself after a right answer in Flow), and the host commits the same Rating through the same recordGrade
+	 * fires once, on Next (or by itself in Flow: after a right answer, or after the chord is finished following a wrong key), and the host commits the same Rating through the same recordGrade
 	 * call as before (REG-01 - this component has never known anything about
 	 * FSRS and still does not).
 	 *
@@ -131,7 +131,8 @@
 		variant?: NameItVariant;
 		/**
 		 * Fired exactly once: at the user's Next tap after the reveal, or in
-		 * Flow pace by itself after a right answer. `hinted` is true when the
+		 * Flow pace by itself after a right answer, or (with `correct` false) once
+		 * the chord is finished after a wrong key. `hinted` is true when the
 		 * answer came after Show me or after the hint ladder's keyboard or
 		 * spelling rung, so the host can keep the tune bar in pencil.
 		 */
@@ -546,10 +547,18 @@
 				{#if flow}
 					<p class="text-body mt-1" data-testid="chord-drill-notes" aria-live="polite">{noteNames}</p>
 				{/if}
-			{:else if shown}
-				<!-- Show me: the user gave no answer, so no Incorrect mark; the notes are the reveal. -->
+			{:else if shown || missed}
+				<!--
+					Show me gave no answer, and a chord finished after a wrong key was
+					already marked "Not quite" while the keys were lifted, so neither
+					gets an Incorrect mark: the notes are the reveal. Flow moves on from
+					a finished chord after 1.3 s, too soon to read an insight line, so
+					only Show me (which waits for Next) carries one.
+				-->
 				<p class="text-body font-bold" data-testid="chord-drill-notes" aria-live="polite">{noteNames}</p>
-				<RevealInsight correctSymbol={symbol} givenSymbol={undefined} />
+				{#if shown}
+					<RevealInsight correctSymbol={symbol} givenSymbol={undefined} />
+				{/if}
 			{:else}
 				{#if identifying}
 					<div class="flex items-start gap-4">
@@ -563,9 +572,7 @@
 					<span aria-hidden="true">✕</span>
 					{t('drills.feedback.incorrect')}
 				</p>
-				{#if missed}
-					<p class="text-body mt-1" data-testid="chord-drill-notes" aria-live="polite">{noteNames}</p>
-				{/if}
+
 				{#if identifying}
 					<p class="text-body mt-2" data-testid="chord-drill-picked-vs-correct">
 						{t('drills.feedback.pickedVsCorrect')
@@ -579,7 +586,6 @@
 						the user's extra notes in the gray wrong-fill. This legend names
 						those two fills, reusing the drills feedback copy verbatim.
 					-->
-					{#if !missed}
 					<p class="text-label mt-2 flex gap-4 font-mono" data-testid="chord-drill-legend">
 						<span class="inline-flex items-center gap-2">
 							<span
@@ -598,7 +604,6 @@
 							{t('drills.feedback.legendExtra')}
 						</span>
 					</p>
-					{/if}
 				{/if}
 
 				<!--
