@@ -127,7 +127,7 @@
 				{t('set.position').replace('{N}', String(index + 1)).replace('{M}', String(tunes.length))}
 			</p>
 			{#if countNumber !== null}
-				<p class="font-display count mt-1" data-testid="set-count">{countNumber}</p>
+				<p class="font-display count mt-2" data-testid="set-count">{countNumber}</p>
 			{/if}
 			<div class="mt-4">
 				<TuneChart {bars} {ink} sections={song.sections ?? []} lit={litBar} />
