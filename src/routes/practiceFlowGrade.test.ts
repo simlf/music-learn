@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PracticePage from './practice/+page.svelte';
+import { PACE_KEY } from '$lib/practice/pace';
 import { newCard, Rating } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
 
@@ -120,6 +121,8 @@ async function playCm7(): Promise<void> {
 }
 
 describe('Flow commits the grade the answer earned', () => {
+	beforeEach(() => localStorage.setItem(PACE_KEY, 'flow'));
+
 	it('commits Good for a right chord with no help, with no Check or Next tap', async () => {
 		await startRound([SEE_PLAY()]);
 		await playCm7();

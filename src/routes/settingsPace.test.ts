@@ -23,16 +23,16 @@ beforeEach(() => localStorage.removeItem(PACE_KEY));
 afterEach(() => cleanup());
 
 describe('answer pace on /settings', () => {
-	it('shows Flow selected by default and stores Step when chosen, then Flow again', async () => {
+	it('shows Step selected by default and stores Flow when chosen, then Step again', async () => {
 		render(SettingsPage);
 		const row = within(screen.getByTestId('settings-pace'));
-		expect(row.getByRole('button', { name: 'Flow' })).toHaveAttribute('aria-pressed', 'true');
-
-		await fireEvent.click(row.getByRole('button', { name: 'Step' }));
-		expect(localStorage.getItem(PACE_KEY)).toBe('step');
 		expect(row.getByRole('button', { name: 'Step' })).toHaveAttribute('aria-pressed', 'true');
 
 		await fireEvent.click(row.getByRole('button', { name: 'Flow' }));
-		expect(getPace()).toBe('flow');
+		expect(localStorage.getItem(PACE_KEY)).toBe('flow');
+		expect(row.getByRole('button', { name: 'Flow' })).toHaveAttribute('aria-pressed', 'true');
+
+		await fireEvent.click(row.getByRole('button', { name: 'Step' }));
+		expect(getPace()).toBe('step');
 	});
 });

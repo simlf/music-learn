@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PracticePage from './practice/+page.svelte';
 import { newCard, State } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
-import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * PRAC-06 (Phase 41): a chord's voicing item is eligible for the round only
@@ -169,10 +168,4 @@ describe('PRAC-06: voicing entry gated on recognition maturity (State.Review)', 
 
 		expect(sawVoicing).toBe(true);
 	});
-});
-
-
-// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
-beforeEach(() => {
-	localStorage.setItem(PACE_KEY, 'step');
 });

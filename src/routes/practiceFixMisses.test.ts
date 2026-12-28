@@ -4,7 +4,6 @@ import PracticePage from './practice/+page.svelte';
 import { newCard, Rating } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
 import { DRILL_SEEDS_KEY } from '$lib/practice/drillSeeds';
-import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * B4: the missed chips on the end card are actions, not decoration.
@@ -227,10 +226,4 @@ describe('B4: a miss that cannot seed a drill stays inert', () => {
 		expect(within(misses).queryByRole('button')).toBeNull();
 		expect(screen.queryByRole('button', { name: /^Fix (this one|these)/ })).not.toBeInTheDocument();
 	});
-});
-
-
-// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
-beforeEach(() => {
-	localStorage.setItem(PACE_KEY, 'step');
 });

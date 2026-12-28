@@ -11,6 +11,7 @@
 	import { toPitch } from '$lib/audio/voicing';
 	import PianoKeyboard, { type GhostTone } from './PianoKeyboard.svelte';
 	import Button from './Button.svelte';
+	import { getPace, scheduleFlowAdvance } from '$lib/practice/pace';
 	import { t, type MessageKey } from '$lib/i18n/locale.svelte';
 
 	/**
@@ -39,7 +40,7 @@
 	interface Props {
 		/** The chord symbol this item drills, e.g. "Dm7", from the queue item's synthetic id. */
 		symbol: string;
-		/** Fired exactly once, at the user's Next tap after the reveal. */
+		/** Fired exactly once: at the user's Next tap after the reveal, or in Flow pace by itself after a right tap. */
 		onComplete: (correct: boolean) => void;
 	}
 
@@ -90,6 +91,14 @@
 		answered = true;
 		playTapped(letter);
 	}
+
+	/** Flow pace, read once at mount: a right tap moves on by itself. */
+	const flow = untrack(() => getPace() === 'flow');
+
+	$effect(() => {
+		if (!flow || !answered || !correct) return;
+		return scheduleFlowAdvance(handleNext);
+	});
 
 	function handleNext(): void {
 		onComplete(correct);
@@ -150,7 +159,7 @@
 			</div>
 		{/if}
 
-		{#if answered}
+		{#if answered && !(flow && correct)}
 			<div class="mt-4">
 				<Button type="button" variant="primary" onclick={handleNext}>
 					{t('drills.button.next')}

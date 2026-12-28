@@ -9,7 +9,6 @@ import {
 	emptyDay,
 	localDay
 } from '$lib/practice/dailySession';
-import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * Phase 40 (PLAY-01/02/03) + proposal 3's fix, generalized: a song
@@ -243,10 +242,4 @@ describe('song play-through (Phase 40, PLAY-01/02/03)', () => {
 
 		await screen.findByTestId('practice-empty-none-due');
 	});
-});
-
-
-// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
-beforeEach(() => {
-	localStorage.setItem(PACE_KEY, 'step');
 });

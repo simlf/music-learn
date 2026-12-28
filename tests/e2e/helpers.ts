@@ -357,8 +357,6 @@ export async function openPracticeFamily(page: Page, family: Family): Promise<vo
 	const recipe = RECIPES[family];
 	await pinRandom(page, recipe.rng);
 	await exhaustIntroBudget(page);
-	// Answering "any chip, then Next" below is Step's shape: in Flow a right chip moves on by itself.
-	await page.addInitScript(() => window.localStorage.setItem('music-learn:pace', 'step'));
 
 	// Land on the origin first (Lookup never writes to the deck), seed, reload.
 	await page.goto('/');

@@ -87,8 +87,6 @@ for (const [name, viewport] of [
 		test.setTimeout(240_000);
 		await page.setViewportSize(viewport);
 		await skipPlacement(page);
-		// This journey presses Check and Next; Flow's own journey is the component tests.
-		await page.addInitScript(() => window.localStorage.setItem('music-learn:pace', 'step'));
 		await exhaustIntroBudget(page);
 		await page.goto('/');
 		await page.getByTestId('today-shelf-tune').filter({ hasText: 'Blue Bossa' }).click();

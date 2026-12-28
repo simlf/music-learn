@@ -7,7 +7,6 @@ import { saveSong } from '$lib/practice/songs';
 import { SONG_PRESETS, songFromPreset } from '$lib/practice/presets';
 import { Rating } from '$lib/srs/scheduler';
 import { DAILY_TARGET, recordDailyAnswer } from '$lib/practice/dailySession';
-import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * Goal part 4 of the tune-first plan: /practice runs a phrase-led round. The tune on
@@ -286,10 +285,4 @@ describe('starting from Today (?go)', () => {
 		expect(await screen.findByTestId('practice-pre-start')).toBeInTheDocument();
 		expect(screen.queryByTestId('practice-chord-drill')).not.toBeInTheDocument();
 	});
-});
-
-
-// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
-beforeEach(() => {
-	localStorage.setItem(PACE_KEY, 'step');
 });

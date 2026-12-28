@@ -32,7 +32,7 @@
 >
 	<h1 class="text-heading font-bold">{t('settings.title')}</h1>
 
-	<div class="mt-6 flex flex-wrap items-center gap-4" data-testid="settings-device">
+	<div class="mt-6 flex flex-wrap items-start gap-4" data-testid="settings-device">
 		<div>
 			<p class="text-label text-muted mb-1">{t('settings.language')}</p>
 			<LocaleToggle />

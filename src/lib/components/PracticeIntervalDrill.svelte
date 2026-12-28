@@ -58,7 +58,7 @@
 	interface Props {
 		/** The interval shorthand this item drills (e.g. "m3"), from the host's queue. */
 		short: string;
-		/** Fired exactly once, at the user's Next tap after the reveal. */
+		/** Fired exactly once: at the user's Next tap after the reveal, or in Flow pace by itself after a right answer. */
 		onComplete: (correct: boolean) => void;
 	}
 

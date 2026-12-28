@@ -4,7 +4,6 @@ import { newCard, State } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
 import { spellChord } from '$lib/theory/chord';
 import { bassNoteFor } from '$lib/practice/inversions';
-import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * /practice host integration test for the new inversion family (Phase 35,
@@ -262,10 +261,4 @@ describe('single-type-due gate (PRAC-05): interval-only due set yields no invers
 		expect(screen.queryByTestId('inversion-drill')).not.toBeInTheDocument();
 		expect(screen.getByTestId('session-end-card')).toBeInTheDocument();
 	});
-});
-
-
-// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
-beforeEach(() => {
-	localStorage.setItem(PACE_KEY, 'step');
 });

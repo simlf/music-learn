@@ -80,6 +80,7 @@ export const drills = {
 
 		'drills.button.next': 'Next',
 		'drills.button.showMe': 'Show me',
+		'drills.feedback.keysStay': 'Not quite. The keys that stay are right.',
 
 		// End-of-round card.
 		'drills.end.roundComplete': 'ROUND COMPLETE',
@@ -156,6 +157,7 @@ export const drills = {
 
 		'drills.button.next': 'Suivant',
 		'drills.button.showMe': 'Montre-moi',
+		'drills.feedback.keysStay': 'Pas tout à fait. Les touches qui restent sont justes.',
 
 		'drills.end.roundComplete': 'MANCHE TERMINÉE',
 		'drills.end.bestRunPrefix': 'MEILLEURE SÉRIE :',

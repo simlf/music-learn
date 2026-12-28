@@ -9,7 +9,6 @@ import {
 	emptyDay,
 	localDay
 } from '$lib/practice/dailySession';
-import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * REG-01 regression coverage for the /practice seed handoff (30-02): a
@@ -411,10 +410,4 @@ describe('practice seed handoff (REG-01)', () => {
 
 		await screen.findByTestId('practice-empty-none-due');
 	});
-});
-
-
-// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
-beforeEach(() => {
-	localStorage.setItem(PACE_KEY, 'step');
 });

@@ -43,7 +43,8 @@
 	 *     behavior): the notes are on the keyboard, name the chord from 4
 	 *     same-root choices. Reads the QUALITY off the visible notes.
 	 *   - 'see-play': the SYMBOL is the question. Play its notes on the
-	 *     keyboard, one Check, graded by chroma set equality (matchChord) -
+	 *     keyboard, one Check (Step) or as soon as as many keys are down as the
+	 *     chord has notes (Flow), graded by chroma set equality (matchChord) -
 	 *     never by letter strings, so octave/inversion/enharmonic spelling all
 	 *     compare equal. Deliberately a single-shot spelling recall, NOT a
 	 *     second copy of BuildSession: build-it teaches the construction
@@ -54,8 +55,8 @@
 	 *     answer is in, so it can never spoil the ear test (RecallSession's own
 	 *     rule for this mode).
 	 *
-	 * Grading is unchanged in every mode: `onComplete(correct)` fires once, on
-	 * Next, and the host commits the same Rating through the same recordGrade
+	 * Grading is the same in every mode and both paces: `onComplete(correct)`
+	 * fires once, on Next (or by itself after a right answer in Flow), and the host commits the same Rating through the same recordGrade
 	 * call as before (REG-01 - this component has never known anything about
 	 * FSRS and still does not).
 	 *
@@ -81,8 +82,9 @@
 	 *     escalating explanation at the moment of maximum attention (the same
 	 *     placement RecallSession uses for hear-name).
 	 *
-	 * A hint never touches grading: `correct` is set by the answer alone, before
-	 * any ladder is even mounted in the identification modes.
+	 * A hint never changes `correct`, which is set by the answer alone. The
+	 * see-play keyboard and spelling rungs do change what the host commits for a
+	 * right answer: onComplete's `hinted` flag makes it Hard instead of Good.
 	 *
 	 * Earlier fixes preserved verbatim:
 	 *
@@ -248,8 +250,14 @@
 	let shown = $state(false);
 	/** The keyboard or spelling hint rung was opened, which hands over the notes. */
 	let hintedNotes = $state(false);
-	/** Flow only: the wrong keys have been lifted off the board, the right keys stay. */
-	let wrongLifted = $state(false);
+	/**
+	 * Flow only: a full set of keys was down and wrong. The card is graded Again
+	 * from then on; the wrong keys lift and the right ones stay down so the user
+	 * can finish the chord.
+	 */
+	let missed = $state(false);
+	/** Flow only: the wrong keys of the last miss, marked until they lift. */
+	let liftingWrong = $state<Set<string>>(new Set());
 
 	// ---- hear-name state ---------------------------------------------------
 	/** How many times the chord has been played, so the CTA can say "Play again". */
@@ -262,7 +270,8 @@
 	 * still matches the key it landed on.
 	 */
 	const wrongLetters = $derived.by((): Set<string> | undefined => {
-		if (playResult === undefined || wrongLifted) return undefined;
+		if (liftingWrong.size > 0) return liftingWrong;
+		if (playResult === undefined) return undefined;
 		const extra = new Set(playResult.extra);
 		return new Set(
 			[...selected].filter((letter) => extra.has(Note.chroma(toAsciiAccidentals(letter))))
@@ -284,6 +293,10 @@
 
 	/** The chord's notes as the right-answer line names them, "C E♭ G B♭". */
 	const noteNames = target.notes.map((note) => note.letter).join(' ');
+
+	function chromaOf(letters: Set<string>): Set<number> {
+		return new Set([...letters].map((letter) => Note.chroma(toAsciiAccidentals(letter))));
+	}
 
 	/** Plays the answer chord. Every reveal plays it once, correct or not, matching drills' recordGrade reveal rule. */
 	function playTarget(): void {
@@ -313,7 +326,7 @@
 			next.add(letter);
 		}
 		selected = next;
-		if (flow && !identifying && selected.size === noteCount) checkPlay();
+		if (flow && !identifying && selected.size === noteCount) checkFlowSet();
 	}
 
 	/**
@@ -324,10 +337,7 @@
 	 */
 	function checkPlay(): void {
 		if (answered || identifying) return;
-		const playedChroma = new Set(
-			[...selected].map((letter) => Note.chroma(toAsciiAccidentals(letter)))
-		);
-		const result = matchChord(playedChroma, target);
+		const result = matchChord(chromaOf(selected), target);
 		playResult = result;
 		answered = true;
 		correct = result.correct;
@@ -335,7 +345,28 @@
 	}
 
 	/**
-	 * Show me (Flow): marks the chord's keys and grades the card Again. The
+	 * Flow: a full set of keys is down. Right ends the question (after a miss it
+	 * still grades Again). Wrong lifts the wrong keys, keeps the right ones and
+	 * lets the user finish the chord, so the pace never changes the grade.
+	 */
+	function checkFlowSet(): void {
+		const result = matchChord(chromaOf(selected), target);
+		if (result.correct) {
+			playResult = result;
+			answered = true;
+			correct = !missed;
+			playTarget();
+			return;
+		}
+		missed = true;
+		const extra = new Set(result.extra);
+		const wrong = new Set([...selected].filter((letter) => extra.has(Note.chroma(toAsciiAccidentals(letter)))));
+		liftingWrong = wrong;
+		selected = new Set([...selected].filter((letter) => !wrong.has(letter)));
+	}
+
+	/**
+	 * Show me: marks the chord's keys and grades the card Again. The
 	 * user did not recall the chord, so neither the grade nor the tune bar
 	 * pretend they did.
 	 */
@@ -347,21 +378,30 @@
 		playTarget();
 	}
 
-	/** Hint rungs that name the notes; the family and formula rungs leave the recall to the user. */
+	/**
+	 * Hint rungs that name the notes; the family and formula rungs leave the
+	 * recall to the user. A rung opened after the answer is only reading.
+	 */
 	function onHintReveal(layer: string): void {
+		if (answered) return;
 		if (layer === 'keyboard' || layer === 'spelling') hintedNotes = true;
 	}
 
-	// A right answer moves on by itself in Flow. A miss, or Show me, keeps its Next tap so the reveal can be read.
+	/**
+	 * Flow moves on by itself once the chord was played right, even after a miss.
+	 * Show me and an identification miss keep their Next tap so the reveal can be read.
+	 */
+	const advances = $derived(flow && answered && !shown && (correct || missed));
+
 	$effect(() => {
-		if (!flow || !answered || !correct) return;
+		if (!advances) return;
 		return scheduleFlowAdvance(handleNext);
 	});
 
-	// A wrong key stays marked briefly, then lifts while the right keys stay.
+	// A wrong key stays marked briefly, then lifts; the right keys stay down.
 	$effect(() => {
-		if (!flow || playResult === undefined || playResult.correct) return;
-		const handle = setTimeout(() => (wrongLifted = true), FLOW_LIFT_MS);
+		if (liftingWrong.size === 0) return;
+		const handle = setTimeout(() => (liftingWrong = new Set()), FLOW_LIFT_MS);
 		return () => clearTimeout(handle);
 	});
 
@@ -423,11 +463,7 @@
 
 		{#if !answered}
 			<div class="mt-4 flex flex-wrap gap-2">
-				{#if flow}
-					<Button type="button" variant="ghost" onclick={showMe} data-testid="chord-drill-show-me">
-						{t('drills.button.showMe')}
-					</Button>
-				{:else}
+				{#if !flow}
 					<Button
 						type="button"
 						variant="primary"
@@ -437,7 +473,15 @@
 						{t('recall.cta.check')}
 					</Button>
 				{/if}
+				<Button type="button" variant="ghost" onclick={showMe} data-testid="chord-drill-show-me">
+					{t('drills.button.showMe')}
+				</Button>
 			</div>
+			{#if missed}
+				<p class="text-body mt-2" data-testid="chord-drill-keys-stay" aria-live="polite">
+					{t('drills.feedback.keysStay')}
+				</p>
+			{/if}
 		{/if}
 	{:else}
 		<p class="text-body" data-testid="chord-drill-hear-prompt">{t('recall.prompt.hear-name')}</p>
@@ -502,6 +546,10 @@
 				{#if flow}
 					<p class="text-body mt-1" data-testid="chord-drill-notes" aria-live="polite">{noteNames}</p>
 				{/if}
+			{:else if shown}
+				<!-- Show me: the user gave no answer, so no Incorrect mark; the notes are the reveal. -->
+				<p class="text-body font-bold" data-testid="chord-drill-notes" aria-live="polite">{noteNames}</p>
+				<RevealInsight correctSymbol={symbol} givenSymbol={undefined} />
 			{:else}
 				{#if identifying}
 					<div class="flex items-start gap-4">
@@ -515,6 +563,9 @@
 					<span aria-hidden="true">✕</span>
 					{t('drills.feedback.incorrect')}
 				</p>
+				{#if missed}
+					<p class="text-body mt-1" data-testid="chord-drill-notes" aria-live="polite">{noteNames}</p>
+				{/if}
 				{#if identifying}
 					<p class="text-body mt-2" data-testid="chord-drill-picked-vs-correct">
 						{t('drills.feedback.pickedVsCorrect')
@@ -528,7 +579,7 @@
 						the user's extra notes in the gray wrong-fill. This legend names
 						those two fills, reusing the drills feedback copy verbatim.
 					-->
-					{#if !wrongLifted && !shown}
+					{#if !missed}
 					<p class="text-label mt-2 flex gap-4 font-mono" data-testid="chord-drill-legend">
 						<span class="inline-flex items-center gap-2">
 							<span
@@ -568,7 +619,7 @@
 		</div>
 	{/if}
 
-	{#if answered && !(flow && correct)}
+	{#if answered && !advances}
 		<div class="mt-4">
 			<Button type="button" variant="primary" onclick={handleNext}>
 				{t('drills.button.next')}

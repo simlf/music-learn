@@ -6,7 +6,6 @@ import { newCard, Rating } from '$lib/srs/scheduler';
 import type { CardRecord } from '$lib/srs/deck';
 import { DAILY_TARGET, answeredToday, recordDailyAnswer } from '$lib/practice/dailySession';
 import { LEVEL_KEY } from '$lib/practice/levelState';
-import { PACE_KEY } from '$lib/practice/pace';
 
 /**
  * B1: the bounded daily session. `/practice` used to compose the ENTIRE due
@@ -294,10 +293,4 @@ describe('B1: past the target, more practice is an explicit opt-in', () => {
 			"TODAY'S PRACTICE IS DONE"
 		);
 	});
-});
-
-
-// These tests describe Step pace (Check and Next); Flow, the default, has its own tests in practiceFlow.test.ts.
-beforeEach(() => {
-	localStorage.setItem(PACE_KEY, 'step');
 });
