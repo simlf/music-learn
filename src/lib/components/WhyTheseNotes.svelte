@@ -156,11 +156,8 @@
 	.why-toggle {
 		display: block;
 		width: 100%;
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: var(--text-label--letter-spacing);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: none;
 		padding: var(--spacing-sm);
 		cursor: pointer;
@@ -178,7 +175,7 @@
 	}
 
 	.why-panel {
-		border-top: 2px dashed var(--color-ink);
+		border-top: 1px dashed var(--color-ink);
 		margin-top: var(--spacing-sm);
 		padding-top: var(--spacing-sm);
 		font-size: var(--text-body);
@@ -190,7 +187,6 @@
 	}
 
 	.step b {
-		font-family: var(--font-mono);
 	}
 
 	/* The generalized rule under the worked third: quieter than the concrete line. */
@@ -207,10 +203,7 @@
 	}
 
 	.duo-heading {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: var(--text-label--letter-spacing);
 		color: var(--color-muted);
 		margin: 0 0 var(--spacing-sm);
 	}
@@ -222,17 +215,14 @@
 	}
 
 	.duo-card {
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		padding: var(--spacing-sm);
 		text-align: center;
 	}
 
 	.duo-label {
-		font-family: var(--font-mono);
 		font-size: 11px;
-		text-transform: uppercase;
-		letter-spacing: var(--text-label--letter-spacing);
 		color: var(--color-muted);
 		margin: 0 0 var(--spacing-xs);
 	}
@@ -246,7 +236,6 @@
 	}
 
 	.duo-note {
-		font-family: var(--font-mono);
 		font-size: 11px;
 		padding: 2px 6px;
 		border: 1px solid var(--color-ink);
@@ -260,9 +249,8 @@
 
 	.why-escape-hatch {
 		display: inline-block;
-		font-family: var(--font-mono);
 		font-size: 12px;
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		padding: var(--spacing-xs) var(--spacing-sm);
 		margin-top: var(--spacing-sm);
 		cursor: pointer;

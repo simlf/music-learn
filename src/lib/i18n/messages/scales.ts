@@ -24,7 +24,7 @@ export const scales = {
 	en: {
 		'scales.page.title': 'Scales',
 		'scales.page.subtitle':
-			'Pick a tonic, mon ami. Tap any degree to hear it and read its interval from the root.',
+			'Pick a tonic. Tap a degree to hear it.',
 
 		// Shared quality suffix: the scale title ("{tonic} major") and every
 		// tonic button's aria-label ("{root} major") both read this one key so
@@ -46,10 +46,10 @@ export const scales = {
 		'scales.drill.keyLabel': 'key',
 		'scales.drill.scaleDegreeLabel': 'scale degree',
 		'scales.drill.prompt': 'Play {TONIC} major ascending, then descending.',
-		'scales.drill.register': 'DEGREE {N} OF 8 · {DIR}',
+		'scales.drill.register': 'Degree {N} of 8 · {DIR}',
 		'scales.drill.ascending': 'ascending',
 		'scales.drill.descending': 'descending',
-		'scales.drill.complete': 'Voila. {TONIC} major, up and down, clean.',
+		'scales.drill.complete': '{TONIC} major, up and down.',
 		'scales.drill.runAgain': 'Run it again',
 
 		// Practice hub DEGREE family (PracticeDegreeDrill.svelte), the surface
@@ -66,7 +66,7 @@ export const scales = {
 		'scales.degreeDrill.tappedInScale': 'You played {NOTE}. That is degree {M}.',
 		'scales.degreeDrill.tappedOutside': 'You played {NOTE}. That note is not in {TONIC} major.',
 		'scales.degreeDrill.pickedVsCorrect': 'You picked {PICKED}. The answer is {CORRECT}.',
-		'scales.degreeDrill.stripLabel': 'THE WHOLE SCALE, NUMBERED',
+		'scales.degreeDrill.stripLabel': 'The whole scale, numbered',
 		// The idea the family exists for, restated on every reveal.
 		'scales.degreeDrill.whyNumbers':
 			'1 3 5 is the same shape in every key. C E G is only true in C.',
@@ -75,7 +75,7 @@ export const scales = {
 			'Start on {TONIC} and climb the major scale: 2 2 1 2 2 2 1 half steps. Stop on step {N}.',
 		'scales.degreeDrill.hintBodyDown':
 			'Start on {TONIC} and climb the major scale: 2 2 1 2 2 2 1 half steps. Count the steps up to {NOTE}.',
-		'scales.degreeDrill.hintClosing': 'That is the whole method. It works in every key.',
+		'scales.degreeDrill.hintClosing': 'It works in every key.',
 
 		// Practice hub CHORD-SCALE family (ChordScaleDrill.svelte, design doc
 		// improvisation.md 5.4): given a chord, tap the one key that is NOT in
@@ -83,8 +83,8 @@ export const scales = {
 		// ionian...) and are read via a template-literal key, so they carry a
 		// DYNAMIC_PREFIXES entry in unusedKeys.test.ts. The chord symbol and
 		// scale tonic letter stay immune, never routed through t().
-		'scales.chordScaleDrill.prompt': 'Tap the one key that does NOT fit this chord.',
-		'scales.chordScaleDrill.verdictCorrect': 'That note sits outside the scale. Nicely spotted.',
+		'scales.chordScaleDrill.prompt': 'Tap the one key that does not fit this chord.',
+		'scales.chordScaleDrill.verdictCorrect': 'Right. That note is outside the scale.',
 		'scales.chordScaleDrill.verdictClose':
 			"Close. That note IS in the scale, it just rubs on a held beat, it's not the outsider.",
 		'scales.chordScaleDrill.verdictWrong': 'That note is part of the chord or its scale.',
@@ -104,7 +104,7 @@ export const scales = {
 	fr: {
 		'scales.page.title': 'Gammes',
 		'scales.page.subtitle':
-			"Choisis une tonique, mon ami. Appuie sur un degré pour l'entendre et lire son intervalle depuis la fondamentale.",
+			"Choisis une tonique. Touche un degré pour l'entendre.",
 
 		'scales.tonic.qualitySuffix': 'majeur',
 
@@ -119,10 +119,10 @@ export const scales = {
 		'scales.drill.keyLabel': 'touche',
 		'scales.drill.scaleDegreeLabel': 'degré de la gamme',
 		'scales.drill.prompt': 'Joue la gamme de {TONIC} majeur en montant, puis en descendant.',
-		'scales.drill.register': 'DEGRÉ {N} SUR 8 · {DIR}',
+		'scales.drill.register': 'Degré {N} sur 8 · {DIR}',
 		'scales.drill.ascending': 'montant',
 		'scales.drill.descending': 'descendant',
-		'scales.drill.complete': 'Voilà. Gamme de {TONIC} majeur, montée puis descente, nickel.',
+		'scales.drill.complete': 'Gamme de {TONIC} majeur, montée et descente.',
 		'scales.drill.runAgain': 'Recommencer',
 
 		'scales.degreeDrill.promptNote': 'Degré {N} de {TONIC} majeur.',
@@ -135,7 +135,7 @@ export const scales = {
 		'scales.degreeDrill.tappedOutside':
 			"Tu as joué {NOTE}. Cette note n'est pas dans {TONIC} majeur.",
 		'scales.degreeDrill.pickedVsCorrect': 'Tu as choisi {PICKED}. La réponse est {CORRECT}.',
-		'scales.degreeDrill.stripLabel': 'TOUTE LA GAMME, NUMÉROTÉE',
+		'scales.degreeDrill.stripLabel': 'Toute la gamme, numérotée',
 		'scales.degreeDrill.whyNumbers':
 			"1 3 5, c'est la même forme dans toutes les tonalités. Do Mi Sol n'est vrai qu'en Do.",
 		'scales.degreeDrill.hintTier': 'Compter les degrés',
@@ -144,12 +144,12 @@ export const scales = {
 		'scales.degreeDrill.hintBodyDown':
 			'Pars de {TONIC} et monte la gamme majeure : 2 2 1 2 2 2 1 demi-tons. Compte les degrés jusqu\'à {NOTE}.',
 		'scales.degreeDrill.hintClosing':
-			"C'est toute la méthode. Elle marche dans toutes les tonalités.",
+			'Ça marche dans toutes les tonalités.',
 
-		'scales.chordScaleDrill.prompt': "Touche l'unique note qui NE va PAS avec cet accord.",
-		'scales.chordScaleDrill.verdictCorrect': "Cette note est hors de la gamme. Bien vu.",
+		'scales.chordScaleDrill.prompt': "Touche l'unique note qui ne va pas avec cet accord.",
+		'scales.chordScaleDrill.verdictCorrect': 'Juste. Cette note est hors de la gamme.',
 		'scales.chordScaleDrill.verdictClose':
-			"Presque. Cette note EST dans la gamme, elle frotte juste sur un temps tenu, ce n'est pas l'intruse.",
+			"Presque. Cette note est dans la gamme, elle frotte juste sur un temps tenu, ce n'est pas l'intruse.",
 		'scales.chordScaleDrill.verdictWrong': "Cette note fait partie de l'accord ou de sa gamme.",
 		'scales.chordScaleDrill.scaleLabelPrefix': 'La gamme qui va avec :',
 		'scales.chordScaleDrill.scaleName.ionian': 'ionien',

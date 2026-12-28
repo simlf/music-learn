@@ -154,7 +154,7 @@
 			<div class="flex items-center gap-2" data-testid="beat-dots" aria-hidden="true">
 				{#each Array.from({ length: dots.count }, (_, i) => i) as i (i)}
 					<span
-						class="inline-block size-4 rounded-full border-2"
+						class="inline-block size-4 rounded-full border"
 						style="border-color: var(--color-ink); background: {dots.active === i
 							? i === 0
 								? 'var(--color-vermilion)'
@@ -167,7 +167,7 @@
 			</div>
 		{/if}
 		{#if countInLeft > 0}
-			<span class="text-heading font-mono font-bold" data-testid="rhythm-countin" aria-live="polite">
+			<span class="text-heading font-bold" data-testid="rhythm-countin" aria-live="polite">
 				{countInLeft}
 			</span>
 		{/if}
@@ -186,7 +186,7 @@
 	/>
 
 	<div class="flex flex-col gap-2" data-testid="rhythm-reveal">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<p class="text-label">
 			{t('homework.rhythm.reveal.label')}
 		</p>
 		<div class="flex flex-wrap gap-2">

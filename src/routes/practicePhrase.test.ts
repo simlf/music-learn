@@ -142,7 +142,7 @@ describe('a phrase-led round on /practice', () => {
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
 		// 2 phrase questions (Cm7, Fm7: the 4-bar default) + 10 composed = the 12 of a normal day
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('12 TODAY · 2 WAITING');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('12 today · 2 waiting');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
 		await pressKeys(CM7_KEYS);
@@ -153,7 +153,7 @@ describe('a phrase-led round on /practice', () => {
 			['chord-formula:Fm7', 'see-play', Rating.Good]
 		]);
 		// The next question is the first composed review, not another phrase chord.
-		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('INTERVAL');
+		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Interval');
 		// The phrase is played: the next one starts at bar 4.
 		expect(JSON.parse(localStorage.getItem('music-learn:phrase-cursor') ?? '{}')).toEqual({ [songId]: 4 });
 	});
@@ -199,7 +199,7 @@ describe('a phrase-led round on /practice', () => {
 		localStorage.removeItem('music-learn:songs');
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent(`${DAILY_TARGET} CARDS DUE TODAY`);
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent(`${DAILY_TARGET} cards due today`);
 		expect(consumeIntroBudgetMock).not.toHaveBeenCalled();
 	});
 });

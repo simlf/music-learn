@@ -32,7 +32,7 @@ export const book = {
 		// Practice checklist
 		'book.checklist.byApp': 'The app ticks this',
 		'book.checklist.byYou': 'You tick this',
-		'book.checklist.note': 'A list, not a score. Ticks stay on this device and nothing counts them.',
+		'book.checklist.note': 'Ticks stay on this device.',
 
 		// /learn entry row
 		'book.learn.open': 'Open the chapter',
@@ -59,11 +59,11 @@ export const book = {
 		'book.ch11.lines.editIntro':
 			'Each note(...) line is one voice. Delete a line or change a note, then play it again.',
 		'book.ch11.lines.soundOff':
-			'Sound is off, so this pattern has nothing to play. Turn it back on in Progress, under Practice Settings.',
+			'Sound is off. Turn it on in settings.',
 		'book.ch11.lines.unavailable':
-			"Live code isn't available right now. Open this once with an internet connection so your device can keep it for offline use.",
+			"Live code isn't available. Open it once online to use it offline.",
 		'book.ch11.lines.visualUnavailable':
-			"The pattern is playing, but its pianoroll can't be shown right now. Open this once with an internet connection so your device can keep it for offline use.",
+			"The pianoroll can't be shown. Open it once online to use it offline.",
 		'book.ch11.lines.errorPrefix': 'That pattern has a problem:',
 		'book.ch11.piano.intro':
 			"A ii V I in all 12 keys, around the cycle of fourths, with the 3rd and the 7th only: no root. Start each key with either note at the bottom. From the V on, keep the note that holds on its key and move the other one down. Right notes played with a jump are a retry.",
@@ -232,7 +232,7 @@ export const book = {
 		'book.checklist.byApp': "L'app coche cette ligne",
 		'book.checklist.byYou': 'À toi de cocher',
 		'book.checklist.note':
-			'Une liste, pas une note. Les coches restent sur cet appareil et rien ne les compte.',
+			'Les coches restent sur cet appareil.',
 
 		// /learn entry row
 		'book.learn.open': 'Ouvrir le chapitre',
@@ -260,11 +260,11 @@ export const book = {
 		'book.ch11.lines.editIntro':
 			'Chaque ligne note(...) est une voix. Supprime une ligne ou change une note, puis rejoue-le.',
 		'book.ch11.lines.soundOff':
-			"Le son est coupé, ce motif n'a donc rien à jouer. Réactive-le dans Progrès, dans les réglages de pratique.",
+			'Le son est coupé. Active-le dans les réglages.',
 		'book.ch11.lines.unavailable':
-			"Le live code n'est pas disponible pour l'instant. Ouvre cette page une fois avec une connexion internet pour que ton appareil puisse le garder hors ligne.",
+			"Le live code n'est pas disponible. Ouvre-le une fois en ligne pour l'utiliser hors ligne.",
 		'book.ch11.lines.visualUnavailable':
-			"Le motif joue, mais son affichage pianoroll ne peut pas s'afficher pour l'instant. Ouvre cette page une fois avec une connexion internet pour que ton appareil puisse le garder hors ligne.",
+			"Le pianoroll ne peut pas s'afficher. Ouvre-le une fois en ligne pour l'utiliser hors ligne.",
 		'book.ch11.lines.errorPrefix': 'Ce motif a un problème :',
 		'book.ch11.piano.intro':
 			"Un ii V I dans les 12 tonalités, autour du cycle des quartes, avec la tierce et la septième seulement : sans fondamentale. Commence chaque tonalité avec l'une ou l'autre en bas. À partir du V, garde sur sa touche la note qui tient et descends l'autre. Les bonnes notes jouées avec un saut comptent comme un nouvel essai.",

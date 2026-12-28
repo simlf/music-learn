@@ -25,7 +25,7 @@
 </script>
 
 <header
-	class="drill-header bg-paper-bright border-ink flex shrink-0 items-center gap-1 border-b-2 px-1"
+	class="drill-header bg-paper-bright border-ink flex shrink-0 items-center gap-1 border-b px-1"
 	data-testid="homework-drill-header"
 >
 	<button type="button" class="icon-btn" aria-label={t('homework.drill.back')} onclick={onBack} data-testid="homework-back">
@@ -42,8 +42,8 @@
 			{t('homework.drill.title').replace('{PAGE}', String(page)).replace('{N}', String(number))}
 		</h1>
 		<p
-			class="text-label truncate font-mono uppercase"
-			style="letter-spacing: 0.1em; color: var(--color-muted);"
+			class="text-label truncate"
+			style="color: var(--color-muted);"
 			data-testid="homework-exercise-sub"
 		>
 			{sub}

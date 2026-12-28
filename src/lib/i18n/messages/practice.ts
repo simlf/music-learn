@@ -34,13 +34,13 @@ export const practice = {
 		// lines below take over only when the round is a deliberate slice of a
 		// larger due set, where "due today" would read as a contradiction
 		// (B1: the split must be honest in both directions).
-		'practice.pre.dueSingular': '1 CARD DUE TODAY',
-		'practice.pre.duePlural': '{N} CARDS DUE TODAY',
+		'practice.pre.dueSingular': '1 card due today',
+		'practice.pre.duePlural': '{N} cards due today',
 
 		// Bounded daily session (B1). "{N} TODAY · {M} WAITING": a finishable
 		// number, with the remainder shown rather than hidden.
-		'practice.pre.today': '{N} TODAY',
-		'practice.pre.waiting': '{N} WAITING',
+		'practice.pre.today': '{N} today',
+		'practice.pre.waiting': '{N} waiting',
 		'practice.placement.heading': 'What do you already know?',
 		'practice.placement.hint': 'Pick the closest. You can change it any time in settings.',
 		'practice.placement.nothing.label': 'Nothing yet',
@@ -52,18 +52,18 @@ export const practice = {
 		'practice.placement.sevenths.body':
 			'maj7, m7 and 7 in any key. Start with half-diminished and diminished sevenths.',
 		'practice.gloss.today':
-			"TODAY: the questions in this round. Finish them and today's practice is done.",
+			'Today: the questions in this round.',
 		'practice.gloss.waiting':
-			'WAITING: cards that are due but did not fit in today\'s round. Nothing is lost: they come back in a later round, or now with Keep going at the end.',
+			'Waiting: due cards that did not fit. They come back later.',
 		'practice.tier.change': 'Change',
-		'practice.tier.label': 'TIER',
-		'practice.tier.startsTomorrow': "Today's new cards are already in. This tier's chords start with tomorrow's new cards.",
+		'practice.tier.label': 'Level',
+		'practice.tier.startsTomorrow': "This level's chords start with tomorrow's new cards.",
 		// Resuming a day whose target is partly spent already.
-		'practice.pre.resume': '{DONE} OF {TARGET} DONE TODAY',
-		'practice.pre.toGo': '{N} TO GO',
-		'practice.pre.onRequest': '{N} ON REQUEST',
+		'practice.pre.resume': '{DONE} of {TARGET} done today',
+		'practice.pre.toGo': '{N} to go',
+		'practice.pre.onRequest': '{N} on request',
 		// Re-entry on a day whose target is already met.
-		'practice.pre.doneToday': "TODAY'S PRACTICE IS DONE",
+		'practice.pre.doneToday': "Today's practice is done",
 
 		// Last session's one line (B5), shown at the moment the user decides
 		// whether to start. "Yesterday" only when it literally was yesterday.
@@ -76,7 +76,7 @@ export const practice = {
 		// In-session register: questions left in the bounded round (never a
 		// frozen initial-size fraction) - mirrors recall.register.left-today's
 		// "N LEFT" convention.
-		'practice.register.left': 'LEFT',
+		'practice.register.left': 'left',
 
 		// Empty: no deck yet.
 		'practice.empty.no-deck.heading': 'Nothing to practice yet.',
@@ -119,13 +119,13 @@ export const practice = {
 
 		// Error state ("queue" vocabulary, per 27-UI-SPEC).
 		'practice.error.body':
-			"Couldn't open the practice queue. Reload the page, mon ami. If it keeps happening, your browser's storage might be full or blocked.",
+			"Couldn't open your cards. Reload the page. If it keeps happening, your browser storage may be full or blocked.",
 
 		// Song play-through (Phase 40, PLAY-01/02/03). Its own register, never
 		// the daily "today/waiting" language: a play-through neither draws from
 		// nor reports against the daily target (proposal 3's fix). {SONG} is
 		// interpolated verbatim (song names are user data, never localized).
-		'practice.playthrough.pre': 'PLAYING THROUGH {SONG} · {N} CHORDS',
+		'practice.playthrough.pre': 'Playing through {SONG} · {N} chords',
 		'practice.playthrough.startCta': 'Start play-through',
 		'practice.playthrough.reviewingLabel': 'Playing through {SONG}',
 		'practice.playthrough.end': 'You played through {SONG}.',
@@ -150,61 +150,61 @@ export const practice = {
 		// W1 added degree: the scale-degree family. Its 84 facts were seeded into
 		// the deck and then silently dropped by the queue composer, so they had
 		// no cue because they had no question.
-		'practice.cue.nameIt': 'NAME IT',
-		'practice.cue.playIt': 'PLAY IT',
-		'practice.cue.hearIt': 'BY EAR',
-		'practice.cue.buildIt': 'BUILD IT',
-		'practice.cue.voicing': 'VOICING',
-		'practice.cue.interval': 'INTERVAL',
-		'practice.cue.degree': 'DEGREE',
-		'practice.cue.progression': 'PROGRESSION',
-		'practice.cue.inversion': 'INVERSION',
-		'practice.cue.chordScale': 'SCALE FIT',
+		'practice.cue.nameIt': 'Name it',
+		'practice.cue.playIt': 'Play it',
+		'practice.cue.hearIt': 'By ear',
+		'practice.cue.buildIt': 'Build it',
+		'practice.cue.voicing': 'Voicing',
+		'practice.cue.interval': 'Interval',
+		'practice.cue.degree': 'Degree',
+		'practice.cue.progression': 'Progression',
+		'practice.cue.inversion': 'Inversion',
+		'practice.cue.chordScale': 'Scale fit',
 
 		// The tier path (ml-practice-game, practice/tierPath.ts). Every stop is
 		// a name, never a padlock, and the count only ever grows: it is the
 		// chords already known, never the chords still missing.
-		'practice.path.label': 'YOUR PATH',
-		'practice.path.known': '{N} OF {M} CHORDS KNOWN TOWARD THE NEXT TIER',
-		'practice.path.knownTop': '{N} OF {M} CHORDS KNOWN',
+		'practice.path.label': 'Your path',
+		'practice.path.known': '{N} of {M} chords known toward the next level',
+		'practice.path.knownTop': '{N} of {M} chords known',
 		'practice.path.state.reached': 'reached',
 		'practice.path.state.current': 'you are here',
 		'practice.path.state.ahead': 'coming up',
-		'practice.path.unlocked': 'New tier open: {NAME}. Its chords join your challenges today.',
+		'practice.path.unlocked': 'New level open: {NAME}. Its chords join today.',
 
 		// The challenges (ml-practice-game, practice/challenges.ts). Encouraging
 		// by construction: a run below the best shows the best on its own, never
 		// the gap to it, and a day without play costs nothing.
-		'practice.challenge.heading': 'CHALLENGES',
-		'practice.challenge.todayPick': "TODAY'S PICK",
-		'practice.challenge.input.tap': 'TAP TO ANSWER',
-		'practice.challenge.input.ear': 'HEADPHONES',
-		'practice.challenge.input.keys': 'ON-SCREEN KEYS',
+		'practice.challenge.heading': 'Challenges',
+		'practice.challenge.todayPick': "Today's pick",
+		'practice.challenge.input.tap': 'Tap to answer',
+		'practice.challenge.input.ear': 'Headphones',
+		'practice.challenge.input.keys': 'On-screen keys',
 		'practice.challenge.playAria': 'Play {NAME}',
 		'practice.challenge.play': 'Play',
-		'practice.challenge.best': 'BEST {N}',
+		'practice.challenge.best': 'Best {N}',
 		'practice.challenge.back': 'Back to practice',
 		'practice.challenge.again': 'Play again',
-		'practice.challenge.newBest': 'NEW BEST',
-		'practice.challenge.points': '{N} POINTS',
-		'practice.challenge.combo': 'COMBO ×{X}',
-		'practice.challenge.inARow': '{N} IN A ROW',
+		'practice.challenge.newBest': 'New best',
+		'practice.challenge.points': '{N} points',
+		'practice.challenge.combo': 'Combo ×{X}',
+		'practice.challenge.inARow': '{N} in a row',
 		'practice.challenge.sprint.name': '60-second sprint',
 		'practice.challenge.sprint.blurb':
 			'See a chord symbol, tap its notes. Right answers in a row raise your combo.',
-		'practice.challenge.sprint.timeLeft': '{T} LEFT',
-		'practice.challenge.sprint.timeUp': "TIME'S UP",
+		'practice.challenge.sprint.timeLeft': '{T} left',
+		'practice.challenge.sprint.timeUp': "Time's up",
 		'practice.challenge.sprint.end': '{N} right in 60 seconds.',
 		'practice.challenge.earDuel.name': 'Ear duel',
 		'practice.challenge.earDuel.blurb': 'Ten chords by ear. Hear it, tap its name.',
-		'practice.challenge.earDuel.progress': 'CHORD {N} OF {M}',
+		'practice.challenge.earDuel.progress': 'Chord {N} of {M}',
 		'practice.challenge.earDuel.end': '{N} of {M} by ear.',
 		'practice.challenge.earDuel.soundOff':
-			'Sound is off. Switch it on in Progress settings to hear the chords.',
+			'Sound is off. Turn it on in settings to hear the chords.',
 		'practice.challenge.keyClimb.name': 'Key climb',
 		'practice.challenge.keyClimb.blurb':
 			'Today: {CHORDS} and on around the circle of fifths. All twelve keys, on the on-screen keys.',
-		'practice.challenge.keyClimb.progress': 'KEY {N} OF {M}',
+		'practice.challenge.keyClimb.progress': 'Key {N} of {M}',
 		'practice.challenge.keyClimb.retry': 'Not quite. Fix the gray keys and check again.',
 		'practice.challenge.keyClimb.end': 'All twelve keys in {TIME}.'
 	},
@@ -214,11 +214,11 @@ export const practice = {
 		'practice.cta.start': 'Commencer la pratique',
 		'practice.cta.keepGoing': 'Continuer',
 
-		'practice.pre.dueSingular': "1 CARTE À REVOIR AUJOURD'HUI",
-		'practice.pre.duePlural': "{N} CARTES À REVOIR AUJOURD'HUI",
+		'practice.pre.dueSingular': "1 carte à revoir aujourd'hui",
+		'practice.pre.duePlural': "{N} cartes à revoir aujourd'hui",
 
-		'practice.pre.today': "{N} AUJOURD'HUI",
-		'practice.pre.waiting': '{N} EN ATTENTE',
+		'practice.pre.today': "{N} aujourd'hui",
+		'practice.pre.waiting': '{N} en attente',
 		'practice.placement.heading': 'Que sais-tu déjà ?',
 		'practice.placement.hint': 'Choisis le plus proche. Tu peux le changer à tout moment dans les réglages.',
 		'practice.placement.nothing.label': 'Rien encore',
@@ -231,23 +231,23 @@ export const practice = {
 		'practice.placement.sevenths.body':
 			'maj7, m7 et 7 dans toutes les tonalités. Commence par les accords demi-diminués et diminués.',
 		'practice.gloss.today':
-			"AUJOURD'HUI : les questions de ce tour. Termine-les et ta pratique du jour est faite.",
+			"Aujourd'hui : les questions de ce tour.",
 		'practice.gloss.waiting':
-			"EN ATTENTE : les cartes dues qui n'ont pas tenu dans le tour du jour. Rien n'est perdu : elles reviennent dans un prochain tour, ou tout de suite avec Continuer à la fin.",
+			"En attente : les cartes dues qui n'ont pas tenu dans ce tour. Elles reviendront.",
 		'practice.tier.change': 'Changer',
-		'practice.tier.label': 'NIVEAU',
+		'practice.tier.label': 'Niveau',
 		'practice.tier.startsTomorrow':
-			"Les nouvelles cartes du jour sont déjà arrivées. Les accords de ce niveau commencent avec les nouvelles cartes de demain.",
-		'practice.pre.resume': "{DONE} SUR {TARGET} FAITES AUJOURD'HUI",
-		'practice.pre.toGo': '{N} À FAIRE',
-		'practice.pre.onRequest': '{N} SUR DEMANDE',
-		'practice.pre.doneToday': 'LA PRATIQUE DU JOUR EST FAITE',
+			'Les accords de ce niveau arrivent avec les nouvelles cartes de demain.',
+		'practice.pre.resume': "{DONE} sur {TARGET} faites aujourd'hui",
+		'practice.pre.toGo': '{N} à faire',
+		'practice.pre.onRequest': '{N} sur demande',
+		'practice.pre.doneToday': 'La pratique du jour est faite',
 
 		'practice.pre.yesterday': 'Hier : {N} bonnes, meilleure série {B}.',
 		'practice.pre.lastRun': 'Dernière séance : {N} bonnes, meilleure série {B}.',
 		'practice.pre.comingBack': "De retour aujourd'hui : {ITEMS}.",
 
-		'practice.register.left': 'RESTANTES',
+		'practice.register.left': 'restantes',
 
 		'practice.empty.no-deck.heading': 'Rien à pratiquer pour le moment.',
 		'practice.empty.no-deck.body':
@@ -270,9 +270,9 @@ export const practice = {
 		'practice.end.fixChipAria': 'Rejouer {SYMBOL}',
 
 		'practice.error.body':
-			"Impossible d'ouvrir la file de pratique. Recharge la page, mon ami. Si ça continue, le stockage de ton navigateur est peut-être plein ou bloqué.",
+			"Impossible d'ouvrir tes cartes. Recharge la page. Si ça continue, le stockage du navigateur est peut-être plein ou bloqué.",
 
-		'practice.playthrough.pre': 'LECTURE DE {SONG} · {N} ACCORDS',
+		'practice.playthrough.pre': 'Lecture de {SONG} · {N} accords',
 		'practice.playthrough.startCta': 'Commencer la lecture',
 		'practice.playthrough.reviewingLabel': 'Lecture de {SONG}',
 		'practice.playthrough.end': 'Tu as joué {SONG} en entier.',
@@ -285,56 +285,56 @@ export const practice = {
 		'practice.empty.playthrough.body':
 			"Aucun accord de {SONG} n'est encore dans ton catalogue de pratique ({N} ignorés).",
 
-		'practice.cue.nameIt': 'NOMMER',
-		'practice.cue.playIt': 'JOUER',
-		'practice.cue.hearIt': "À L'OREILLE",
-		'practice.cue.buildIt': 'CONSTRUIRE',
-		'practice.cue.voicing': 'VOICING',
-		'practice.cue.interval': 'INTERVALLE',
-		'practice.cue.degree': 'DEGRÉ',
-		'practice.cue.progression': 'PROGRESSION',
-		'practice.cue.inversion': 'INVERSION',
-		'practice.cue.chordScale': 'HORS GAMME',
+		'practice.cue.nameIt': 'Nommer',
+		'practice.cue.playIt': 'Jouer',
+		'practice.cue.hearIt': "À l'oreille",
+		'practice.cue.buildIt': 'Construire',
+		'practice.cue.voicing': 'Voicing',
+		'practice.cue.interval': 'Intervalle',
+		'practice.cue.degree': 'Degré',
+		'practice.cue.progression': 'Progression',
+		'practice.cue.inversion': 'Inversion',
+		'practice.cue.chordScale': 'Hors gamme',
 
-		'practice.path.label': 'TON PARCOURS',
-		'practice.path.known': '{N} SUR {M} ACCORDS CONNUS VERS LE PROCHAIN NIVEAU',
-		'practice.path.knownTop': '{N} SUR {M} ACCORDS CONNUS',
+		'practice.path.label': 'Ton parcours',
+		'practice.path.known': '{N} sur {M} accords connus vers le prochain niveau',
+		'practice.path.knownTop': '{N} sur {M} accords connus',
 		'practice.path.state.reached': 'atteint',
 		'practice.path.state.current': 'tu es ici',
 		'practice.path.state.ahead': 'à venir',
 		'practice.path.unlocked':
-			"Nouveau niveau ouvert : {NAME}. Ses accords rejoignent tes défis dès aujourd'hui.",
+			"Nouveau niveau ouvert : {NAME}. Ses accords arrivent aujourd'hui.",
 
-		'practice.challenge.heading': 'DÉFIS',
-		'practice.challenge.todayPick': 'DÉFI DU JOUR',
-		'practice.challenge.input.tap': 'RÉPONSE AU TOUCHER',
-		'practice.challenge.input.ear': 'CASQUE',
-		'practice.challenge.input.keys': "CLAVIER À L'ÉCRAN",
+		'practice.challenge.heading': 'Défis',
+		'practice.challenge.todayPick': 'Défi du jour',
+		'practice.challenge.input.tap': 'Réponse au toucher',
+		'practice.challenge.input.ear': 'Casque',
+		'practice.challenge.input.keys': "Clavier à l'écran",
 		'practice.challenge.playAria': 'Jouer : {NAME}',
 		'practice.challenge.play': 'Jouer',
-		'practice.challenge.best': 'RECORD {N}',
+		'practice.challenge.best': 'Record {N}',
 		'practice.challenge.back': 'Retour à la pratique',
 		'practice.challenge.again': 'Rejouer',
-		'practice.challenge.newBest': 'NOUVEAU RECORD',
-		'practice.challenge.points': '{N} POINTS',
-		'practice.challenge.combo': 'COMBO ×{X}',
-		'practice.challenge.inARow': '{N} DE SUITE',
+		'practice.challenge.newBest': 'Nouveau record',
+		'practice.challenge.points': '{N} points',
+		'practice.challenge.combo': 'Combo ×{X}',
+		'practice.challenge.inARow': '{N} de suite',
 		'practice.challenge.sprint.name': 'Sprint de 60 secondes',
 		'practice.challenge.sprint.blurb':
 			"Un symbole d'accord, touche ses notes. Les bonnes réponses de suite font monter ton combo.",
-		'practice.challenge.sprint.timeLeft': 'ENCORE {T}',
-		'practice.challenge.sprint.timeUp': 'TEMPS ÉCOULÉ',
+		'practice.challenge.sprint.timeLeft': 'Encore {T}',
+		'practice.challenge.sprint.timeUp': 'Temps écoulé',
 		'practice.challenge.sprint.end': '{N} bonnes réponses en 60 secondes.',
 		'practice.challenge.earDuel.name': "Duel à l'oreille",
 		'practice.challenge.earDuel.blurb': "Dix accords à l'oreille. Écoute, touche son nom.",
-		'practice.challenge.earDuel.progress': 'ACCORD {N} SUR {M}',
+		'practice.challenge.earDuel.progress': 'Accord {N} sur {M}',
 		'practice.challenge.earDuel.end': "{N} sur {M} à l'oreille.",
 		'practice.challenge.earDuel.soundOff':
-			'Le son est coupé. Active-le dans les réglages de Progrès pour entendre les accords.',
+			'Le son est coupé. Active-le dans les réglages.',
 		'practice.challenge.keyClimb.name': 'Ascension des tonalités',
 		'practice.challenge.keyClimb.blurb':
 			"Aujourd'hui : {CHORDS} et la suite du cycle des quintes. Les douze tonalités, sur le clavier à l'écran.",
-		'practice.challenge.keyClimb.progress': 'TONALITÉ {N} SUR {M}',
+		'practice.challenge.keyClimb.progress': 'Tonalité {N} sur {M}',
 		'practice.challenge.keyClimb.retry': 'Pas tout à fait. Corrige les touches grises et vérifie.',
 		'practice.challenge.keyClimb.end': 'Les douze tonalités en {TIME}.'
 	}

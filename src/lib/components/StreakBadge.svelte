@@ -22,7 +22,7 @@
 	 * 40-day run and a first-ever visit both show nothing here, and neither is
 	 * told what it lost.
 	 *
-	 * `hero` always renders the numeral at display size in font-mono (the
+	 * `hero` always renders the numeral at display size in (the
 	 * UI-SPEC's "display + mono = big data numeral" rule, distinct from
 	 * ChordGlyph's display + serif "chord glyph" rule). It's vermilion only
 	 * when the streak is active (count >= 1); a zero streak renders in ink,
@@ -48,7 +48,7 @@
 {#if variant === 'compact'}
 	{#if !loading && count >= 1}
 		<span
-			class="streak-badge streak-badge--compact text-label font-mono uppercase"
+			class="streak-badge streak-badge--compact text-label"
 			data-testid="streak-badge"
 		>
 			{t('progress.streakBadge.compactCount').replace('{N}', String(count))}
@@ -56,7 +56,7 @@
 	{/if}
 {:else}
 	<span
-		class="streak-badge streak-badge--hero font-mono"
+		class="streak-badge streak-badge--hero"
 		class:streak-badge--active={count >= 1}
 		data-testid="streak-badge"
 	>

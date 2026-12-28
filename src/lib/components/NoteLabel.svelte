@@ -28,7 +28,7 @@
 		align-items: center;
 		line-height: 1.25;
 		font-family: var(--font-sans);
-		color: var(--color-faint);
+		color: var(--color-muted);
 	}
 
 	.note-label--highlighted {
@@ -41,7 +41,6 @@
 	}
 
 	.note-label__solfege {
-		font-family: var(--font-mono);
 		font-weight: 700;
 		font-size: 11px;
 	}

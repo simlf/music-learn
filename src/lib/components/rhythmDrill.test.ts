@@ -170,7 +170,7 @@ describe('RhythmDrill: the written rhythm', () => {
 		mount();
 		const text = screen.getByTestId('rhythm-instruction').textContent ?? '';
 		expect(text).toContain('3/4');
-		expect(text).toMatch(/read the rhythm/i);
+		expect(text).toMatch(/clap the rhythm/i);
 	});
 });
 

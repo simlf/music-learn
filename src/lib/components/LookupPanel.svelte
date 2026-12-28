@@ -256,7 +256,7 @@
 			bind:value={symbol}
 			bind:this={inputEl}
 			placeholder={t('home.input.placeholder')}
-			class="border-ink bg-paper-bright min-w-0 flex-1 border-2 p-2"
+			class="border-ink bg-paper-bright min-w-0 flex-1 border p-2"
 		/>
 		<Button
 			type="button"
@@ -280,7 +280,7 @@
 	<RecentChipRow {recent} onselect={showChordFromSymbol} />
 
 	{#if hint}
-		<p class="bg-ink text-mustard mt-4 p-3 font-mono text-label uppercase" data-testid="error-bar">
+		<p class="bg-ink text-mustard mt-4 p-3 text-label" data-testid="error-bar">
 			{#if suggestion}
 				{@const [before, after] = splitHintOnPlaceholder(hint)}
 				{before}<button
@@ -297,7 +297,7 @@
 
 	{#if ambiguity}
 		<div class="disambig mt-8" data-testid="disambig-prompt">
-			<p class="text-label font-mono uppercase" style="color: var(--color-vermilion)">
+			<p class="text-label" style="color: var(--color-vermilion)">
 				{t('home.disambig.heading-prefix')}{symbol}{t('home.disambig.heading-suffix')}
 			</p>
 			<p class="mt-2">{t('home.disambig.body')}</p>
@@ -359,13 +359,13 @@
 			</div>
 
 			{#if result.aliases.length > 0 && !result.bass}
-				<p class="text-label text-muted mt-2 font-mono" data-testid="alias-line">
+				<p class="text-label text-muted mt-2" data-testid="alias-line">
 					{aliasLine(result)}
 				</p>
 			{/if}
 
 			{#if result.bass}
-				<p class="text-label text-muted mt-2 font-mono" data-testid="slash-explain">
+				<p class="text-label text-muted mt-2" data-testid="slash-explain">
 					{slashExplainLine(result)}
 				</p>
 			{/if}
@@ -430,15 +430,14 @@
 	/* Sketch 016-B: the disambiguation prompt, vermilion-bordered so it reads
 	   as a distinct "pay attention" state from the ordinary result card. */
 	.disambig {
-		border: 2px solid var(--color-vermilion);
+		border: 1px solid var(--color-vermilion);
 		background: var(--color-paper-bright);
 		padding: var(--spacing-md);
 	}
 
 	.disambig-chip {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		padding: var(--spacing-sm);
 		cursor: pointer;
 		background: var(--color-paper);

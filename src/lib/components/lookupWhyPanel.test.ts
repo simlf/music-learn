@@ -17,7 +17,7 @@ function renderPage() {
 async function lookupChord(symbol: string) {
 	const input = screen.getByPlaceholderText(/Type a chord/i);
 	await fireEvent.input(input, { target: { value: symbol } });
-	const submitButton = screen.getByRole('button', { name: 'Stamp' });
+	const submitButton = screen.getByRole('button', { name: 'Show' });
 	await fireEvent.click(submitButton);
 }
 

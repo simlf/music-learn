@@ -114,8 +114,8 @@
 			<div class="flex h-full flex-col">
 				{#each page.lines as ln (ln.line)}
 					<p
-						class="text-label font-mono uppercase"
-						style="height: {CAPTION_PX}px; line-height: {CAPTION_PX}px; letter-spacing: 0.12em; color: var(--color-muted);"
+						class="text-label"
+						style="height: {CAPTION_PX}px; line-height: {CAPTION_PX}px; color: var(--color-muted);"
 					>
 						{t('homework.reading.line')
 							.replace('{N}', String(ln.line + 1))
@@ -263,7 +263,6 @@
 										x={p.x}
 										y={s.labelY}
 										text-anchor="middle"
-										font-family="'Courier New', Courier, monospace"
 										font-weight="700"
 										font-size="0.95"
 										fill={st === 'bad' ? 'var(--color-vermilion)' : 'var(--color-muted)'}
@@ -287,21 +286,21 @@
 		>
 			<button
 				type="button"
-				class="pager-btn font-mono uppercase"
+				class="pager-btn"
 				disabled={pageIndex === 0}
 				onclick={() => (manualPage = pageIndex - 1)}
 				data-testid="reading-page-prev"
 			>
 				‹ {t('homework.reading.page.prev')}
 			</button>
-			<span class="text-label font-mono uppercase" style="letter-spacing: 0.1em;" data-testid="reading-page-label">
+			<span class="text-label" data-testid="reading-page-label">
 				{t('homework.reading.page')
 					.replace('{N}', String(pageIndex + 1))
 					.replace('{TOTAL}', String(pageCount))}
 			</span>
 			<button
 				type="button"
-				class="pager-btn font-mono uppercase"
+				class="pager-btn"
 				disabled={pageIndex === pageCount - 1}
 				onclick={() => (manualPage = pageIndex + 1)}
 				data-testid="reading-page-next"
@@ -319,7 +318,6 @@
 		padding: 0 10px;
 		font-size: 12px;
 		font-weight: 700;
-		letter-spacing: 0.1em;
 		background: none;
 		border: 0;
 		color: var(--color-ink);

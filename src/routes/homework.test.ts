@@ -229,7 +229,7 @@ describe('homework page: the written rhythm', () => {
 describe('homework page: the pending-verification note', () => {
 	it('tells the user the data is hand-transcribed and unverified, in both languages', () => {
 		render(HomeworkPage);
-		expect(screen.getByTestId('homework-pending')).toHaveTextContent('transcribed by hand');
+		expect(screen.getByTestId('homework-pending')).toHaveTextContent('copied by hand');
 		cleanup();
 		setLocale('fr');
 		render(HomeworkPage);

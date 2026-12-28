@@ -68,25 +68,25 @@
 </script>
 
 <section class="mt-8" data-testid="challenge-cards" aria-labelledby="challenge-heading">
-	<h2 id="challenge-heading" class="text-label font-mono uppercase">
+	<h2 id="challenge-heading" class="text-label">
 		{t('practice.challenge.heading')}
 	</h2>
 	<div class="mt-2 grid gap-4 sm:grid-cols-3">
 		{#each order as id, position (id)}
 			{@const best = bestOf(id)}
 			<article
-				class="card border-ink bg-paper-bright border-2 p-4"
+				class="card border-ink bg-paper-bright border p-4"
 				class:card--pick={position === 0}
 				data-testid={`challenge-card-${id}`}
 			>
 				{#if position === 0}
-					<p class="pick text-label font-mono uppercase" data-testid="challenge-today-pick">
+					<p class="pick text-label" data-testid="challenge-today-pick">
 						{t('practice.challenge.todayPick')}
 					</p>
 				{/if}
-				<h3 class="text-heading mt-2 font-serif font-bold">{nameOf(id)}</h3>
+				<h3 class="text-heading mt-2 font-bold">{nameOf(id)}</h3>
 				<p class="text-body mt-2">{blurbOf(id)}</p>
-				<p class="text-label text-muted mt-2 font-mono uppercase">
+				<p class="text-label text-muted mt-2">
 					{inputOf(id)}{#if best !== null}
 						· {t('practice.challenge.best').replace('{N}', best)}{/if}
 				</p>
@@ -107,7 +107,7 @@
 
 <style>
 	.card--pick {
-		box-shadow: 4px 4px 0 var(--color-vermilion);
+		border-color: var(--color-vermilion);
 	}
 
 	/* Ink, not vermilion, behind the 12px label: paper on vermilion is 3.8:1, under AA. */

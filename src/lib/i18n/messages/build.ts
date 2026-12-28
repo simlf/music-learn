@@ -32,8 +32,8 @@ export const build = {
 		'build.quality.halfDiminished': 'half-diminished',
 		'build.quality.diminished7': 'diminished 7th',
 
-		'build.step.step': 'STEP',
-		'build.step.of': 'OF',
+		'build.step.step': 'Step',
+		'build.step.of': 'of',
 		'build.step.chordsPrefix': 'Stack a',
 		'build.step.chordsInfix': 'up from',
 		'build.step.scalesPrefix': 'Take a',
@@ -83,23 +83,23 @@ export const build = {
 		'build.unit.wholeBare': 'whole',
 		'build.unit.halfBare': 'half',
 
-		'build.complete.headingChordsPrefix': 'Voila. You built',
-		'build.complete.headingScalesPrefix': 'Voila.',
+		'build.complete.headingChordsPrefix': 'You built',
+		'build.complete.headingScalesPrefix': 'Done.',
 		'build.complete.headingScalesSuffix': 'built from scratch.',
 
-		'build.status.saved': 'SAVED TO RECALL · FORMULA-BUILD MODE',
+		'build.status.saved': 'Saved to Recall as formula to build',
 
 		'build.button.hearAgain': 'Hear again',
 		'build.button.buildAnother': 'Build Another',
 		'build.button.recallNow': 'Recall It Now',
 		'build.button.next': 'Next',
 
-		'build.confirm.0': 'Nailed it.',
-		'build.confirm.1': 'Et voilà.',
-		'build.confirm.2': 'Bang on.',
-		'build.confirm.3': 'Spot on, mon ami.',
+		'build.confirm.0': 'Right.',
+		'build.confirm.1': 'Correct.',
+		'build.confirm.2': 'Yes.',
+		'build.confirm.3': "That's it.",
 		'build.wrong.0': 'Not quite.',
-		'build.wrong.1': 'Close, but no cigar.',
+		'build.wrong.1': 'Not that one.',
 		'build.wrong.2': 'Not this time.',
 
 		'build.aria.inputGroup': 'Build input',
@@ -118,7 +118,7 @@ export const build = {
 		'build.mic.hearingPrefix': 'Hearing:',
 		'build.mic.hearingNone': 'nothing yet',
 		'build.mic.unverifiableFifth':
-			"The microphone cannot confirm a fifth: it is the root's own overtone. Play it, then tap it on the keyboard to continue.",
+			'The microphone cannot hear a fifth apart from the root. Play it, then tap it on the keyboard.',
 		'build.mic.unavailableUnsupported':
 			'Microphone input needs a browser with microphone support, such as Chrome or Firefox.',
 		'build.mic.unavailableInsecure':
@@ -147,8 +147,8 @@ export const build = {
 		'build.quality.halfDiminished': 'demi-diminué',
 		'build.quality.diminished7': 'diminué 7',
 
-		'build.step.step': 'ÉTAPE',
-		'build.step.of': 'SUR',
+		'build.step.step': 'Étape',
+		'build.step.of': 'sur',
 		'build.step.chordsPrefix': 'Empile une',
 		'build.step.chordsInfix': 'au-dessus de',
 		'build.step.scalesPrefix': "Monte d'un",
@@ -198,23 +198,23 @@ export const build = {
 		'build.unit.wholeBare': 'ton',
 		'build.unit.halfBare': 'demi-ton',
 
-		'build.complete.headingChordsPrefix': 'Voilà. Tu as construit',
-		'build.complete.headingScalesPrefix': 'Voilà.',
+		'build.complete.headingChordsPrefix': 'Tu as construit',
+		'build.complete.headingScalesPrefix': "C'est fait.",
 		'build.complete.headingScalesSuffix': 'construite du début à la fin.',
 
-		'build.status.saved': 'ENREGISTRÉ DANS RÉVISION · MODE FORMULE-CONSTRUCTION',
+		'build.status.saved': 'Enregistré dans Révision, formule à construire',
 
 		'build.button.hearAgain': 'Réécouter',
 		'build.button.buildAnother': 'Construire un autre',
 		'build.button.recallNow': 'Réviser maintenant',
 		'build.button.next': 'Suivant',
 
-		'build.confirm.0': 'Dans le mille.',
-		'build.confirm.1': 'Et voilà.',
-		'build.confirm.2': 'En plein dedans.',
-		'build.confirm.3': 'Exactement, mon ami.',
+		'build.confirm.0': 'Juste.',
+		'build.confirm.1': 'Correct.',
+		'build.confirm.2': 'Oui.',
+		'build.confirm.3': "C'est ça.",
 		'build.wrong.0': 'Pas tout à fait.',
-		'build.wrong.1': 'Presque, mais pas cette fois.',
+		'build.wrong.1': "Ce n'est pas ça.",
 		'build.wrong.2': 'Pas cette fois-ci.',
 
 		'build.aria.inputGroup': 'Mode de saisie',
@@ -233,7 +233,7 @@ export const build = {
 		'build.mic.hearingPrefix': 'Entendu :',
 		'build.mic.hearingNone': "rien pour l'instant",
 		'build.mic.unverifiableFifth':
-			"Le microphone ne peut pas confirmer une quinte : c'est l'harmonique de la fondamentale elle-même. Jouez-la, puis touchez-la sur le clavier pour continuer.",
+			'Le microphone ne distingue pas la quinte de la fondamentale. Jouez-la, puis touchez-la sur le clavier.',
 		'build.mic.unavailableUnsupported':
 			'La saisie au microphone nécessite un navigateur compatible, comme Chrome ou Firefox.',
 		'build.mic.unavailableInsecure':

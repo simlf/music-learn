@@ -14,14 +14,14 @@ describe('PracticeItemRow', () => {
 
 		const row = screen.getByTestId('practice-item-row');
 		expect(within(row).getByText('Cm7')).toBeInTheDocument();
-		expect(within(row).getByText('CHORD')).toBeInTheDocument();
+		expect(within(row).getByText('Chord')).toBeInTheDocument();
 		expect(within(row).getByText('5')).toBeInTheDocument();
 		expect(within(row).getByText('40%')).toBeInTheDocument();
 		expect(row).toHaveClass('practice-row--weak');
 
 		// The KIND cell stays in the DOM but is hidden on mobile via a
 		// responsive display class (09-06: mobile-fit accuracy table).
-		const kindCell = within(row).getByText('CHORD');
+		const kindCell = within(row).getByText('Chord');
 		expect(kindCell).toHaveClass('hidden');
 		expect(kindCell.className).toMatch(/sm:table-cell/);
 	});
@@ -103,13 +103,13 @@ describe('AccuracyTable', () => {
 		});
 
 		const table = screen.getByTestId('accuracy-table');
-		expect(within(table).getByText('SYMBOL')).toBeInTheDocument();
-		const kindHeader = within(table).getByText('KIND');
+		expect(within(table).getByText('Symbol')).toBeInTheDocument();
+		const kindHeader = within(table).getByText('Kind');
 		expect(kindHeader).toBeInTheDocument();
 		expect(kindHeader).toHaveClass('hidden');
 		expect(kindHeader.className).toMatch(/sm:table-cell/);
-		expect(within(table).getByText('ATTEMPTS')).toBeInTheDocument();
-		expect(within(table).getByText('ACCURACY')).toBeInTheDocument();
+		expect(within(table).getByText('Attempts')).toBeInTheDocument();
+		expect(within(table).getByText('Accuracy')).toBeInTheDocument();
 
 		const rows = within(table).getAllByTestId('practice-item-row');
 		expect(rows).toHaveLength(2);
@@ -137,9 +137,9 @@ describe('French locale (I18N-02)', () => {
 		});
 
 		const table = screen.getByTestId('accuracy-table');
-		expect(within(table).getByText('SYMBOLE')).toBeInTheDocument();
-		expect(within(table).getByText('ESSAIS')).toBeInTheDocument();
-		expect(within(table).getByText('PRÉCISION')).toBeInTheDocument();
+		expect(within(table).getByText('Symbole')).toBeInTheDocument();
+		expect(within(table).getByText('Essais')).toBeInTheDocument();
+		expect(within(table).getByText('Précision')).toBeInTheDocument();
 	});
 
 	it('PracticeItemRow renders the French KIND category word but keeps the chord symbol and accuracy% verbatim', () => {
@@ -148,7 +148,7 @@ describe('French locale (I18N-02)', () => {
 
 		const row = screen.getByTestId('practice-item-row');
 		expect(within(row).getByText('Cm7')).toBeInTheDocument();
-		expect(within(row).getByText('ACCORD')).toBeInTheDocument();
+		expect(within(row).getByText('Accord')).toBeInTheDocument();
 		expect(within(row).getByText('40%')).toBeInTheDocument();
 	});
 });

@@ -291,7 +291,7 @@
 				<div class="hints">
 					{#each offeredRungs.slice(0, hintDepth) as layer, index (layer)}
 						<div class="hint stamp" data-testid="inversion-hint-layer" data-layer={layer}>
-							<p class="text-label text-muted font-mono uppercase">{hintTierLabel(index)}</p>
+							<p class="text-label text-muted">{hintTierLabel(index)}</p>
 							{#if layer === 'bass'}
 								<p class="text-body mt-2">{rung1Body}</p>
 							{:else if layer === 'stack'}
@@ -344,10 +344,8 @@
 	}
 
 	.strip-cell {
-		font-family: var(--font-mono);
 		font-weight: 700;
 		font-size: var(--text-label);
-		letter-spacing: 0.04em;
 		border: 1.5px solid var(--color-ink);
 		padding: var(--spacing-xs) var(--spacing-sm);
 		background: var(--color-paper-bright);

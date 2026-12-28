@@ -87,19 +87,19 @@
 						onclick={() => onInspectTone(entry)}
 					>
 						<IntervalChip role={entry.role} label={displayLabel(entry)} longName={entry.longFr} />
-						<span class="text-label font-mono">{entry.letter}</span>
-						<span class="text-label font-mono">{entry.solfege}</span>
+						<span class="text-label">{entry.letter}</span>
+						<span class="text-label">{entry.solfege}</span>
 					</button>
 				{:else}
 					<div class="interval-view__tone">
 						<IntervalChip role={entry.role} label={displayLabel(entry)} longName={entry.longFr} />
-						<span class="text-label font-mono">{entry.letter}</span>
-						<span class="text-label font-mono">{entry.solfege}</span>
+						<span class="text-label">{entry.letter}</span>
+						<span class="text-label">{entry.solfege}</span>
 					</div>
 				{/if}
 				{#if i < stacked.gaps.length}
 					<span
-						class="interval-view__gap text-label font-mono"
+						class="interval-view__gap text-label"
 						class:interval-view__gap--other={!stacked.gaps[i].isThird}
 						aria-hidden="true"
 						title={stacked.gaps[i].longFr}
@@ -125,14 +125,14 @@
 						onclick={() => onInspectTone(entry)}
 					>
 						<IntervalChip role={entry.role} label={displayLabel(entry)} longName={entry.longFr} />
-						<span class="text-label font-mono">{entry.letter}</span>
-						<span class="text-label font-mono">{entry.solfege}</span>
+						<span class="text-label">{entry.letter}</span>
+						<span class="text-label">{entry.solfege}</span>
 					</button>
 				{:else}
 					<div class="interval-view__tone">
 						<IntervalChip role={entry.role} label={displayLabel(entry)} longName={entry.longFr} />
-						<span class="text-label font-mono">{entry.letter}</span>
-						<span class="text-label font-mono">{entry.solfege}</span>
+						<span class="text-label">{entry.letter}</span>
+						<span class="text-label">{entry.solfege}</span>
 					</div>
 				{/if}
 			{/each}
@@ -145,10 +145,7 @@
 		display: flex;
 		gap: var(--spacing-sm);
 		margin-top: var(--spacing-md);
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
 	}
 
 	.interval-view__toggle :global(.ps-button[aria-pressed='true']) {
@@ -200,7 +197,7 @@
 	   row never presents a fifth as one of its thirds. Still muted text, never
 	   a colored chip - DESIGN-02's gap reservation holds. */
 	.interval-view__gap--other {
-		border-bottom: 2px dashed var(--color-faint);
+		border-bottom: 1px dashed var(--color-faint);
 		font-weight: 400;
 		font-style: italic;
 	}

@@ -131,6 +131,6 @@ describe('ProgressionDrill: embed seam (27-02)', () => {
 
 		expect(screen.queryByTestId('progression-complete')).not.toBeInTheDocument();
 		expect(screen.getByTestId('symbol-0')).toHaveTextContent('?');
-		expect(screen.getByTestId('step-register')).toHaveTextContent('STEP 1');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Step 1');
 	});
 });

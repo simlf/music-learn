@@ -13,8 +13,8 @@
 	/**
 	 * Tempo and count-in controls for the homework metronome: a stepper, a
 	 * slider, one-tap presets and the count-in length. One idiom, the app's
-	 * standard one: a mono uppercase label over a row of chips, the selected
-	 * chip in the primary (vermilion) variant.
+	 * standard one: a field label over a row of chips, the selected
+	 * chip in the primary variant.
 	 *
 	 * Tempo stays adjustable while the metronome runs, so you can speed it up
 	 * without stopping; only the count-in locks once a run has started.
@@ -37,7 +37,7 @@
 
 <div class="flex flex-col gap-4" data-testid="metronome-controls">
 	<div class="flex flex-col gap-2">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<p class="text-label">
 			{t('homework.metronome.tempo')}
 		</p>
 		<div class="flex flex-wrap items-center gap-4">
@@ -50,7 +50,7 @@
 			>
 				−
 			</Button>
-			<span class="text-body font-mono font-bold" data-testid="metronome-bpm">
+			<span class="text-body font-bold" data-testid="metronome-bpm">
 				{bpm}
 				{t('homework.metronome.unit')}
 			</span>
@@ -90,7 +90,7 @@
 	</div>
 
 	<div class="flex flex-col gap-2">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<p class="text-label">
 			{t('homework.metronome.countIn')}
 		</p>
 		<div class="flex flex-wrap gap-2" data-testid="metronome-countin">

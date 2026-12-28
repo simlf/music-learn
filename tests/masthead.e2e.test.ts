@@ -100,7 +100,7 @@ describe('EN|FR toggle live-flips the nav (I18N-01/02)', () => {
 
 		expect(masthead.getByRole('link', { name: 'Today' })).toBeInTheDocument();
 		expect(masthead.getByRole('link', { name: 'Book' })).toBeInTheDocument();
-		expect(screen.getByText('MUSIC LEARN')).toBeInTheDocument();
+		expect(screen.getByText('Music Learn')).toBeInTheDocument();
 	});
 
 	it('flips the nav to French live when the FR segment (now in settings) is clicked, keeping the brand unchanged', async () => {
@@ -116,7 +116,7 @@ describe('EN|FR toggle live-flips the nav (I18N-01/02)', () => {
 
 		expect(masthead.getByRole('link', { name: "Aujourd'hui" })).toBeInTheDocument();
 		expect(masthead.getByRole('link', { name: 'Livre' })).toBeInTheDocument();
-		expect(screen.getByText('MUSIC LEARN')).toBeInTheDocument();
+		expect(screen.getByText('Music Learn')).toBeInTheDocument();
 	});
 });
 

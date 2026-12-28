@@ -38,23 +38,23 @@ export const progress = {
 
 		// Token-missing state.
 		'progress.standalone.heading': 'Your progress stays on this phone',
-		'progress.standalone.body': 'This app keeps everything on your device: your reviews and your streak. Nothing is sent anywhere and there is no account to set up.',
+		'progress.standalone.body': 'Reviews and streak are kept on this device. Nothing is sent and there is no account.',
 		'progress.token.heading': 'Enter your access key',
 		'progress.token.ariaLabel': 'Access key',
 		'progress.token.save': 'Save',
 
 		// Loading state.
-		'progress.loading.label': 'FETCHING THE LEDGER...',
+		'progress.loading.label': 'Loading your stats...',
 
 		// Empty state.
-		'progress.empty.heading': 'Nothing on the ledger yet.',
+		'progress.empty.heading': 'No stats yet.',
 		'progress.empty.body':
-			'Play a few drills and your stats start showing up here. Weakest spots first, always.',
+			'Play a few drills to see your weakest spots.',
 		'progress.empty.cta': 'Start a Drill',
 
 		// Error state.
 		'progress.error.body':
-			"Couldn't reach the ledger. The server's not answering right now. Check your connection and try again.",
+			"Couldn't reach the server. Check your connection and try again.",
 		'progress.error.cta': 'Try Again',
 
 		// Streak hero card.
@@ -76,33 +76,33 @@ export const progress = {
 		'progress.stats.heading': 'All Stats',
 
 		// AccuracyTable column headers.
-		'progress.table.header.symbol': 'SYMBOL',
-		'progress.table.header.kind': 'KIND',
-		'progress.table.header.attempts': 'ATTEMPTS',
-		'progress.table.header.accuracy': 'ACCURACY',
+		'progress.table.header.symbol': 'Symbol',
+		'progress.table.header.kind': 'Kind',
+		'progress.table.header.attempts': 'Attempts',
+		'progress.table.header.accuracy': 'Accuracy',
 
 		// PracticeItemRow KIND-cell category word.
-		'progress.table.kind.chord': 'CHORD',
-		'progress.table.kind.scale': 'SCALE',
-		'progress.table.kind.interval': 'INTERVAL',
+		'progress.table.kind.chord': 'Chord',
+		'progress.table.kind.scale': 'Scale',
+		'progress.table.kind.interval': 'Interval',
 
 		// Practice Settings card.
 		'progress.settings.heading': 'Practice Settings',
-		'progress.settings.tierPrefix': 'TIER',
-		'progress.settings.setTierAria': 'Set tier {N}',
+		'progress.settings.tierPrefix': 'Level',
+		'progress.settings.setTierAria': 'Set level {N}',
 
-		'progress.settings.sound.label': 'SOUND',
-		'progress.settings.sound.on': 'SOUND ON',
-		'progress.settings.sound.off': 'SOUND OFF',
+		'progress.settings.sound.label': 'Sound',
+		'progress.settings.sound.on': 'Sound on',
+		'progress.settings.sound.off': 'Sound off',
 		'progress.settings.sound.aria': 'Toggle sound',
 
-		'progress.settings.studyMode.label': 'STUDY MODE',
-		'progress.settings.studyMode.on': 'STUDY MODE ON',
-		'progress.settings.studyMode.off': 'STUDY MODE OFF',
+		'progress.settings.studyMode.label': 'Study mode',
+		'progress.settings.studyMode.on': 'Study mode on',
+		'progress.settings.studyMode.off': 'Study mode off',
 		'progress.settings.studyMode.aria': 'Toggle study mode',
 
 		// StreakBadge compact chip (masthead + hero card context).
-		'progress.streakBadge.compactCount': '{N} DAY STREAK',
+		'progress.streakBadge.compactCount': '{N} day streak',
 
 		// Tier ladder name/blurb (Phase 20 addendum, rendered on /drills'
 		// LevelPicker and /progress' Practice Settings card). Mirrors the
@@ -126,11 +126,11 @@ export const progress = {
 		// Confidence calibration card (sketch 020-C).
 		'progress.calibration.heading': 'Confidence Check',
 		'progress.calibration.body':
-			'How your certainty lines up with being right, from your recent confidence-dot picks in Recall.',
+			'How sure you felt against how often you were right.',
 		'progress.calibration.level.unsure': 'Not sure',
 		'progress.calibration.level.somewhat': 'Somewhat',
 		'progress.calibration.level.certain': 'Certain',
-		'progress.calibration.miscalibrated': 'MISCALIBRATED',
+		'progress.calibration.miscalibrated': 'Off',
 		'progress.calibration.danger.heading': 'Confident but wrong',
 		'progress.calibration.danger.meta': 'certain {N}× wrong · {MODE}',
 		'progress.calibration.danger.cta': 'Drill the danger cards'
@@ -138,20 +138,20 @@ export const progress = {
 	fr: {
 
 		'progress.standalone.heading': 'Ta progression reste sur ce téléphone',
-		'progress.standalone.body': "Cette appli garde tout sur ton appareil : tes révisions et ta série. Rien n'est envoyé ailleurs et il n'y a aucun compte à créer.",
+		'progress.standalone.body': 'Les révisions et la série restent sur cet appareil. Rien n’est envoyé et il n’y a aucun compte.',
 		'progress.token.heading': "Entre ta clé d'accès",
 		'progress.token.ariaLabel': "Clé d'accès",
 		'progress.token.save': 'Enregistrer',
 
-		'progress.loading.label': 'CHARGEMENT DU REGISTRE...',
+		'progress.loading.label': 'Chargement des statistiques...',
 
-		'progress.empty.heading': 'Rien au registre pour le moment.',
+		'progress.empty.heading': 'Pas encore de statistiques.',
 		'progress.empty.body':
-			"Fais quelques exercices et tes statistiques s'affichent ici. Les points faibles d'abord, toujours.",
+			'Fais quelques exercices pour voir tes points faibles.',
 		'progress.empty.cta': 'Lancer un exercice',
 
 		'progress.error.body':
-			"Impossible de joindre le registre. Le serveur ne répond pas pour le moment. Vérifie ta connexion et réessaie.",
+			'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.',
 		'progress.error.cta': 'Réessayer',
 
 		'progress.streak.cta': 'Pratiquer maintenant',
@@ -169,30 +169,30 @@ export const progress = {
 
 		'progress.stats.heading': 'Toutes les statistiques',
 
-		'progress.table.header.symbol': 'SYMBOLE',
-		'progress.table.header.kind': 'TYPE',
-		'progress.table.header.attempts': 'ESSAIS',
-		'progress.table.header.accuracy': 'PRÉCISION',
+		'progress.table.header.symbol': 'Symbole',
+		'progress.table.header.kind': 'Type',
+		'progress.table.header.attempts': 'Essais',
+		'progress.table.header.accuracy': 'Précision',
 
-		'progress.table.kind.chord': 'ACCORD',
-		'progress.table.kind.scale': 'GAMME',
-		'progress.table.kind.interval': 'INTERVALLE',
+		'progress.table.kind.chord': 'Accord',
+		'progress.table.kind.scale': 'Gamme',
+		'progress.table.kind.interval': 'Intervalle',
 
 		'progress.settings.heading': 'Réglages de pratique',
-		'progress.settings.tierPrefix': 'NIVEAU',
+		'progress.settings.tierPrefix': 'Niveau',
 		'progress.settings.setTierAria': 'Définir le niveau {N}',
 
-		'progress.settings.sound.label': 'SON',
-		'progress.settings.sound.on': 'SON ACTIVÉ',
-		'progress.settings.sound.off': 'SON DÉSACTIVÉ',
+		'progress.settings.sound.label': 'Son',
+		'progress.settings.sound.on': 'Son activé',
+		'progress.settings.sound.off': 'Son désactivé',
 		'progress.settings.sound.aria': 'Activer ou désactiver le son',
 
-		'progress.settings.studyMode.label': 'MODE ÉTUDE',
-		'progress.settings.studyMode.on': 'MODE ÉTUDE ACTIVÉ',
-		'progress.settings.studyMode.off': 'MODE ÉTUDE DÉSACTIVÉ',
+		'progress.settings.studyMode.label': 'Mode étude',
+		'progress.settings.studyMode.on': 'Mode étude activé',
+		'progress.settings.studyMode.off': 'Mode étude désactivé',
 		'progress.settings.studyMode.aria': "Activer ou désactiver le mode étude",
 
-		'progress.streakBadge.compactCount': '{N} JOURS DE SUITE',
+		'progress.streakBadge.compactCount': '{N} jours de suite',
 
 		'progress.tier.1.name': 'Triades aux touches blanches',
 		'progress.tier.1.blurb':
@@ -214,11 +214,11 @@ export const progress = {
 
 		'progress.calibration.heading': 'Vérification de confiance',
 		'progress.calibration.body':
-			"Comment ta certitude correspond à la réalité, d'après tes derniers choix de confiance dans Réviser.",
+			'Ta certitude comparée à tes réponses justes.',
 		'progress.calibration.level.unsure': 'Pas sûr·e',
 		'progress.calibration.level.somewhat': 'Plutôt sûr·e',
 		'progress.calibration.level.certain': 'Certain·e',
-		'progress.calibration.miscalibrated': 'MAL CALIBRÉ',
+		'progress.calibration.miscalibrated': 'Décalé',
 		'progress.calibration.danger.heading': 'Sûr·e, mais faux',
 		'progress.calibration.danger.meta': 'certain·e {N}× faux · {MODE}',
 		'progress.calibration.danger.cta': 'Exercer les cartes à risque'

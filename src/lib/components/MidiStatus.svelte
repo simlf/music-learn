@@ -90,14 +90,14 @@
 	 * The chip's ACCESSIBLE NAME, which is not the visible label for most
 	 * states.
 	 *
-	 * Every retryable state's visible copy is a status ("MIDI: NO DEVICE",
-	 * "MIDI: ERROR", "MIDI: BLOCKED"), and a button whose entire accessible
+	 * Every retryable state's visible copy is a status ("MIDI: no device",
+	 * "MIDI: error", "MIDI: blocked"), and a button whose entire accessible
 	 * name is a status conveys nothing about what activating it does (WCAG
 	 * 2.4.6 Headings and Labels / 4.1.2 Name, Role, Value). The action is
 	 * APPENDED to the visible label rather than replacing it, so the visible
 	 * text remains part of the accessible name (WCAG 2.5.3 Label in Name).
 	 *
-	 * `idle` needs no append: "CONNECT MIDI" already reads as an action.
+	 * `idle` needs no append: "Connect MIDI" already reads as an action.
 	 * `enabling` returns undefined so the visible status IS the name, since
 	 * naming a retry on a chip that is mid-attempt would be a lie; `aria-busy`
 	 * carries the in-progress meaning instead.
@@ -119,7 +119,7 @@
 	 * `denied` is the one state the app cannot resolve for the user. Once MIDI
 	 * is blocked the browser auto-rejects every further request without
 	 * prompting (which `enableMidi()` now detects up front instead of burning a
-	 * request on), so a chip reading only "MIDI: BLOCKED" is a dead end: it
+	 * request on), so a chip reading only "MIDI: blocked" is a dead end: it
 	 * looks actionable, does nothing observable, and never says the fix lives
 	 * in site settings.
 	 *
@@ -173,7 +173,7 @@
 			the connected device name twice in a row.
 		-->
 		<span
-			class="midi-status midi-status--connected text-label font-mono uppercase"
+			class="midi-status midi-status--connected text-label"
 			data-testid="midi-status"
 			data-midi-state={state.kind}
 			aria-hidden="true"
@@ -183,7 +183,7 @@
 	{:else}
 		<button
 			type="button"
-			class="midi-status midi-status--action text-label font-mono uppercase"
+			class="midi-status midi-status--action text-label"
 			data-testid="midi-status"
 			data-midi-state={state.kind}
 			aria-label={ariaLabel()}
@@ -220,7 +220,7 @@
 
 	/* The ink hairline is the Print Shop signal that an element is tappable. */
 	.midi-status--action {
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: transparent;
 		padding: 0 var(--spacing-xs);
 		cursor: pointer;

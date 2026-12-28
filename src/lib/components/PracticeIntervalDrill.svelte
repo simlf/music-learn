@@ -227,8 +227,8 @@
 					onclick={() => selectChoice(choice)}
 				>
 					<span class="flex flex-col items-center">
-						<span class="font-mono text-heading font-bold">{choice}</span>
-						<span class="text-label font-mono">{longName(intervalFromShort(choice))}</span>
+						<span class="text-heading font-bold">{choice}</span>
+						<span class="text-label">{longName(intervalFromShort(choice))}</span>
 					</span>
 				</Button>
 			{/each}
@@ -236,9 +236,9 @@
 	{:else}
 		<p class="text-body" data-testid="interval-construction-prompt">
 			{t('drills.prompt.tapPrefix')}
-			<span class="font-mono font-bold">{question.interval.short}</span>
+			<span class="font-bold">{question.interval.short}</span>
 			{t('drills.prompt.tapAboveInfix')}
-			<span class="font-mono font-bold">{question.root}</span>.
+			<span class="font-bold">{question.root}</span>.
 		</p>
 
 		<div class="mt-4">
@@ -264,11 +264,11 @@
 				label={question.interval.short}
 				longName={longName(question.interval)}
 			/>
-			<p class="text-label mt-2 font-mono uppercase" data-testid="interval-answer-line">
+			<p class="text-label mt-2" data-testid="interval-answer-line">
 				{question.interval.short} · {longName(question.interval)}
 			</p>
 			{#if question.direction === 'construction' && tappedReadout}
-				<p class="text-label mt-2 font-mono uppercase" data-testid="interval-tap-line">
+				<p class="text-label mt-2" data-testid="interval-tap-line">
 					{t('drills.feedback.youTapped')} {tappedReadout.letter} · {tappedReadout.info.short} ·
 					{longName(tappedReadout.info)}
 				</p>
@@ -304,7 +304,7 @@
 			<div class="hints">
 				{#each offeredRungs.slice(0, hintDepth) as rung, index (rung)}
 					<div class="hint stamp" data-testid="interval-hint-layer" data-layer={rung}>
-						<p class="text-label text-muted font-mono uppercase">{hintTierLabel(index)}</p>
+						<p class="text-label text-muted">{hintTierLabel(index)}</p>
 						{#if rung === 'name'}
 							<p class="text-body mt-2">
 								{t('drills.hint.interval.nameBody')

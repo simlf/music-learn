@@ -133,9 +133,9 @@ describe('ProgressionDrill: lead-sheet grid, roman-always/symbol-hidden', () => 
 	it('renders the KEY banner above the prompt', () => {
 		render(ProgressionDrill);
 
-		expect(screen.getByTestId('key-banner')).toHaveTextContent('KEY:');
+		expect(screen.getByTestId('key-banner')).toHaveTextContent('Key:');
 		expect(screen.getByTestId('key-banner')).toHaveTextContent('C');
-		expect(screen.getByTestId('key-banner')).toHaveTextContent('MAJOR');
+		expect(screen.getByTestId('key-banner')).toHaveTextContent('major');
 	});
 });
 
@@ -143,23 +143,23 @@ describe('ProgressionDrill: derive-then-play two-step earning', () => {
 	it('naming correctly advances to the play step, and the correct play earns the symbol (verdigris + ChordGlyph) and reveals its function', async () => {
 		render(ProgressionDrill);
 
-		expect(screen.getByTestId('step-register')).toHaveTextContent('STEP 1');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Step 1');
 		await nameBar('Dm7');
-		expect(screen.getByTestId('step-register')).toHaveTextContent('STEP 2');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Step 2');
 
 		await playBar(['D', 'F', 'A', 'C']);
 
 		expect(screen.getByTestId('symbol-0')).not.toHaveTextContent('?');
 		expect(screen.getByTestId('symbol-0').querySelector('.chord-glyph')).toBeInTheDocument();
 		expect(screen.getByTestId('measure-0')).toHaveClass('measure--played');
-		expect(screen.getByTestId('function-reveal')).toHaveTextContent('SUBDOMINANT');
+		expect(screen.getByTestId('function-reveal')).toHaveTextContent('subdominant');
 
 		// The common-tone bridge fires before the cursor advances (report §A).
-		expect(screen.getByTestId('step-register')).toHaveTextContent('BRIDGE');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Bridge');
 		await bridgeRecognize('F');
 
 		// The cursor advanced to bar 1 (V/G7), back at step 1.
-		expect(screen.getByTestId('step-register')).toHaveTextContent('STEP 1');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Step 1');
 	});
 
 	it('a wrong name pick never gates: it stays on step 1 with a gentle retry', async () => {
@@ -168,7 +168,7 @@ describe('ProgressionDrill: derive-then-play two-step earning', () => {
 		await fireEvent.click(screen.getByText('Em7'));
 
 		expect(screen.getByTestId('name-retry')).toBeInTheDocument();
-		expect(screen.getByTestId('step-register')).toHaveTextContent('STEP 1');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Step 1');
 		expect(screen.queryByRole('button', { name: 'Check' })).not.toBeInTheDocument();
 	});
 
@@ -240,7 +240,7 @@ describe('ProgressionDrill: completion', () => {
 
 		expect(screen.queryByTestId('progression-complete')).not.toBeInTheDocument();
 		expect(screen.getByTestId('symbol-0')).toHaveTextContent('?');
-		expect(screen.getByTestId('step-register')).toHaveTextContent('STEP 1');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Step 1');
 	});
 });
 
@@ -288,7 +288,7 @@ describe('ProgressionDrill: common-tone bridge step (Phase 41, report §A)', () 
 		await nameBar('Dm7');
 		await playBar(['D', 'F', 'A', 'C']);
 
-		expect(screen.getByTestId('step-register')).toHaveTextContent('BRIDGE');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Bridge');
 		expect(screen.getByTestId('bridge-instruction')).toBeInTheDocument();
 		const ghostKeys = document.querySelectorAll('.piano-keyboard__key--ghost');
 		expect(ghostKeys.length).toBeGreaterThan(0);
@@ -301,7 +301,7 @@ describe('ProgressionDrill: common-tone bridge step (Phase 41, report §A)', () 
 		await playBar(['D', 'F', 'A', 'C']);
 		await bridgeRecognize('F');
 
-		expect(screen.getByTestId('step-register')).toHaveTextContent('STEP 1');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Step 1');
 		expect(screen.getByTestId('roman-1')).toBeInTheDocument();
 	});
 
@@ -313,7 +313,7 @@ describe('ProgressionDrill: common-tone bridge step (Phase 41, report §A)', () 
 		await bridgeRecognize('C');
 
 		expect(screen.getByTestId('bridge-recognize-retry')).toBeInTheDocument();
-		expect(screen.getByTestId('step-register')).toHaveTextContent('BRIDGE');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Bridge');
 	});
 
 	it('at a matured stage (State.Review), the recognize substep escalates to a play substep once answered correctly, graded as a two-note answer', async () => {
@@ -328,21 +328,21 @@ describe('ProgressionDrill: common-tone bridge step (Phase 41, report §A)', () 
 		await bridgeRecognize('F');
 
 		// Escalated to the harder play substep: not yet advanced.
-		expect(screen.getByTestId('step-register')).toHaveTextContent('BRIDGE');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Bridge');
 		expect(screen.queryByTestId('bridge-chip-choices')).not.toBeInTheDocument();
 
 		// Wrong play: held note only, missing the falling note.
 		clickKey('F');
 		await fireEvent.click(screen.getByRole('button', { name: 'Check' }));
 		expect(screen.getByTestId('bridge-play-retry')).toBeInTheDocument();
-		expect(screen.getByTestId('step-register')).toHaveTextContent('BRIDGE');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Bridge');
 
 		// Correct play: the held note (F) and the falling note (C, Dm7's 7th).
 		clickKey('F');
 		clickKey('C');
 		await fireEvent.click(screen.getByRole('button', { name: 'Check' }));
 
-		expect(screen.getByTestId('step-register')).toHaveTextContent('STEP 1');
+		expect(screen.getByTestId('step-register')).toHaveTextContent('Step 1');
 	});
 
 	it('never fires after the last bar of the progression', async () => {

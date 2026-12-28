@@ -25,16 +25,16 @@
 </script>
 
 <div
-	class="border-ink bg-paper-bright stamp mt-6 border-2 px-2 py-6 sm:px-6"
+	class="border-ink bg-paper-bright stamp mt-6 border px-2 py-6 sm:px-6"
 	data-testid="challenge-end"
 >
-	<p class="text-display font-mono font-bold" data-testid="challenge-end-result">{result}</p>
+	<p class="text-display font-bold" data-testid="challenge-end-result">{result}</p>
 	{#if newBest}
-		<p class="new-best stamp text-label mt-2 font-mono uppercase" data-testid="challenge-new-best">
+		<p class="new-best stamp text-label mt-2" data-testid="challenge-new-best">
 			{t('practice.challenge.newBest')}
 		</p>
 	{:else if best !== undefined}
-		<p class="text-label text-muted mt-2 font-mono uppercase" data-testid="challenge-best">
+		<p class="text-label text-muted mt-2" data-testid="challenge-best">
 			{t('practice.challenge.best').replace('{N}', best)}
 		</p>
 	{/if}

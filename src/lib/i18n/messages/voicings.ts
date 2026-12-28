@@ -44,9 +44,9 @@ export const voicings = {
 	en: {
 		'voicings.link.seeItAgain': 'See it again',
 
-		'voicings.compare.knowLabel': 'WHAT YOU KNOW',
+		'voicings.compare.knowLabel': 'What you know',
 		'voicings.compare.knowCaption': 'The full stack. Root, third, fifth, seventh.',
-		'voicings.compare.useLabel': 'WHAT PLAYERS USE',
+		'voicings.compare.useLabel': 'What players use',
 		'voicings.compare.useCaption': 'The shell. Just the third and seventh.',
 		'voicings.compare.useCaption-flat5': 'The shell. Third, ♭5, and seventh.',
 		'voicings.button.gotIt': 'Got it',
@@ -83,9 +83,9 @@ export const voicings = {
 	fr: {
 		'voicings.link.seeItAgain': 'Revoir',
 
-		'voicings.compare.knowLabel': 'CE QUE TU SAIS',
+		'voicings.compare.knowLabel': 'Ce que tu sais',
 		'voicings.compare.knowCaption': 'La pile complète. Fondamentale, tierce, quinte, septième.',
-		'voicings.compare.useLabel': 'CE QUE LES MUSICIENS JOUENT',
+		'voicings.compare.useLabel': 'Ce que les musiciens jouent',
 		'voicings.compare.useCaption': 'Le shell. Juste la tierce et la septième.',
 		'voicings.compare.useCaption-flat5': 'Le shell. Tierce, ♭5 et septième.',
 		'voicings.button.gotIt': 'Compris',

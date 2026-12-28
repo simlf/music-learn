@@ -297,11 +297,11 @@ describe('Redirects: all 8 old routes 308-redirect to their absorbing hub (HUB-0
 });
 
 describe('Lookup: decode a chord and show its IntervalView (stacked, then Formula) (REG-01)', () => {
-	it('stamping Cm7 renders the chord result with the stacked-thirds IntervalView by default, toggling to Formula', async () => {
+	it('showing Cm7 renders the chord result with the stacked-thirds IntervalView by default, toggling to Formula', async () => {
 		render(LookupPage);
 
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Cm7' } });
-		await fireEvent.click(screen.getByRole('button', { name: /stamp/i }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Show' }));
 
 		expect(screen.getByTestId('chord-result')).toBeInTheDocument();
 
@@ -330,11 +330,11 @@ describe('Practice: start -> grade one chroma-based build-it question -> round c
 
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 CARD DUE TODAY');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 card due today');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
 		expect(screen.getByTestId('build-session')).toBeInTheDocument();
-		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('BUILD IT');
+		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Build it');
 
 		// Cm7 = C, E♭, G, B♭; the drill's root is pre-filled, so the graded
 		// taps are the third/fifth/seventh, matched by chroma
@@ -345,7 +345,7 @@ describe('Practice: start -> grade one chroma-based build-it question -> round c
 		}
 		await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 		// BuildSession commits its own FSRS grade internally via the same
 		// mocked deck.recordGrade (T-31-01: never a stubbed grade path).
 		expect(recordGradeMock).toHaveBeenCalled();

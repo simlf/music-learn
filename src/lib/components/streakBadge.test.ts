@@ -24,7 +24,7 @@ describe('StreakBadge compact variant', () => {
 	it('renders text containing "5 DAY STREAK" when count is 5', () => {
 		render(StreakBadge, { count: 5, variant: 'compact' });
 
-		expect(screen.getByTestId('streak-badge')).toHaveTextContent('5 DAY STREAK');
+		expect(screen.getByTestId('streak-badge')).toHaveTextContent('5 day streak');
 	});
 
 	it('renders nothing when count is 0', () => {

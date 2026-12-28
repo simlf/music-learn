@@ -78,7 +78,7 @@ describe('ScaleKeyboardDrill (tonic-anchored 2-octave keyboard, SCALE-04)', () =
 		renderDrill({ notes: majorScaleNotes('C'), tonic: 'C' });
 
 		expect(screen.getByText('Play C major ascending, then descending.')).toBeInTheDocument();
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGREE 1 OF 8 · ASCENDING');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degree 1 of 8 · ascending');
 	});
 
 	it('renders the tappable key-strip, the degree register, and the prompt inline in its own DOM', () => {
@@ -104,7 +104,7 @@ describe('ScaleKeyboardDrill (tonic-anchored 2-octave keyboard, SCALE-04)', () =
 
 		expect(tapButtonFor(placements[0])).toHaveClass('key--root');
 		expect(playNoteMock).toHaveBeenCalledTimes(1);
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGREE 2 OF 8 · ASCENDING');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degree 2 of 8 · ascending');
 	});
 
 	it('fills all 8 ascending degrees with role colors and ends on a key distinct from the tonic', async () => {
@@ -146,21 +146,21 @@ describe('ScaleKeyboardDrill (tonic-anchored 2-octave keyboard, SCALE-04)', () =
 			await fireEvent.click(tapButtonFor(placements[degree - 1]));
 		}
 		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent(
-			'DEGREE 8 OF 8 · ASCENDING'
+			'Degree 8 of 8 · ascending'
 		);
 		playNoteMock.mockClear();
 
 		// Re-tapping the starting tonic is rejected: the register stays on degree 8.
 		await fireEvent.click(tapButtonFor(placements[0]));
 		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent(
-			'DEGREE 8 OF 8 · ASCENDING'
+			'Degree 8 of 8 · ascending'
 		);
 		expect(playNoteMock).not.toHaveBeenCalled();
 
 		// The actual octave key advances the drill into the descending leg.
 		await fireEvent.click(tapButtonFor(placements[7]));
 		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent(
-			'DEGREE 7 OF 8 · DESCENDING'
+			'Degree 7 of 8 · descending'
 		);
 		expect(playNoteMock).toHaveBeenCalledTimes(1);
 	});
@@ -174,14 +174,14 @@ describe('ScaleKeyboardDrill (tonic-anchored 2-octave keyboard, SCALE-04)', () =
 			await fireEvent.click(tapButtonFor(placements[degree - 1]));
 			if (degree < 8) {
 				expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent(
-					`DEGREE ${degree + 1} OF 8 · ASCENDING`
+					`Degree ${degree + 1} of 8 · ascending`
 				);
 			}
 		}
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGREE 7 OF 8 · DESCENDING');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degree 7 of 8 · descending');
 
 		await fireEvent.click(tapButtonFor(placements[6]));
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGREE 6 OF 8 · DESCENDING');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degree 6 of 8 · descending');
 	});
 
 	it('a wrong pitch-class tap flashes gray, does not advance or play, and clears after ~320ms', async () => {
@@ -195,7 +195,7 @@ describe('ScaleKeyboardDrill (tonic-anchored 2-octave keyboard, SCALE-04)', () =
 
 		expect(wrongButton).toHaveClass('key--wrong');
 		expect(playNoteMock).not.toHaveBeenCalled();
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGREE 1 OF 8 · ASCENDING');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degree 1 of 8 · ascending');
 		expect(wrongButton).not.toHaveClass('key--root');
 
 		await new Promise((resolve) => setTimeout(resolve, 400));
@@ -211,7 +211,7 @@ describe('ScaleKeyboardDrill (tonic-anchored 2-octave keyboard, SCALE-04)', () =
 		await tapDescending(placements);
 
 		expect(screen.getByTestId('scale-keyboard-complete')).toBeInTheDocument();
-		expect(screen.getByText('Voila. C major, up and down, clean.')).toBeInTheDocument();
+		expect(screen.getByText('C major, up and down.')).toBeInTheDocument();
 		expect(playNoteMock).toHaveBeenCalledTimes(15);
 		// A finished drill replaces the key-strip with the completion card.
 		expect(screen.queryByTestId('scale-keyboard-register')).not.toBeInTheDocument();
@@ -219,7 +219,7 @@ describe('ScaleKeyboardDrill (tonic-anchored 2-octave keyboard, SCALE-04)', () =
 		await fireEvent.click(screen.getByRole('button', { name: 'Run it again' }));
 
 		expect(screen.queryByTestId('scale-keyboard-complete')).not.toBeInTheDocument();
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGREE 1 OF 8 · ASCENDING');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degree 1 of 8 · ascending');
 		// Reset re-renders the key-strip inline.
 		expect(tapButtonFor(placements[0])).not.toHaveClass('key--root');
 	});
@@ -236,7 +236,7 @@ describe('ScaleKeyboardDrill (tonic-anchored 2-octave keyboard, SCALE-04)', () =
 		await drill.rerender({ notes: gNotes, tonic: 'G' });
 
 		expect(screen.getByText('Play G major ascending, then descending.')).toBeInTheDocument();
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGREE 1 OF 8 · ASCENDING');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degree 1 of 8 · ascending');
 		const gPlacements = placeAscendingScaleKeys(gNotes);
 		expect(tapButtonFor(gPlacements[0])).not.toHaveClass('key--root');
 	});
@@ -263,7 +263,7 @@ describe('ScaleKeyboardDrill (tonic-anchored 2-octave keyboard, SCALE-04)', () =
 		expect(tapButtonFor(placements[0])).not.toHaveClass('key--wrong');
 		// The tap was graded correct: audio played and the drill advanced.
 		expect(playNoteMock).toHaveBeenCalledTimes(1);
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGREE 2 OF 8 · ASCENDING');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degree 2 of 8 · ascending');
 	});
 
 	it('WR-04: per-key aria-labels carry scale-degree semantics, and the currently-expected key is aria-current', () => {
@@ -302,13 +302,13 @@ describe('ScaleKeyboardDrill (tonic-anchored 2-octave keyboard, SCALE-04)', () =
 		for (let degree = 1; degree <= 6; degree += 1) {
 			await fireEvent.click(tapButtonFor(placements[degree - 1]));
 		}
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGREE 7 OF 8 · ASCENDING');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degree 7 of 8 · ascending');
 
 		const degree7Button = tapButtonFor(placements[6]);
 		await fireEvent.click(degree7Button);
 
 		expect(degree7Button).toHaveClass('key--seventh');
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGREE 8 OF 8 · ASCENDING');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degree 8 of 8 · ascending');
 		expect(degree7Button.textContent).toContain('E♯');
 	});
 });
@@ -354,7 +354,7 @@ describe('ScaleKeyboardDrill French locale (I18N-02)', () => {
 		expect(
 			screen.getByText('Joue la gamme de C majeur en montant, puis en descendant.')
 		).toBeInTheDocument();
-		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('DEGRÉ 1 SUR 8 · MONTANT');
+		expect(screen.getByTestId('scale-keyboard-register')).toHaveTextContent('Degré 1 sur 8 · montant');
 	});
 
 	it('renders the completion card and Recommencer button in French', async () => {
@@ -368,7 +368,7 @@ describe('ScaleKeyboardDrill French locale (I18N-02)', () => {
 
 		expect(screen.getByTestId('scale-keyboard-complete')).toBeInTheDocument();
 		expect(
-			screen.getByText('Voilà. Gamme de C majeur, montée puis descente, nickel.')
+			screen.getByText('Gamme de C majeur, montée et descente.')
 		).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Recommencer' })).toBeInTheDocument();
 	});

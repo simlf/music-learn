@@ -165,16 +165,16 @@ describe('B1: a large due set becomes a finishable round with the remainder show
 		await screen.findByTestId('practice-pre-start');
 
 		const register = screen.getByTestId('practice-due-register');
-		expect(register).toHaveTextContent(`${DAILY_TARGET} TODAY`);
-		expect(register).toHaveTextContent(`${20 - DAILY_TARGET} WAITING`);
+		expect(register).toHaveTextContent(`${DAILY_TARGET} today`);
+		expect(register).toHaveTextContent(`${20 - DAILY_TARGET} waiting`);
 		// The old unbounded line must be gone: the round is NOT the whole due set.
-		expect(register).not.toHaveTextContent('20 CARDS DUE TODAY');
+		expect(register).not.toHaveTextContent('20 cards due today');
 	});
 
 	it('opens the in-session register at the round size, not the backlog size', async () => {
 		render(PracticePage);
 		await startRound();
-		expect(screen.getByTestId('practice-register')).toHaveTextContent(`${DAILY_TARGET} LEFT`);
+		expect(screen.getByTestId('practice-register')).toHaveTextContent(`${DAILY_TARGET} left`);
 	});
 
 	it('asks exactly the day target and stops, however the answers land', async () => {
@@ -197,7 +197,7 @@ describe('B1: a large due set becomes a finishable round with the remainder show
 		let previous = Number.POSITIVE_INFINITY;
 		while (screen.queryByTestId('session-end-card') === null) {
 			const text = screen.getByTestId('practice-register').textContent ?? '';
-			const left = Number(/(\d+) LEFT/.exec(text)?.[1] ?? '-1');
+			const left = Number(/(\d+) left/.exec(text)?.[1] ?? '-1');
 			expect(left).toBeGreaterThanOrEqual(0);
 			expect(left).toBeLessThanOrEqual(previous);
 			previous = left;
@@ -214,8 +214,8 @@ describe('B1: a small due set is not padded up to the target', () => {
 		await screen.findByTestId('practice-pre-start');
 
 		const register = screen.getByTestId('practice-due-register');
-		expect(register).toHaveTextContent('3 CARDS DUE TODAY');
-		expect(register).not.toHaveTextContent('WAITING');
+		expect(register).toHaveTextContent('3 cards due today');
+		expect(register).not.toHaveTextContent('waiting');
 	});
 });
 
@@ -226,7 +226,7 @@ describe('the quiet tier line in settings (ml-practice-variety)', () => {
 		render(TierSettings);
 		await screen.findByTestId('practice-tier-line');
 
-		expect(screen.getByTestId('practice-tier-line')).toHaveTextContent('TIER 2 · All-key triads');
+		expect(screen.getByTestId('practice-tier-line')).toHaveTextContent('Level 2 · All-key triads');
 	});
 
 	it('defaults to tier 1 on a fresh device', async () => {
@@ -234,7 +234,7 @@ describe('the quiet tier line in settings (ml-practice-variety)', () => {
 		render(TierSettings);
 		await screen.findByTestId('practice-tier-line');
 
-		expect(screen.getByTestId('practice-tier-line')).toHaveTextContent('TIER 1 · White-key triads');
+		expect(screen.getByTestId('practice-tier-line')).toHaveTextContent('Level 1 · White-key triads');
 	});
 });
 
@@ -247,12 +247,12 @@ describe('B1: a part-spent day resumes instead of restarting', () => {
 		await screen.findByTestId('practice-pre-start');
 
 		const register = screen.getByTestId('practice-due-register');
-		expect(register).toHaveTextContent(`5 OF ${DAILY_TARGET} DONE TODAY`);
-		expect(register).toHaveTextContent(`${DAILY_TARGET - 5} TO GO`);
+		expect(register).toHaveTextContent(`5 of ${DAILY_TARGET} done today`);
+		expect(register).toHaveTextContent(`${DAILY_TARGET - 5} to go`);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 		expect(screen.getByTestId('practice-register')).toHaveTextContent(
-			`${DAILY_TARGET - 5} LEFT`
+			`${DAILY_TARGET - 5} left`
 		);
 
 		const questions = await playRoundToEnd();
@@ -269,14 +269,14 @@ describe('B1: past the target, more practice is an explicit opt-in', () => {
 		await screen.findByTestId('practice-pre-start');
 
 		const register = screen.getByTestId('practice-due-register');
-		expect(register).toHaveTextContent("TODAY'S PRACTICE IS DONE");
-		expect(register).toHaveTextContent('20 WAITING');
+		expect(register).toHaveTextContent("Today's practice is done");
+		expect(register).toHaveTextContent('20 waiting');
 		expect(screen.queryByRole('button', { name: 'Start practice' })).not.toBeInTheDocument();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
 		await screen.findByTestId('practice-register');
 		// The extra round is bounded too, at a fresh DAILY_TARGET of its own.
-		expect(screen.getByTestId('practice-register')).toHaveTextContent(`${DAILY_TARGET} LEFT`);
+		expect(screen.getByTestId('practice-register')).toHaveTextContent(`${DAILY_TARGET} left`);
 	});
 
 	it('a finished round leaves the day marked, so a remount does not start a second full round', async () => {
@@ -290,7 +290,7 @@ describe('B1: past the target, more practice is an explicit opt-in', () => {
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
 		expect(screen.getByTestId('practice-due-register')).toHaveTextContent(
-			"TODAY'S PRACTICE IS DONE"
+			"Today's practice is done"
 		);
 	});
 });

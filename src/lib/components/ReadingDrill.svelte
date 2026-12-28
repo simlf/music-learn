@@ -154,7 +154,7 @@
 			{#if midi.kind !== 'unsupported'}
 				<button
 					type="button"
-					class="midi-chip text-label font-mono uppercase"
+					class="midi-chip text-label"
 					aria-label={midiConnected ? t('homework.reading.midi.connected') : t('homework.reading.midi.connect')}
 					aria-pressed={midiConnected}
 					disabled={midi.kind === 'enabling'}
@@ -174,7 +174,7 @@
 					onclick={() => (hintOpen = !hintOpen)}
 					data-testid="homework-hint-toggle"
 				>
-					<span class="text-body font-mono font-bold" aria-hidden="true">?</span>
+					<span class="text-body font-bold" aria-hidden="true">?</span>
 				</button>
 			{/if}
 		{/snippet}
@@ -199,7 +199,7 @@
 	<div class="relative min-h-0 flex-1 px-2.5 pt-1">
 		{#if hintOpen && exercise.hint}
 			<p
-				class="text-body bg-paper-bright border-ink absolute inset-x-0 top-0 z-10 border-b-2 px-3 py-2"
+				class="text-body bg-paper-bright border-ink absolute inset-x-0 top-0 z-10 border-b px-3 py-2"
 				data-testid="homework-hint"
 			>
 				{exercise.hint}
@@ -214,8 +214,8 @@
 		/>
 		{#if finished}
 			<div
-				class="bg-paper-bright border-ink absolute inset-x-6 z-20 flex flex-col items-center gap-2 border-2 p-5"
-				style="top: 22%; box-shadow: 5px 5px 0 var(--color-ink);"
+				class="bg-paper-bright border-ink absolute inset-x-6 z-20 flex flex-col items-center gap-2 border p-5"
+				style="top: 22%;"
 				data-testid="reading-done"
 			>
 				<p class="text-display font-bold" style="font-size: 34px; line-height: 1.1;" data-testid="reading-score">
@@ -243,7 +243,7 @@
 	<p class="sr-only" role="status" aria-live="polite" data-testid="reading-announce">{announce}</p>
 
 	<div
-		class="bg-paper-bright border-ink shrink-0 border-t-2"
+		class="bg-paper-bright border-ink shrink-0 border-t"
 		style="padding-bottom: env(safe-area-inset-bottom);"
 		data-testid="reading-dock"
 		data-dock={dock}
@@ -251,7 +251,7 @@
 		{#if dock === 'midi'}
 			<div class="flex items-center gap-2.5 px-2.5" style="height: 48px;" role="status" data-testid="reading-midi-strip">
 				<span class="dot on" aria-hidden="true"></span>
-				<span class="text-label font-mono uppercase" style="letter-spacing: 0.14em;">{t('homework.reading.midi.chip')}</span>
+				<span class="text-label">{t('homework.reading.midi.chip')}</span>
 				<span class="text-body min-w-0 flex-1 truncate">{t('homework.reading.midi.listening')}</span>
 				<Button type="button" variant="ghost" onclick={() => (chosenDock = 'keys')} data-testid="reading-to-keys" style="min-height: 36px; padding: 0 10px; font-size: 12px;">
 					{t('homework.reading.midi.toKeys')}
@@ -302,7 +302,6 @@
 		border: 0;
 		color: var(--color-muted);
 		font-weight: 700;
-		letter-spacing: 0.1em;
 		cursor: pointer;
 	}
 	/* The seven keys are the app's own Button; this only sizes them to share the dock (hence :global). */

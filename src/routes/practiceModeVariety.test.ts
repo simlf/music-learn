@@ -132,7 +132,7 @@ describe('a see-play card asks the user to PLAY the chord', () => {
 	it('shows the symbol with a playable keyboard, no choice grid, and its own cue label', async () => {
 		await startRound([makeCard('chord-formula:Cm7', 'chord-formula', 'see-play')]);
 
-		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('PLAY IT');
+		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Play it');
 		const drill = screen.getByTestId('practice-chord-drill');
 		expect(drill).toHaveAttribute('data-mode', 'see-play');
 		expect(screen.getByTestId('chord-drill-play-prompt')).toBeInTheDocument();
@@ -174,7 +174,7 @@ describe('a hear-name card asks the user to NAME what they hear', () => {
 	it('offers a Play control with no keyboard, plus the choice grid and its own cue label', async () => {
 		await startRound([makeCard('chord-formula:Cm7', 'chord-formula', 'hear-name')]);
 
-		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('BY EAR');
+		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('By ear');
 		expect(screen.getByTestId('practice-chord-drill')).toHaveAttribute('data-mode', 'hear-name');
 		expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
 		expect(screen.getByTestId('choice-grid')).toBeInTheDocument();
@@ -237,7 +237,7 @@ describe('one chord, several modes: DIFFERENT questions, spread across rounds', 
 		// New cards are taught build, then play, then name, ear last
 		// (TEACH_MODE_ORDER): with no build card here, play leads and name follows.
 		expect(new Set(modes)).toEqual(new Set(['see-play', 'formula']));
-		expect(new Set(cues)).toEqual(new Set(['PLAY IT', 'NAME IT']));
+		expect(new Set(cues)).toEqual(new Set(['Play it', 'Name it']));
 
 		// One grade per card, each against its own (factId, mode) identity.
 		expect(recordGradeMock).toHaveBeenCalledTimes(2);
@@ -245,7 +245,7 @@ describe('one chord, several modes: DIFFERENT questions, spread across rounds', 
 			new Set(['see-play', 'formula'])
 		);
 
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 		// The ear card is still due, counted rather than hidden.
 		expect(screen.getByTestId('practice-end-card-done')).toHaveTextContent('1');
 	});
@@ -264,7 +264,7 @@ describe('one chord, several modes: DIFFERENT questions, spread across rounds', 
 
 		// 12 chords x a 3-mode cluster: one question per chord, the other 24
 		// cluster cards wait for the next rounds.
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('12 TODAY · 24 WAITING');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('12 today · 24 waiting');
 	});
 
 	it('reports all three modes to answer telemetry as chord answers (REG-01: unchanged contract)', async () => {

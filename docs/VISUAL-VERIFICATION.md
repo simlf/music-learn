@@ -26,7 +26,7 @@ Measured against `vite dev` loaded in the preview pane:
 | Hydration | completes; `Math.random`-free interactions work |
 
 Interaction was verified end to end, not just inferred from markup: typing
-`Cm7` into the Lookup field and pressing **Stamp** produced the full reveal
+`Cm7` into the Lookup field and pressing the submit button produced the full reveal
 (`Cm7 = Cmin7 = Cmi7 = C-7`, `R C`, `m3 E♭`, `P5 G`, `m7 B♭`, the keyboard, and
 the "Why these notes?" panel). Navigating to `/practice` at a 375x812 viewport
 rendered the bottom tab bar with four 94x56 slots and no horizontal overflow.
@@ -104,6 +104,7 @@ broken route shows up as a build failure, and the built CSS is what users get.
 | Contrast | Nav active state, the due-count badge, and the streak chip, computed from rendered colours against the WCAG 1.4.3 threshold for each element's own size and weight. |
 | Drill entry | All six practice families (name-it, build-it, interval, voicing, progression, inversion) opened deterministically as the first question of a session, each screenshotted. |
 | Screenshots | The four hubs at phone and desktop width, plus one per drill family. |
+| The look (`look.spec.ts`) | Every screen at 375x812: no box shadow, no border of 2px or more outside the chart barlines and the tune-colour rule, no Courier or Georgia, no capitals outside tune titles, and WCAG 1.4.3 contrast on every visible text. Pictures land in `screenshots/look/`. |
 
 ### The tap-target rule
 
@@ -159,27 +160,6 @@ Computed assertions (contrast ratios, box geometry, scroll widths) are stable
 and meaningful, so the suite asserts those and captures screenshots purely as
 artifacts.
 
-## Known gaps recorded as expected failures
-
-Two real defects were found by this suite and left unfixed, because both live in
-files outside this change's ownership. Each is an honest assertion at the real
-threshold, marked `test.fail()` so the run stays green without pretending the
-check passed. Fixing either makes Playwright fail the run for "passed
-unexpectedly", which is the signal to delete the marker.
-
-1. **Streak chip contrast.** `--color-muted` (#7d7462) on `--color-paper`
-   (#f2ecdd) at 12px/700 is **3.92:1**, below the 4.5:1 AA floor that applies at
-   that size. A separate test fails for real if it ever drops below 3.0:1. The
-   fix is a shared design token in `src/app.css` or the chip in
-   `src/lib/components/StreakBadge.svelte`; `--color-muted` is used app-wide, so
-   it is the owner's design call.
-2. **One-octave keyboard at 375px.** White keys render **43.80px** wide on a
-   **43.32px** pitch, under the 44px floor the code claims. `octavesForWidth`
-   only tests the two-octave case (`width >= 15 * 44`) and otherwise returns 1
-   without checking that one octave still needs `8 * 44 = 352px`. A 390px-class
-   phone clears it; a 375px-class phone does not. The fix belongs in
-   `src/lib/components/keyboardLayout.ts` or `PianoKeyboard.svelte`.
-
 ## What still needs a human
 
 Automation replaces "is it legible / is it reachable / does it overflow". It
@@ -188,7 +168,7 @@ does not replace judgement. These still need eyes:
 - Whether an animation *feels* right: the reveal stamp-in beat, the pulse on
   audio sync, the `/drills` practice-pool hover recede-reveal. Playwright can
   confirm a class or keyframe applies, not that the motion reads well.
-- Aesthetic calls: ink-on-paper warmth, whether the vermilion reward signal
+- Aesthetic calls: ink-on-paper balance, whether the vermilion attention accent
   lands, whether a layout feels crowded at a given width.
 - Real-hardware behaviour: actual touch accuracy with a thumb, iOS Safari
   quirks, PWA install and home-screen launch, MIDI hardware input.

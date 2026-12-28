@@ -1058,11 +1058,9 @@
 		position: absolute;
 		top: 0;
 		transform: translateX(-50%);
-		font-family: var(--font-mono);
 		font-size: 11px;
 		font-weight: 700;
 		line-height: 1;
-		letter-spacing: 0.02em;
 		white-space: nowrap;
 	}
 
@@ -1110,12 +1108,12 @@
 	 */
 	.piano-keyboard__gap-line.piano-keyboard__gap--other {
 		height: 0;
-		border-bottom: 2px dashed var(--color-faint);
+		border-bottom: 1px dashed var(--color-faint);
 	}
 
 	.piano-keyboard__gap-tick.piano-keyboard__gap--other {
 		background-color: var(--color-paper-bright);
-		border: 2px solid var(--color-faint);
+		border: 1px solid var(--color-faint);
 	}
 
 	.piano-keyboard__gap-label.piano-keyboard__gap--other {
@@ -1174,30 +1172,37 @@
 
 	.piano-keyboard__key--root {
 		background-color: var(--color-root);
+		color: var(--color-on-root);
 	}
 
 	.piano-keyboard__key--third {
 		background-color: var(--color-third);
+		color: var(--color-on-third);
 	}
 
 	.piano-keyboard__key--fifth {
 		background-color: var(--color-fifth);
+		color: var(--color-on-fifth);
 	}
 
 	.piano-keyboard__key--seventh {
 		background-color: var(--color-seventh);
+		color: var(--color-on-seventh);
 	}
 
 	.piano-keyboard__key--second {
 		background-color: var(--color-second);
+		color: var(--color-on-second);
 	}
 
 	.piano-keyboard__key--fourth {
 		background-color: var(--color-fourth);
+		color: var(--color-on-fourth);
 	}
 
 	.piano-keyboard__key--sixth {
 		background-color: var(--color-sixth);
+		color: var(--color-on-sixth);
 	}
 
 	/*
@@ -1235,10 +1240,8 @@
 		top: var(--spacing-xs);
 		left: 50%;
 		transform: translateX(-50%);
-		font-family: var(--font-mono);
 		font-weight: 700;
 		font-size: 10px;
-		letter-spacing: 0.04em;
 		line-height: 1;
 		padding: 2px 4px;
 		background: var(--color-ink);
@@ -1275,11 +1278,9 @@
 		top: calc(60% + var(--spacing-xs));
 		left: 50%;
 		transform: translateX(-50%);
-		font-family: var(--font-mono);
 		font-weight: 700;
 		font-size: 9px;
 		line-height: 1;
-		letter-spacing: 0.02em;
 		padding: 1px 3px;
 		background: var(--color-paper-bright);
 		border: 1px solid var(--color-ink);
@@ -1315,7 +1316,8 @@
 			transparent 1px,
 			transparent 7px
 		);
-		box-shadow: inset 0 0 0 2px var(--color-ink);
+		outline: 2px solid var(--color-ink);
+		outline-offset: -2px;
 	}
 
 	.piano-keyboard__key--black.piano-keyboard__key--selected {
@@ -1326,7 +1328,8 @@
 			transparent 1px,
 			transparent 7px
 		);
-		box-shadow: inset 0 0 0 2px var(--color-paper-bright);
+		outline: 2px solid var(--color-paper-bright);
+		outline-offset: -2px;
 	}
 
 	/*
@@ -1380,7 +1383,6 @@
 		top: 5px;
 		left: 50%;
 		transform: translateX(-50%);
-		font-family: var(--font-mono);
 		font-size: 10px;
 		font-weight: 700;
 		line-height: 1;
@@ -1503,7 +1505,6 @@
 		top: 2px;
 		left: 2px;
 		z-index: 5;
-		font-family: var(--font-mono);
 		font-size: 8px;
 		font-weight: 700;
 		background: var(--color-ink);

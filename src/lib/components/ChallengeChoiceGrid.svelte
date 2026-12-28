@@ -47,7 +47,7 @@
 			>
 				{#if state === 'wrong'}<span aria-hidden="true">✕ </span>{/if}
 				{#if spelled}
-					<span class="inline-flex gap-3 font-serif text-heading font-bold">
+					<span class="inline-flex gap-3 text-heading font-bold">
 						{#each labelFor(choice).split(' ') as letter, index (index)}
 							<span>{letter}</span>
 						{/each}
@@ -90,7 +90,7 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		border: 3px solid var(--color-vermilion);
+		border: 1px solid var(--color-vermilion);
 		pointer-events: none;
 		animation: burst 320ms ease-out forwards;
 	}

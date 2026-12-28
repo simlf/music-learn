@@ -131,7 +131,7 @@ describe('PRAC-06: voicing entry gated on recognition maturity (State.Review)', 
 		await screen.findByTestId('practice-pre-start');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
-		expect(screen.getByTestId('question-source-tag')).not.toHaveTextContent('VOICING');
+		expect(screen.getByTestId('question-source-tag')).not.toHaveTextContent('Voicing');
 		await completeCardedChord('Cm7');
 
 		await screen.findByTestId('session-end-card');

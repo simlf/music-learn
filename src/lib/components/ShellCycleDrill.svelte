@@ -223,7 +223,7 @@
 
 <div class="shell-cycle flex flex-col gap-4" data-testid="shell-cycle">
 	<div class="flex flex-col gap-2">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">{t('book.ch15.formLabel')}</p>
+		<p class="text-label">{t('book.ch15.formLabel')}</p>
 		<div class="flex flex-wrap gap-2" data-testid="shell-cycle-form-row">
 			{#each SHELL_FORMS as candidate (candidate)}
 				<Button
@@ -239,7 +239,7 @@
 	</div>
 
 	<div class="flex flex-col gap-2">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">{t('book.ch15.keyLabel')}</p>
+		<p class="text-label">{t('book.ch15.keyLabel')}</p>
 		<div class="flex flex-wrap gap-2" data-testid="shell-cycle-key-row">
 			{#each keys as candidate, index (candidate)}
 				{@const clean = cleanKeys[form].includes(candidate)}
@@ -257,7 +257,7 @@
 	</div>
 
 	{#if finished}
-		<div class="done border-ink bg-paper-bright border-2 px-4 py-4" data-testid="shell-cycle-done">
+		<div class="done border-ink bg-paper-bright border px-4 py-4" data-testid="shell-cycle-done">
 			{#if remaining.length === 0}
 				<p class="text-body font-bold">{t('book.ch15.done.clean')}</p>
 			{:else}
@@ -338,7 +338,7 @@
 	.bars {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 	}
 
 	.bar {
@@ -346,7 +346,7 @@
 		flex-direction: column;
 		gap: var(--spacing-xs);
 		padding: var(--spacing-sm);
-		border-left: 2px solid var(--color-ink);
+		border-left: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 	}
 
@@ -359,13 +359,12 @@
 	}
 
 	.bar-roman {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		color: var(--color-muted);
 	}
 
 	.bar--current {
-		box-shadow: inset 0 -4px 0 var(--color-vermilion);
+		background: linear-gradient(var(--color-vermilion), var(--color-vermilion)) bottom / 100% 4px no-repeat;
 	}
 
 	.bar--done .bar-symbol {

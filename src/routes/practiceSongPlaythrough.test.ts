@@ -148,14 +148,14 @@ describe('song play-through (Phase 40, PLAY-01/02/03)', () => {
 		render(PracticePage);
 
 		const preStart = await screen.findByTestId('practice-pre-start');
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('PLAYING THROUGH Blue Bossa');
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 CHORDS');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('Playing through Blue Bossa');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 chords');
 
 		await fireEvent.click(within(preStart).getByRole('button', { name: 'Start play-through' }));
 
 		// Exactly the song's own 3 chords - never 3 + the 2 due intervals.
-		expect(screen.getByTestId('practice-register')).toHaveTextContent('3 LEFT');
-		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('PLAY IT');
+		expect(screen.getByTestId('practice-register')).toHaveTextContent('3 left');
+		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Play it');
 		expect(screen.getByTestId('chord-drill-play-prompt')).toHaveTextContent('Cm7');
 	});
 
@@ -169,9 +169,9 @@ describe('song play-through (Phase 40, PLAY-01/02/03)', () => {
 		const preStart = await screen.findByTestId('practice-pre-start');
 		// A spent day would slice a composed round to 0; the play-through's
 		// full 8-chord length survives untouched.
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('8 CHORDS');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('8 chords');
 		await fireEvent.click(within(preStart).getByRole('button', { name: 'Start play-through' }));
-		expect(screen.getByTestId('practice-register')).toHaveTextContent('8 LEFT');
+		expect(screen.getByTestId('practice-register')).toHaveTextContent('8 left');
 	});
 
 	it('keeps repeats intact and grades each repeat from the state the prior one just persisted', async () => {
@@ -182,7 +182,7 @@ describe('song play-through (Phase 40, PLAY-01/02/03)', () => {
 		const preStart = await screen.findByTestId('practice-pre-start');
 		await fireEvent.click(within(preStart).getByRole('button', { name: 'Start play-through' }));
 
-		expect(screen.getByTestId('practice-register')).toHaveTextContent('3 LEFT');
+		expect(screen.getByTestId('practice-register')).toHaveTextContent('3 left');
 		expect(screen.getByTestId('chord-drill-play-prompt')).toHaveTextContent('Cm7');
 		await answerCorrectCm7();
 
@@ -211,7 +211,7 @@ describe('song play-through (Phase 40, PLAY-01/02/03)', () => {
 		render(PracticePage);
 
 		const preStart = await screen.findByTestId('practice-pre-start');
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 CHORD');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 chord');
 		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 chord skipped');
 
 		await fireEvent.click(within(preStart).getByRole('button', { name: 'Start play-through' }));

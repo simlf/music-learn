@@ -149,7 +149,7 @@ describe('pre-start landing (PRAC-01)', () => {
 
 		const preStart = await screen.findByTestId('practice-pre-start');
 		expect(within(preStart).getByTestId('practice-due-register')).toHaveTextContent(
-			'2 CARDS DUE TODAY'
+			'2 cards due today'
 		);
 		// PRAC-01 hard gate: exactly one primary button (Start practice), never
 		// a grid of per-family buttons. The tier "Change" control is a ghost
@@ -169,7 +169,7 @@ describe('pre-start landing (PRAC-01)', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
 		expect(screen.getByTestId('practice-register')).toBeInTheDocument();
-		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('INTERVAL');
+		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Interval');
 	});
 });
 
@@ -192,7 +192,7 @@ describe('empty tiers', () => {
 
 		const empty = await screen.findByTestId('practice-empty-none-due');
 		expect(empty).toHaveTextContent('Nothing due today.');
-		expect(empty).toHaveTextContent("Every card's tucked in for later.");
+		expect(empty).toHaveTextContent("Come back tomorrow, or practice freely.");
 	});
 
 	it('song filter hides all due cards: shows the filtered copy with the hidden count', async () => {
@@ -231,7 +231,7 @@ describe('carded grade commit (PRAC-03/REG-01/T-27-04-01)', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
 		expect(screen.getByTestId('practice-chord-drill')).toBeInTheDocument();
-		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('NAME IT');
+		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Name it');
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Answer: Dm7' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
@@ -241,7 +241,7 @@ describe('carded grade commit (PRAC-03/REG-01/T-27-04-01)', () => {
 		expect(recordPracticeAnswerMock).toHaveBeenCalledWith(
 			expect.objectContaining({ item: 'Dm7', kind: 'chord', correct: true })
 		);
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 	});
 
 	it('a wrong name-it answer commits Rating.Again and re-enqueues the item (D-10); a later correct answer completes the round with the miss listed', async () => {
@@ -280,7 +280,7 @@ describe('carded grade commit (PRAC-03/REG-01/T-27-04-01)', () => {
 		);
 
 		const endCard = screen.getByTestId('session-end-card');
-		expect(endCard).toHaveTextContent('ROUND COMPLETE');
+		expect(endCard).toHaveTextContent('Round complete');
 		expect(within(endCard).getByTestId('practice-end-card-misses')).toHaveTextContent('Dm7');
 	});
 
@@ -312,7 +312,7 @@ describe('in-session register reflects the live queue, not a frozen fraction (B1
 		await screen.findByTestId('practice-pre-start');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
-		expect(screen.getByTestId('practice-register')).toHaveTextContent('2 LEFT');
+		expect(screen.getByTestId('practice-register')).toHaveTextContent('2 left');
 
 		function currentCorrectSymbol(): string {
 			const choiceGrid = screen.getByTestId('choice-grid');
@@ -336,7 +336,7 @@ describe('in-session register reflects the live queue, not a frozen fraction (B1
 		await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
 		expect(screen.queryByTestId('session-end-card')).not.toBeInTheDocument();
-		expect(screen.getByTestId('practice-register')).toHaveTextContent('2 LEFT');
+		expect(screen.getByTestId('practice-register')).toHaveTextContent('2 left');
 
 		// The current item is now the OTHER (still-untouched) card - answer it
 		// correctly: one item is fully consumed, one (the re-enqueued miss)
@@ -347,7 +347,7 @@ describe('in-session register reflects the live queue, not a frozen fraction (B1
 		await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
 		expect(screen.queryByTestId('session-end-card')).not.toBeInTheDocument();
-		expect(screen.getByTestId('practice-register')).toHaveTextContent('1 LEFT');
+		expect(screen.getByTestId('practice-register')).toHaveTextContent('1 left');
 
 		// Clear the re-enqueued miss correctly this time: the queue empties and
 		// the end-card is reached (isHybridSessionComplete).
@@ -356,7 +356,7 @@ describe('in-session register reflects the live queue, not a frozen fraction (B1
 		await fireEvent.click(screen.getByRole('button', { name: `Answer: ${thirdSymbol}` }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 	});
 });
 
@@ -381,17 +381,17 @@ describe('mixed carded families: routing, family cue, and session drain', () => 
 		for (let i = 0; i < 3; i++) {
 			if (screen.queryByTestId('practice-chord-drill')) {
 				seenFamilies.add('name-it');
-				expect(screen.getByTestId('question-source-tag')).toHaveTextContent('NAME IT');
+				expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Name it');
 				await fireEvent.click(screen.getByRole('button', { name: 'Answer: Dm7' }));
 				await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 			} else if (screen.queryByTestId('practice-interval-drill')) {
 				seenFamilies.add('interval');
-				expect(screen.getByTestId('question-source-tag')).toHaveTextContent('INTERVAL');
+				expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Interval');
 				await fireEvent.click(screen.getByRole('button', { name: 'Answer: m3' }));
 				await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 			} else if (screen.queryByTestId('build-session')) {
 				seenFamilies.add('build-it');
-				expect(screen.getByTestId('question-source-tag')).toHaveTextContent('BUILD IT');
+				expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Build it');
 				await fireEvent.click(screen.getAllByRole('button', { name: 'D♯ key' })[0]);
 				await new Promise((resolve) => setTimeout(resolve, 700));
 				await fireEvent.click(screen.getAllByRole('button', { name: 'G key' })[0]);
@@ -405,7 +405,7 @@ describe('mixed carded families: routing, family cue, and session drain', () => 
 		}
 
 		expect(seenFamilies).toEqual(new Set(['name-it', 'interval', 'build-it']));
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 
 		// The host committed exactly one grade each for the two carded (non-
 		// build) items, using their own CardRecord; BuildSession committed the

@@ -41,16 +41,12 @@
 		max-width: calc(100vw - var(--spacing-lg) * 2);
 		padding: var(--spacing-sm) var(--spacing-md);
 		background-color: var(--color-paper-bright);
-		border: 2px solid var(--color-ink);
-		box-shadow: 3px 3px 0 var(--color-ink);
+		border: 1px solid var(--color-ink);
 	}
 
 	.update-prompt__message {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		font-weight: var(--text-label--font-weight);
-		text-transform: uppercase;
-		letter-spacing: var(--text-label--letter-spacing);
 	}
 
 	.update-prompt__actions {

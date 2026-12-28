@@ -58,7 +58,7 @@ describe('lookup page Hear it (Track A audio engine)', () => {
 		renderPage();
 
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Cm7' } });
-		await fireEvent.click(screen.getByRole('button', { name: /stamp/i }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Show' }));
 		expect(playChordMock).not.toHaveBeenCalled();
 
 		await fireEvent.click(screen.getByRole('button', { name: /hear it/i }));
@@ -76,7 +76,7 @@ describe('lookup page happy path', () => {
 		const input = screen.getByRole('textbox');
 		await fireEvent.input(input, { target: { value: 'Dm7' } });
 
-		const button = screen.getByRole('button', { name: /stamp/i });
+		const button = screen.getByRole('button', { name: 'Show' });
 		await fireEvent.click(button);
 
 		const result = screen.getByTestId('chord-result');
@@ -102,7 +102,7 @@ describe('lookup page happy path', () => {
 		renderPage();
 
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Am7' } });
-		await fireEvent.click(screen.getByRole('button', { name: /stamp/i }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Show' }));
 
 		const result = screen.getByTestId('chord-result');
 		const toggle = within(result).getByTestId('improvise-toggle');
@@ -117,7 +117,7 @@ describe('lookup page happy path', () => {
 	it('tapping a key on the guide reads it in the caption and offers its listen, through the app engine', async () => {
 		renderPage();
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Cmaj7' } });
-		await fireEvent.click(screen.getByRole('button', { name: /stamp/i }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Show' }));
 
 		const result = screen.getByTestId('chord-result');
 		await fireEvent.click(within(result).getByTestId('improvise-toggle'));
@@ -134,13 +134,13 @@ describe('lookup page happy path', () => {
 });
 
 describe('lookup page input trimming', () => {
-	it('stamping "Cm7 " with a trailing space (mobile autocomplete artifact) resolves the chord directly', async () => {
+	it('showing "Cm7 " with a trailing space (mobile autocomplete artifact) resolves the chord directly', async () => {
 		renderPage();
 
 		const input = screen.getByRole('textbox');
 		await fireEvent.input(input, { target: { value: 'Cm7 ' } });
 
-		const button = screen.getByRole('button', { name: /stamp/i });
+		const button = screen.getByRole('button', { name: 'Show' });
 		await fireEvent.click(button);
 
 		expect(screen.getByTestId('chord-result')).toBeInTheDocument();
@@ -149,11 +149,11 @@ describe('lookup page input trimming', () => {
 });
 
 describe('lookup page keyboard reactivity across repeat lookups', () => {
-	it('stamping Cm7 then Fmaj7 updates the keyboard highlights to the new chord (no stale E♭)', async () => {
+	it('showing Cm7 then Fmaj7 updates the keyboard highlights to the new chord (no stale E♭)', async () => {
 		renderPage();
 
 		const input = screen.getByRole('textbox');
-		const button = screen.getByRole('button', { name: /stamp/i });
+		const button = screen.getByRole('button', { name: 'Show' });
 
 		await fireEvent.input(input, { target: { value: 'Cm7' } });
 		await fireEvent.click(button);
@@ -175,13 +175,13 @@ describe('lookup page keyboard reactivity across repeat lookups', () => {
 });
 
 describe('lookup page dual naming and interval formula', () => {
-	it('typing Cm7 and stamping renders the interval-formula chip labels and dual-named notes', async () => {
+	it('typing Cm7 and showing renders the interval-formula chip labels and dual-named notes', async () => {
 		renderPage();
 
 		const input = screen.getByRole('textbox');
 		await fireEvent.input(input, { target: { value: 'Cm7' } });
 
-		const button = screen.getByRole('button', { name: /stamp/i });
+		const button = screen.getByRole('button', { name: 'Show' });
 		await fireEvent.click(button);
 
 		// IntervalView (Phase 26) defaults to the stacked-thirds view; the
@@ -209,11 +209,11 @@ describe('lookup page identity', () => {
 });
 
 describe('lookup page non-blocking error', () => {
-	it('stamping a valid chord then an invalid one shows the error bar while keeping the previous result visible', async () => {
+	it('showing a valid chord then an invalid one shows the error bar while keeping the previous result visible', async () => {
 		renderPage();
 
 		const input = screen.getByRole('textbox');
-		const button = screen.getByRole('button', { name: /stamp/i });
+		const button = screen.getByRole('button', { name: 'Show' });
 
 		await fireEvent.input(input, { target: { value: 'Cm7' } });
 		await fireEvent.click(button);
@@ -238,7 +238,7 @@ describe('lookup page recent lookups', () => {
 		renderPage();
 
 		const input = screen.getByRole('textbox');
-		const button = screen.getByRole('button', { name: /stamp/i });
+		const button = screen.getByRole('button', { name: 'Show' });
 
 		await fireEvent.input(input, { target: { value: 'Cm7' } });
 		await fireEvent.click(button);
@@ -285,17 +285,17 @@ describe('lookup page sharp/flat helpers', () => {
 });
 
 describe('lookup page did-you-mean suggestion', () => {
-	it('stamping an unrecognized-but-close symbol shows a tappable suggestion that stamps the candidate on click', async () => {
+	it('showing an unrecognized-but-close symbol shows a tappable suggestion that stamps the candidate on click', async () => {
 		renderPage();
 
 		const input = screen.getByRole('textbox');
-		const button = screen.getByRole('button', { name: /stamp/i });
+		const button = screen.getByRole('button', { name: 'Show' });
 
 		await fireEvent.input(input, { target: { value: 'Cmn7' } });
 		await fireEvent.click(button);
 
 		const errorBar = screen.getByTestId('error-bar');
-		expect(errorBar).toHaveTextContent(/DID YOU MEAN/);
+		expect(errorBar).toHaveTextContent(/Did you mean/);
 
 		const suggestion = within(errorBar).getByTestId('suggestion');
 		expect(suggestion).toHaveTextContent('Cm7');
@@ -308,11 +308,11 @@ describe('lookup page did-you-mean suggestion', () => {
 		expect(within(glyphText).getByText('m7')).toBeInTheDocument();
 	});
 
-	it('stamping an unrelated unrecognized symbol falls back to a plain rotating hint with no suggestion token', async () => {
+	it('showing an unrelated unrecognized symbol falls back to a plain rotating hint with no suggestion token', async () => {
 		renderPage();
 
 		const input = screen.getByRole('textbox');
-		const button = screen.getByRole('button', { name: /stamp/i });
+		const button = screen.getByRole('button', { name: 'Show' });
 
 		await fireEvent.input(input, { target: { value: 'Zxq9' } });
 		await fireEvent.click(button);
@@ -326,7 +326,7 @@ describe('lookup page did-you-mean suggestion', () => {
 		renderPage();
 
 		const input = screen.getByRole('textbox');
-		const button = screen.getByRole('button', { name: /stamp/i });
+		const button = screen.getByRole('button', { name: 'Show' });
 
 		await fireEvent.input(input, { target: { value: 'Cm7' } });
 		await fireEvent.click(button);
@@ -345,7 +345,7 @@ describe('lookup page focus behavior', () => {
 		renderPage();
 
 		const input = screen.getByRole('textbox') as HTMLInputElement;
-		const button = screen.getByRole('button', { name: /stamp/i });
+		const button = screen.getByRole('button', { name: 'Show' });
 
 		await fireEvent.input(input, { target: { value: 'Cm7' } });
 		await fireEvent.click(button);
@@ -361,7 +361,7 @@ describe('lookup page interval register (Track C)', () => {
 		renderPage();
 
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Cm7' } });
-		await fireEvent.click(screen.getByRole('button', { name: /stamp/i }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Show' }));
 
 		expect(screen.getByTestId('inspect-register')).toHaveTextContent('Tap a key to inspect it.');
 	});
@@ -370,7 +370,7 @@ describe('lookup page interval register (Track C)', () => {
 		renderPage();
 
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Cm7' } });
-		await fireEvent.click(screen.getByRole('button', { name: /stamp/i }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Show' }));
 
 		await fireEvent.click(screen.getAllByRole('button', { name: 'D♯ key' })[0]);
 
@@ -383,7 +383,7 @@ describe('lookup page interval register (Track C)', () => {
 		renderPage();
 
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Cm7' } });
-		await fireEvent.click(screen.getByRole('button', { name: /stamp/i }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Show' }));
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Inspect B♭' }));
 
@@ -396,7 +396,7 @@ describe('lookup page interval register (Track C)', () => {
 		renderPage();
 
 		const input = screen.getByRole('textbox');
-		const stamp = screen.getByRole('button', { name: /stamp/i });
+		const stamp = screen.getByRole('button', { name: 'Show' });
 
 		await fireEvent.input(input, { target: { value: 'Cm7' } });
 		await fireEvent.click(stamp);
@@ -413,7 +413,7 @@ describe('lookup page interval register (Track C)', () => {
 		renderPage();
 
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Cm7' } });
-		await fireEvent.click(screen.getByRole('button', { name: /stamp/i }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Show' }));
 
 		// Switch to the Formula view (IntervalView defaults to stacked) so the
 		// `m3` label under test is the tone chip, not a stacked-view gap marker.
@@ -433,7 +433,7 @@ describe('lookup page French locale (I18N-02)', () => {
 		expect(screen.getByPlaceholderText('Tapez un accord : Cm7, F♯ø7, B♭maj7...')).toBeInTheDocument();
 
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Cm7' } });
-		await fireEvent.click(screen.getByRole('button', { name: /tamponner/i }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Voir' }));
 
 		expect(screen.getByTestId('inspect-register')).toHaveTextContent(
 			"Touche une note pour l'inspecter."
@@ -450,7 +450,7 @@ describe('lookup page French locale (I18N-02)', () => {
 		renderPage();
 
 		await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Cm7' } });
-		await fireEvent.click(screen.getByRole('button', { name: /tamponner/i }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Voir' }));
 
 		await fireEvent.click(screen.getAllByRole('button', { name: 'D♯ key' })[0]);
 

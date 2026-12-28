@@ -214,7 +214,7 @@ describe('progress page empty state', () => {
 		render(ProgressPage);
 
 		await waitFor(() => expect(screen.getByTestId('progress-empty')).toBeInTheDocument());
-		expect(screen.getByText('Nothing on the ledger yet.')).toBeInTheDocument();
+		expect(screen.getByText('No stats yet.')).toBeInTheDocument();
 
 		const link = screen.getByRole('link', { name: 'Start a Drill' });
 		expect(link).toHaveAttribute('href', '/practice');
@@ -231,7 +231,7 @@ describe('progress page error state', () => {
 		await waitFor(() => expect(screen.getByTestId('progress-error')).toBeInTheDocument());
 		expect(
 			screen.getByText(
-				"Couldn't reach the ledger. The server's not answering right now. Check your connection and try again."
+				"Couldn't reach the server. Check your connection and try again."
 			)
 		).toBeInTheDocument();
 
@@ -332,19 +332,19 @@ describe('practice settings section (Track B)', () => {
 
 		const settings = screen.getByTestId('practice-settings');
 		expect(within(settings).queryByTestId('current-tier-line')).not.toBeInTheDocument();
-		expect(within(settings).queryByRole('button', { name: /^Set tier/ })).not.toBeInTheDocument();
+		expect(within(settings).queryByRole('button', { name: /^Set level/ })).not.toBeInTheDocument();
 	});
 
 	it('the sound toggle reflects the audio contract state and flips it', async () => {
 		render(ProgressPage);
 
 		const toggle = screen.getByRole('button', { name: 'Toggle sound' });
-		expect(toggle).toHaveTextContent('SOUND ON');
+		expect(toggle).toHaveTextContent('Sound on');
 
 		await fireEvent.click(toggle);
 
 		expect(setSoundEnabledMock).toHaveBeenCalledWith(false);
-		expect(toggle).toHaveTextContent('SOUND OFF');
+		expect(toggle).toHaveTextContent('Sound off');
 	});
 });
 
@@ -361,11 +361,11 @@ describe('French locale (I18N-02)', () => {
 		await waitFor(() => expect(screen.getByTestId('accuracy-table')).toBeInTheDocument());
 
 		expect(screen.getByText('Réglages de pratique')).toBeInTheDocument();
-		expect(screen.getByText('SON')).toBeInTheDocument();
-		expect(screen.getByText('MODE ÉTUDE')).toBeInTheDocument();
+		expect(screen.getByText('Son')).toBeInTheDocument();
+		expect(screen.getByText('Mode étude')).toBeInTheDocument();
 
 		const table = screen.getByTestId('accuracy-table');
-		expect(within(table).getByText('SYMBOLE')).toBeInTheDocument();
+		expect(within(table).getByText('Symbole')).toBeInTheDocument();
 	});
 
 	it('renders an accuracy percentage and a chord symbol identically in fr and en', async () => {

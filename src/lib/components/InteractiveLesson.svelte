@@ -259,7 +259,7 @@
 
 <div class="flex flex-col gap-8" data-testid="interactive-lesson">
 	<div>
-		<h2 class="text-heading font-serif font-bold">{t('theory.lesson.heading')}</h2>
+		<h2 class="text-heading font-bold">{t('theory.lesson.heading')}</h2>
 		<p class="text-body mt-2">
 			{t(subtitleKey)}
 		</p>
@@ -269,26 +269,26 @@
 		{#each steps as step, i (i)}
 			{@const state = stateFor(i)}
 			<div
-				class="border-2 border-ink bg-paper-bright px-4 py-6 {state === 'locked'
-					? 'opacity-40'
+				class="border border-ink bg-paper-bright px-4 py-6 {state === 'locked'
+					? 'text-muted'
 					: ''}"
 				style={state === 'active'
-					? 'border-left: 8px solid var(--color-vermilion);'
+					? 'border-top: 4px solid var(--color-vermilion);'
 					: state === 'done'
-						? 'border-left: 8px solid var(--color-verdigris);'
+						? 'border-top: 4px solid var(--color-verdigris);'
 						: ''}
 				data-testid="lesson-step-{i}"
 			>
 				<div class="flex items-center gap-2">
 					<span
-						class="step-num flex items-center justify-center border-2 font-mono text-label font-bold"
+						class="step-num flex items-center justify-center border text-label font-bold"
 						style={state === 'done'
 							? 'background-color: var(--color-verdigris); color: #fff; border-color: var(--color-verdigris);'
 							: 'border-color: var(--color-ink); color: var(--color-ink);'}
 					>
 						{i + 1}
 					</span>
-					<h3 class="text-body font-serif font-bold">{step.title[currentLocale()]}</h3>
+					<h3 class="text-body font-bold">{step.title[currentLocale()]}</h3>
 				</div>
 
 				{@render bodyCopy(step.body[currentLocale()])}
@@ -307,7 +307,7 @@
 
 					{#if feedbackLine}
 						<p
-							class="text-label mt-2 font-mono uppercase"
+							class="text-label mt-2"
 							style={wrongFlash ? 'color: var(--color-vermilion);' : ''}
 							data-testid="lesson-feedback"
 						>
@@ -328,12 +328,12 @@
 					</div>
 				{:else if state === 'done'}
 					{#if step.correctLine}
-						<p class="text-label mt-2 font-mono uppercase" data-testid="lesson-feedback">
+						<p class="text-label mt-2" data-testid="lesson-feedback">
 							{step.correctLine[currentLocale()]}
 						</p>
 					{/if}
 					<span
-						class="done-chip text-label mt-2 inline-block font-mono uppercase"
+						class="done-chip text-label mt-2 inline-block"
 						style="color: var(--color-verdigris);"
 					>
 						{t('theory.lesson.done')}
@@ -345,11 +345,11 @@
 
 	{#if showHandoff && activeIndex >= steps.length}
 		<div class="bg-ink text-paper-bright px-4 py-6" data-testid="lesson-handoff">
-			<p class="text-label font-mono uppercase" style="color: var(--color-mustard);">
+			<p class="text-label" style="color: var(--color-mustard);">
 				{t('theory.lesson.handoff.tag')}
 			</p>
-			<h3 class="text-heading mt-2 font-serif font-bold">{t('theory.lesson.handoff.heading')}</h3>
-			<p class="text-body mt-2" style="color: var(--color-paper); opacity: 0.85;">
+			<h3 class="text-heading mt-2 font-bold">{t('theory.lesson.handoff.heading')}</h3>
+			<p class="text-body mt-2" style="color: var(--color-paper);">
 				{t('theory.lesson.handoff.body')}
 			</p>
 			<p class="text-heading font-chord mt-4">{seeds.join(' · ')}</p>

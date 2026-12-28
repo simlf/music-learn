@@ -94,7 +94,7 @@
 		gap: 3px;
 		min-height: 96px;
 		padding: var(--spacing-sm);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		color: var(--color-ink);
 		cursor: pointer;
@@ -118,22 +118,18 @@
 		}
 	}
 	.deg {
-		font: var(--text-label--font-weight, 700) 10px / 1 var(--font-mono);
-		letter-spacing: 0.1em;
+		font: var(--text-label--font-weight, 700) 10px / 1 var(--font-sans);
 		border: 1.5px solid currentColor;
 		padding: 2px 5px;
 	}
 	.note {
-		font: 700 var(--text-heading) / 1 var(--font-serif);
+		font: 700 var(--text-heading) / 1 var(--font-sans);
 	}
 	.solf {
-		font: 400 11px / 1 var(--font-mono);
-		opacity: 0.85;
+		font: 400 11px / 1 var(--font-sans);
 	}
 	.iv {
-		font: 700 10px / 1 var(--font-mono);
-		letter-spacing: 0.06em;
-		opacity: 0.85;
+		font: 700 10px / 1 var(--font-sans);
 	}
 
 	.cell--root {

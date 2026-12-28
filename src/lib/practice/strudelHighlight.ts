@@ -2,8 +2,8 @@ import { tags } from '@lezer/highlight';
 import { HighlightStyle } from '@codemirror/language';
 import { EditorView } from '@codemirror/view';
 
-// Code is edited in a real monospace face: the app's --font-mono token is an
-// alias of the sans now, so the editor cannot read it.
+// Code is edited in a real monospace face, which the app's type tokens do not
+// include: column alignment is part of reading a pattern.
 const CODE_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 /**
@@ -39,15 +39,15 @@ export const strudelHighlightStyle = HighlightStyle.define(strudelHighlightSpecs
 
 /**
  * Editor chrome only (background, border, font, padding, caret, selection):
- * the same textarea look this replaces (`border-ink bg-paper-bright font-mono
- * w-full border-2 p-2`), since CodeMirror's DOM does not take Tailwind
+ * a plain textarea look (`border-ink bg-paper-bright w-full border p-2`),
+ * since CodeMirror's DOM does not take Tailwind
  * utility classes the way a plain textarea did.
  */
 export const strudelEditorTheme = EditorView.theme({
 	'&': {
 		color: 'var(--color-ink)',
 		backgroundColor: 'var(--color-paper-bright)',
-		border: '2px solid var(--color-ink)',
+		border: '1px solid var(--color-ink)',
 		fontFamily: CODE_FONT
 	},
 	'.cm-content': {

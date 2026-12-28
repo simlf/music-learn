@@ -33,12 +33,10 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		font-weight: 700;
-		letter-spacing: var(--text-label--letter-spacing);
 		padding: var(--spacing-xs) var(--spacing-sm);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 	}
 
 	.interval-chip--root {

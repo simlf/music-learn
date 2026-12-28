@@ -67,7 +67,7 @@
 		align-items: stretch;
 		gap: var(--spacing-xs);
 		padding: var(--spacing-sm);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		color: var(--color-ink);
 		font: inherit;
@@ -77,7 +77,7 @@
 
 	.column:hover,
 	.column:focus-visible {
-		box-shadow: 3px 3px 0 var(--color-ink);
+		background: var(--color-tint);
 	}
 
 	.symbol {
@@ -86,7 +86,6 @@
 
 	.roman,
 	.position {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		color: var(--color-muted);
 	}
@@ -106,7 +105,6 @@
 	}
 
 	.tone-marker {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 	}
 

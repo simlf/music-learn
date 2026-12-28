@@ -26,7 +26,7 @@ describe('SongMark', () => {
 		render(SongMark, { songs: ['Autumn Leaves', 'Blue Bossa'] });
 
 		const mark = screen.getByTestId('song-mark');
-		expect(mark).toHaveTextContent('2 SONGS');
+		expect(mark).toHaveTextContent('2 songs');
 		expect(mark.textContent).not.toContain('♪');
 		expect(mark).toHaveClass('song-mark--multi');
 	});
@@ -45,7 +45,7 @@ describe('SongMark renders in French (I18N-02, Phase 20 Plan 05)', () => {
 		setLocale('fr');
 		render(SongMark, { songs: ['Autumn Leaves', 'Blue Bossa', 'All of Me'] });
 
-		expect(screen.getByTestId('song-mark')).toHaveTextContent('3 MORCEAUX');
+		expect(screen.getByTestId('song-mark')).toHaveTextContent('3 morceaux');
 	});
 
 	it('renders the single-song name verbatim in both locales (user data immunity)', () => {

@@ -36,7 +36,7 @@
 </script>
 
 <div data-testid="tier-path">
-	<p class="text-label text-muted font-mono uppercase">{t('practice.path.label')}</p>
+	<p class="text-label text-muted">{t('practice.path.label')}</p>
 	<ol class="path mt-2" aria-label={t('practice.path.label')}>
 		{#each path.stops as stop (stop.id)}
 			<li
@@ -45,12 +45,12 @@
 				aria-current={stop.state === 'current' ? 'step' : undefined}
 				aria-label={`${t('progress.settings.tierPrefix')} ${stop.id}, ${t(`progress.tier.${stop.id}.name`)}: ${stateLabel(stop.state)}`}
 			>
-				<span class="font-mono font-bold" aria-hidden="true">{stop.id}</span>
+				<span class="font-bold" aria-hidden="true">{stop.id}</span>
 			</li>
 		{/each}
 	</ol>
 
-	<p class="text-label mt-3 font-mono uppercase" data-testid="practice-tier-line">
+	<p class="text-label mt-3" data-testid="practice-tier-line">
 		{t('progress.settings.tierPrefix')} {currentTier} · {t(`progress.tier.${currentTier}.name`)}
 	</p>
 	<div
@@ -63,7 +63,7 @@
 	>
 		<div class="bar__fill" style="width: {path.percent}%"></div>
 	</div>
-	<p class="text-label text-muted mt-1 font-mono uppercase" data-testid="tier-path-known">
+	<p class="text-label text-muted mt-1" data-testid="tier-path-known">
 		{knownLine}
 	</p>
 </div>
@@ -86,7 +86,7 @@
 		flex: 0 1 32px;
 		min-width: 22px;
 		height: 32px;
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 	}
 
 	/* The rule joining one stop to the next: solid behind reached ground. */
@@ -100,7 +100,7 @@
 		right: 100%;
 		top: 50%;
 		width: 16px;
-		border-top: 2px solid var(--color-ink);
+		border-top: 1px solid var(--color-ink);
 		transform: translateY(-50%);
 	}
 
@@ -117,7 +117,6 @@
 	.stop--current {
 		background-color: var(--color-vermilion);
 		color: var(--color-paper);
-		box-shadow: 3px 3px 0 var(--color-ink);
 	}
 
 	.stop--ahead {
@@ -127,7 +126,7 @@
 
 	.bar {
 		height: 12px;
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background-color: var(--color-paper);
 		max-width: 320px;
 	}

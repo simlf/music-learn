@@ -721,9 +721,9 @@ describe('ShellVoicingDrill: lean nudge flow replaces the 3-way selector (VOICE-
 		await waitFor(() => screen.getByTestId('stage-drill'));
 
 		expect(screen.queryByTestId('voicing-selector')).not.toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: 'ROOT' })).not.toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: 'ROOTLESS' })).not.toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: 'SHELL' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Root' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Rootless' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Shell' })).not.toBeInTheDocument();
 	});
 
 	it('reads the nudge labels and current-voicing line in French', async () => {

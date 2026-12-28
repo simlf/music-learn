@@ -455,7 +455,7 @@ for (const [label, viewport] of [
 				await expect(page.getByTestId('build-session')).toBeVisible();
 				await page.locator('.piano-keyboard').first().waitFor();
 				// A major triad: 2 steps past the pre-placed root (third, fifth).
-				await expect(page.getByTestId('build-register')).toContainText('STEP 1 OF 2');
+				await expect(page.getByTestId('build-register')).toContainText('Step 1 of 2');
 
 				// Third: C♯5 (MIDI 73) folds to the board's own C♯4 (MIDI 61) - the
 				// one-octave board has only one C♯ key, at octave 4.

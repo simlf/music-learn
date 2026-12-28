@@ -203,7 +203,7 @@
 				.replace('{N}', String(question.degree))
 				.replace('{TONIC}', question.tonic)}
 		</p>
-		<p class="text-label text-muted mt-1 font-mono uppercase">
+		<p class="text-label text-muted mt-1">
 			{t('scales.degreeDrill.promptNoteHelp')}
 		</p>
 
@@ -237,7 +237,7 @@
 			{#each degrees as choice (choice)}
 				<button
 					type="button"
-					class="degree-cell font-mono font-bold"
+					class="degree-cell font-bold"
 					class:picked={pickedDegree === choice}
 					class:answer={answered && choice === question.degree}
 					class:wrong={answered && pickedDegree === choice && choice !== question.degree}
@@ -278,7 +278,7 @@
 				</p>
 			{/if}
 
-			<p class="text-label mt-4 font-mono uppercase" data-testid="degree-strip-label">
+			<p class="text-label mt-4" data-testid="degree-strip-label">
 				{t('scales.degreeDrill.stripLabel')}
 			</p>
 			<div class="mt-2">
@@ -300,7 +300,7 @@
 		<div class="hint-ladder" data-testid="degree-hint-ladder">
 			{#if hintOpen}
 				<div class="hint stamp" data-testid="degree-hint-layer">
-					<p class="text-label text-muted font-mono uppercase">
+					<p class="text-label text-muted">
 						{t('recall.hint.tier-prefix')} 1 · {t('scales.degreeDrill.hintTier')}
 					</p>
 					<p class="text-body mt-2">{hintBody}</p>
@@ -351,7 +351,7 @@
 		justify-content: center;
 		min-height: 64px;
 		font-size: var(--text-heading);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		color: var(--color-ink);
 		cursor: pointer;

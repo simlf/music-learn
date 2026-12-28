@@ -141,7 +141,7 @@ describe('BuildSession picker (BUILD-01/02, Task 1)', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'C' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'minor 7th' }));
 
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 		expect(screen.queryByText('Root')).not.toBeInTheDocument();
 	});
 
@@ -151,7 +151,7 @@ describe('BuildSession picker (BUILD-01/02, Task 1)', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'minor 7th' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'C' }));
 
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 	});
 
 	it('picking a scale tonic starts the scale construction session immediately', async () => {
@@ -160,7 +160,7 @@ describe('BuildSession picker (BUILD-01/02, Task 1)', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Scales' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'G major' }));
 
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 7');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 7');
 	});
 
 	it('switching kind resets any in-progress pick back to the picking-state defaults, no cross-kind carryover', async () => {
@@ -220,10 +220,10 @@ describe('BuildSession construction step loop (BUILD-01/02/03, Task 2)', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'minor 7th' }));
 	}
 
-	it('renders STEP 1 OF 3, the target identity, and the first step/WHY lines for Cm7', async () => {
+	it('renders Step 1 of 3, the target identity, and the first step and why lines for Cm7', async () => {
 		await startCm7();
 
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 		expect(screen.getByTestId('build-step-line')).toHaveTextContent('Stack a minor 3rd up from C.');
 		expect(screen.getByTestId('build-why-line')).toHaveTextContent("That's the third of Cm7.");
 	});
@@ -237,18 +237,18 @@ describe('BuildSession construction step loop (BUILD-01/02/03, Task 2)', () => {
 
 		expect(screen.getByTestId('build-feedback')).toBeInTheDocument();
 		expect(
-			['Nailed it.', 'Et voilà.', 'Bang on.', 'Spot on, mon ami.'].some((variant) =>
+			['Right.', 'Correct.', 'Yes.', "That's it."].some((variant) =>
 				screen.getByTestId('build-feedback').textContent?.includes(variant)
 			)
 		).toBe(true);
 		expect(within(screen.getByTestId('formula-strip')).getByText('E♭')).toBeInTheDocument();
 		// The step prompt itself hasn't advanced yet - it paces with the feedback.
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 
 		await new Promise((resolve) => setTimeout(resolve, 700));
 
 		expect(screen.queryByTestId('build-feedback')).not.toBeInTheDocument();
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 2 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 2 of 3');
 		expect(screen.getByTestId('build-step-line')).toHaveTextContent('Stack a major 3rd up from E♭.');
 	});
 
@@ -268,7 +268,7 @@ describe('BuildSession construction step loop (BUILD-01/02/03, Task 2)', () => {
 		expect(wrongKey.className).not.toContain('piano-keyboard__key--wrong');
 		expect(screen.queryByTestId('build-feedback')).not.toBeInTheDocument();
 		// Wrong taps never advance the step.
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 	});
 
 	it('a wrong-octave tap that overshot HIGH shows the fixed headline and a direction-aware restatement telling the user to go DOWN', async () => {
@@ -331,12 +331,12 @@ describe('BuildSession construction step loop (BUILD-01/02/03, Task 2)', () => {
 		expect(screen.getByTestId('build-complete')).toBeInTheDocument();
 	});
 
-	it('scale construction phrases the step/WHY lines with whole/half step and scale-degree wording (G major)', async () => {
+	it('scale construction phrases the step and why lines with whole/half step and scale-degree wording (G major)', async () => {
 		render(BuildSession);
 		await fireEvent.click(screen.getByRole('button', { name: 'Scales' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'G major' }));
 
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 7');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 7');
 		expect(screen.getByTestId('build-step-line')).toHaveTextContent('Take a whole step up from G.');
 		expect(screen.getByTestId('build-why-line')).toHaveTextContent("That's degree 2 of G major.");
 	});
@@ -409,7 +409,7 @@ describe('BuildSession count-up hint (BUILD-03, 12-05 Task 1)', () => {
 		await fireEvent.click(screen.getAllByRole('button', { name: 'D♯ key' })[0]);
 		await new Promise((resolve) => setTimeout(resolve, 700));
 
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 2 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 2 of 3');
 		expect(screen.getByTestId('build-count-up-hint')).toHaveTextContent(
 			'4 half steps up from E♭. Count it out.'
 		);
@@ -568,7 +568,7 @@ describe('BuildSession completion summary (BUILD-01/02, 12-05 Task 2)', () => {
 		await fireEvent.click(screen.getAllByRole('button', { name: 'A♯ key' })[0]);
 		await new Promise((resolve) => setTimeout(resolve, 700));
 
-		expect(screen.getByTestId('build-complete-heading')).toHaveTextContent('Voila. You built Cm7.');
+		expect(screen.getByTestId('build-complete-heading')).toHaveTextContent('You built Cm7.');
 		expect(screen.getByTestId('build-complete-rule')).toHaveTextContent(
 			'C, then minor 3rd, then major 3rd, then minor 3rd.'
 		);
@@ -624,7 +624,7 @@ describe('BuildSession completion summary (BUILD-01/02, 12-05 Task 2)', () => {
 			await new Promise((resolve) => setTimeout(resolve, 700));
 
 			expect(screen.getByTestId('build-complete-heading')).toHaveTextContent(
-				'Voila. G major, built from scratch.'
+				'Done. G major, built from scratch.'
 			);
 			expect(screen.getByTestId('build-complete-rule')).toHaveTextContent(
 				'G major: whole, whole, half, whole, whole, whole, half.'
@@ -685,7 +685,7 @@ describe('BuildSession FSRS write on completion (BUILD-04, 12-06)', () => {
 			expect.any(Date)
 		);
 		expect(screen.getByTestId('build-fsrs-status')).toHaveTextContent(
-			'SAVED TO RECALL · FORMULA-BUILD MODE'
+			'Saved to Recall as formula to build'
 		);
 	});
 
@@ -866,7 +866,7 @@ describe('BuildSession FSRS write on completion (BUILD-04, 12-06)', () => {
 		// Give the fire-and-forget write's rejected promise a tick to settle.
 		await new Promise((resolve) => setTimeout(resolve, 50));
 
-		expect(screen.getByTestId('build-complete-heading')).toHaveTextContent('Voila. You built Cm7.');
+		expect(screen.getByTestId('build-complete-heading')).toHaveTextContent('You built Cm7.');
 		expect(screen.getByTestId('build-complete-rule')).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Build Another' })).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Recall It Now' })).toBeInTheDocument();
@@ -907,7 +907,7 @@ describe('BuildSession embedding seam (13-05, Task 1)', () => {
 
 		expect(screen.queryByTestId('kind-toggle')).not.toBeInTheDocument();
 		expect(screen.queryByTestId('picker')).not.toBeInTheDocument();
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 		expect(screen.getByTestId('build-step-line')).toHaveTextContent('Stack a minor 3rd up from C.');
 	});
 
@@ -916,7 +916,7 @@ describe('BuildSession embedding seam (13-05, Task 1)', () => {
 
 		expect(screen.queryByTestId('kind-toggle')).not.toBeInTheDocument();
 		expect(screen.queryByTestId('picker')).not.toBeInTheDocument();
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 7');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 7');
 		expect(screen.getByTestId('build-step-line')).toHaveTextContent('Take a whole step up from G.');
 	});
 
@@ -1146,7 +1146,7 @@ describe('BuildSession inline constructable keyboard (KBD-01/KBD-03)', () => {
 			render(BuildSession, { props: { embedFact: { kind: 'chord', symbol: 'Cm7' } } })
 		).not.toThrow();
 
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 		expect(screen.getAllByRole('img', { name: /piano keyboard/i })).toHaveLength(1);
 	});
 
@@ -1534,7 +1534,7 @@ describe('BuildSession French rendering + chord-symbol immunity (I18N-02)', () =
 		await fireEvent.click(screen.getByRole('button', { name: 'C' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'mineur 7' }));
 
-		expect(screen.getByTestId('build-register')).toHaveTextContent('ÉTAPE 1 SUR 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Étape 1 sur 3');
 		expect(screen.getByTestId('build-step-line')).toHaveTextContent(
 			'Empile une tierce mineure au-dessus de C.'
 		);
@@ -1553,7 +1553,7 @@ describe('BuildSession French rendering + chord-symbol immunity (I18N-02)', () =
 
 		await fireEvent.click(screen.getByRole('button', { name: 'G majeur' }));
 
-		expect(screen.getByTestId('build-register')).toHaveTextContent('ÉTAPE 1 SUR 7');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Étape 1 sur 7');
 		expect(screen.getByTestId('build-step-line')).toHaveTextContent(
 			"Monte d'un ton entier depuis G."
 		);
@@ -1655,10 +1655,10 @@ describe('BuildSession mic mode (Spike 025 Phase 2)', () => {
 			expect(within(screen.getByTestId('formula-strip')).getByText('E♭')).toBeInTheDocument()
 		);
 		// The step prompt itself paces with the same 650ms as a tap.
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 
 		await new Promise((resolve) => setTimeout(resolve, 700));
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 2 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 2 of 3');
 	});
 
 	it(
@@ -1693,7 +1693,7 @@ describe('BuildSession mic mode (Spike 025 Phase 2)', () => {
 
 		await feedMicFrames([0, 3], 6);
 		await waitFor(() => expect(screen.getByTestId('build-mic-status').textContent).toMatch(/pause/i));
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 
 		isAppAudioActiveMock.mockReturnValue(false);
 		await feedMicFrames([0, 3]);
@@ -1709,13 +1709,13 @@ describe('BuildSession mic mode (Spike 025 Phase 2)', () => {
 			await clickMicStart();
 			await feedMicFrames([0, 3]); // root + third (E♭): mic-verifiable
 			await new Promise((resolve) => setTimeout(resolve, 700));
-			// Now on STEP 2 OF 3, the fifth (G, a PERFECT fifth above C).
+			// Now on Step 2 of 3, the fifth (G, a PERFECT fifth above C).
 		}
 
 		it('says plainly that the microphone cannot confirm it, instead of showing a live status', async () => {
 			await reachTheFifthStep();
 
-			expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 2 OF 3');
+			expect(screen.getByTestId('build-register')).toHaveTextContent('Step 2 of 3');
 			expect(screen.getByTestId('build-mic-unverifiable').textContent).toMatch(/fifth/i);
 			expect(screen.queryByTestId('build-mic-status')).not.toBeInTheDocument();
 		});
@@ -1734,7 +1734,7 @@ describe('BuildSession mic mode (Spike 025 Phase 2)', () => {
 				await feedMicFrames([0, 3, 7, 10], 10);
 				await new Promise((resolve) => setTimeout(resolve, 50));
 
-				expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 2 OF 3');
+				expect(screen.getByTestId('build-register')).toHaveTextContent('Step 2 of 3');
 				expect(screen.queryByTestId('build-complete')).not.toBeInTheDocument();
 			},
 			15000
@@ -1745,7 +1745,7 @@ describe('BuildSession mic mode (Spike 025 Phase 2)', () => {
 
 			await fireEvent.click(screen.getAllByRole('button', { name: 'G key' })[0]);
 			await new Promise((resolve) => setTimeout(resolve, 700));
-			expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 3 OF 3');
+			expect(screen.getByTestId('build-register')).toHaveTextContent('Step 3 of 3');
 
 			// Mic mode resumes: the seventh (B♭, pc 10) on top of the
 			// now-earned root/third/fifth.

@@ -184,12 +184,12 @@ describe('Masthead FR wiring + nav flex-wrap fit rule (I18N-01/03)', () => {
 		const masthead = within(screen.getByTestId('masthead'));
 
 		expect(masthead.getByRole('link', { name: 'Today' })).toBeInTheDocument();
-		expect(screen.getByText('MUSIC LEARN')).toBeInTheDocument();
+		expect(screen.getByText('Music Learn')).toBeInTheDocument();
 
 		flushSync(() => setLocale('fr'));
 		const practiceLink = masthead.getByRole('link', { name: "Aujourd'hui" });
 		expect(practiceLink).toBeInTheDocument();
-		expect(screen.getByText('MUSIC LEARN')).toBeInTheDocument();
+		expect(screen.getByText('Music Learn')).toBeInTheDocument();
 
 		// I18N-03: the nav-links container stays flex-wrap under fr - no
 		// FR-only override, no forced single-row overflow.
@@ -219,7 +219,7 @@ describe('SongMark/SongFilterToggle FR wiring (I18N-02)', () => {
 	it('SongMark pluralizes as MORCEAUX and SongFilterToggle reads "Depuis mes morceaux" under fr', () => {
 		flushSync(() => setLocale('fr'));
 		render(SongMark, { songs: ['Autumn Leaves', 'My Tune'] });
-		expect(screen.getByTestId('song-mark')).toHaveTextContent('2 MORCEAUX');
+		expect(screen.getByTestId('song-mark')).toHaveTextContent('2 morceaux');
 
 		render(SongFilterToggle, { poolLabel: 'BASSIN', on: false, onToggle: () => {} });
 		expect(screen.getByRole('button', { name: /Depuis mes morceaux/ })).toBeInTheDocument();
@@ -245,12 +245,12 @@ describe('Progress + StreakBadge FR wiring (I18N-02)', () => {
 	it('StreakBadge compact chip reads "{N} JOURS DE SUITE" under fr and "{N} DAY STREAK" under en (masthead + Progress hero shared component)', () => {
 		flushSync(() => setLocale('fr'));
 		const { unmount } = render(StreakBadge, { count: 5, variant: 'compact' });
-		expect(screen.getByTestId('streak-badge')).toHaveTextContent('5 JOURS DE SUITE');
+		expect(screen.getByTestId('streak-badge')).toHaveTextContent('5 jours de suite');
 		unmount();
 
 		flushSync(() => setLocale('en'));
 		render(StreakBadge, { count: 5, variant: 'compact' });
-		expect(screen.getByTestId('streak-badge')).toHaveTextContent('5 DAY STREAK');
+		expect(screen.getByTestId('streak-badge')).toHaveTextContent('5 day streak');
 	});
 });
 

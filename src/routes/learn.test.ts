@@ -301,7 +301,7 @@ describe('/learn: function is defined before any drill asserts it (T5 R3)', () =
 		expect(text).toContain('Subdominant has stepped out the door: ii and IV');
 		expect(text).toContain('Dominant is the pull back: V, and viiø7 with it');
 		// The exact string ProgressionDrill reveals, so the connection is explicit.
-		expect(text).toContain('FUNCTION: SUBDOMINANT');
+		expect(text).toContain('Function: subdominant');
 	});
 
 	it('explains why ii V I is the jazz sentence, and hands the tritone to the dominant lesson', () => {
@@ -354,7 +354,7 @@ describe('/learn: function is defined before any drill asserts it (T5 R3)', () =
 		expect(text).toContain('La sous-dominante est sortie');
 		expect(text).toContain('La dominante');
 		// The FR string ProgressionDrill actually reveals.
-		expect(text).toContain('FONCTION : SOUS-DOMINANTE');
+		expect(text).toContain('Fonction : sous-dominante');
 		expect(text).toContain("c'est la phrase du jazz");
 	});
 });

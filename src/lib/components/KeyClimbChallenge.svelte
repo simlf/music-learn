@@ -138,7 +138,7 @@
 			{onAgain}
 		/>
 	{:else}
-		<p class="text-label font-mono uppercase" data-testid="key-climb-register">
+		<p class="text-label" data-testid="key-climb-register">
 			{t('practice.challenge.keyClimb.progress')
 				.replace('{N}', String(index + 1))
 				.replace('{M}', String(stops.length))} · {formatClock(elapsedMs)}
@@ -203,7 +203,7 @@
 
 	.rung {
 		height: 10px;
-		border: 2px solid var(--color-muted);
+		border: 1px solid var(--color-muted);
 	}
 
 	.rung--done {

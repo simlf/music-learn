@@ -39,7 +39,7 @@ describe('en/fr message parity (I18N-02)', () => {
 	});
 
 	it('never translates the brand', () => {
-		expect(messages.en.brand).toBe('MUSIC LEARN');
+		expect(messages.en.brand).toBe('Music Learn');
 		expect(messages.fr.brand).toBe(messages.en.brand);
 	});
 

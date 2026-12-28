@@ -248,16 +248,16 @@
 </script>
 
 {#if pageState === 'token-missing' && STANDALONE}
-	<div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="progress-standalone">
+	<div class="border-ink bg-paper-bright mt-8 border p-6" data-testid="progress-standalone">
 		<p class="text-heading font-bold">{t('progress.standalone.heading')}</p>
 		<p class="text-body mt-4">{t('progress.standalone.body')}</p>
 	</div>
 {:else if pageState === 'token-missing'}
-	<div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="progress-token-entry">
-		<p class="text-label font-mono uppercase">{t('progress.token.heading')}</p>
+	<div class="border-ink bg-paper-bright mt-8 border p-6" data-testid="progress-token-entry">
+		<p class="text-label">{t('progress.token.heading')}</p>
 		<input
 			type="text"
-			class="border-ink mt-4 w-full border-2 bg-transparent p-2"
+			class="border-ink mt-4 w-full border bg-transparent p-2"
 			bind:value={tokenInput}
 			aria-label={t('progress.token.ariaLabel')}
 		/>
@@ -269,12 +269,12 @@
 	</div>
 {:else if pageState === 'loading'}
 	<div class="mt-8" data-testid="progress-loading">
-		<p class="text-label font-mono uppercase">{t('progress.loading.label')}</p>
+		<p class="text-label">{t('progress.loading.label')}</p>
 		<div class="progress-skeleton mt-4"></div>
 		<div class="progress-skeleton mt-4"></div>
 	</div>
 {:else if pageState === 'empty'}
-	<div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="progress-empty">
+	<div class="border-ink bg-paper-bright mt-8 border p-6" data-testid="progress-empty">
 		<p class="text-heading font-bold">{t('progress.empty.heading')}</p>
 		<p class="text-body mt-4">
 			{t('progress.empty.body')}
@@ -284,7 +284,7 @@
 		</div>
 	</div>
 {:else if pageState === 'error'}
-	<div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="progress-error">
+	<div class="border-ink bg-paper-bright mt-8 border p-6" data-testid="progress-error">
 		<p class="text-body">
 			{t('progress.error.body')}
 		</p>
@@ -293,7 +293,7 @@
 		</div>
 	</div>
 {:else}
-	<div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="streak-hero">
+	<div class="border-ink bg-paper-bright mt-8 border p-6" data-testid="streak-hero">
 		<p class="text-body">{streakLine}</p>
 		<div class="mt-4">
 			<StreakBadge variant="hero" count={streak} />
@@ -322,7 +322,7 @@
 		</div>
 	</div>
 
-	<div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="weakest-spots">
+	<div class="border-ink bg-paper-bright mt-8 border p-6" data-testid="weakest-spots">
 		<h2 class="text-heading font-bold">{t('progress.weakest.heading')}</h2>
 		<p class="text-body mt-2">{t('progress.weakest.body')}</p>
 		<table class="mt-4 w-full">
@@ -359,7 +359,7 @@
 {/if}
 
 {#if confidenceEntries.length > 0}
-	<div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="confidence-calibration">
+	<div class="border-ink bg-paper-bright mt-8 border p-6" data-testid="confidence-calibration">
 		<h2 class="text-heading font-bold">{t('progress.calibration.heading')}</h2>
 		<p class="text-body mt-2">{t('progress.calibration.body')}</p>
 
@@ -372,30 +372,30 @@
 							style={`height: ${Number.isFinite(row.accuracy) ? Math.round(row.accuracy * 100) : 0}%`}
 						></div>
 					</div>
-					<p class="text-label mt-2 font-mono uppercase">
+					<p class="text-label mt-2">
 						{t(`progress.calibration.level.${row.level}`)}
 					</p>
-					<p class="text-label font-mono">{row.correct}/{row.total}</p>
+					<p class="text-label">{row.correct}/{row.total}</p>
 				</div>
 			{/each}
 		</div>
 
 		{#if calibrationResult.miscalibrated}
 			<div class="calibration-flag mt-4" data-testid="calibration-miscalibrated-flag">
-				<p class="text-label font-mono uppercase">{t('progress.calibration.miscalibrated')}</p>
+				<p class="text-label">{t('progress.calibration.miscalibrated')}</p>
 			</div>
 		{/if}
 
 		{#if dangerCardList.length > 0}
 			<div class="mt-6" data-testid="danger-cards">
-				<h3 class="text-label font-mono uppercase">
+				<h3 class="text-label">
 					{t('progress.calibration.danger.heading')}
 				</h3>
 				<ul class="mt-2">
 					{#each dangerCardList as card (card.factId + '|' + card.mode)}
 						<li class="mt-2" data-testid="danger-card">
 							<span class="font-chord text-body">{dangerCardLabel(card)}</span>
-							<span class="text-label ml-2 font-mono uppercase">
+							<span class="text-label ml-2">
 								{t('progress.calibration.danger.meta')
 									.replace('{N}', String(card.wrongCount))
 									.replace('{MODE}', card.mode)}
@@ -416,11 +416,11 @@
 	</div>
 {/if}
 
-<div class="border-ink bg-paper-bright mt-8 border-2 p-6" data-testid="practice-settings">
+<div class="border-ink bg-paper-bright mt-8 border p-6" data-testid="practice-settings">
 	<h2 class="text-heading font-bold">{t('progress.settings.heading')}</h2>
 
 	<div class="mt-4">
-		<p class="text-label font-mono uppercase">{t('progress.settings.sound.label')}</p>
+		<p class="text-label">{t('progress.settings.sound.label')}</p>
 		<div class="mt-2">
 			<Button
 				type="button"
@@ -434,7 +434,7 @@
 	</div>
 
 	<div class="mt-6">
-		<p class="text-label font-mono uppercase">{t('progress.settings.studyMode.label')}</p>
+		<p class="text-label">{t('progress.settings.studyMode.label')}</p>
 		<div class="mt-2">
 			<Button
 				type="button"
@@ -457,7 +457,7 @@
 	.progress-skeleton {
 		height: 64px;
 		background-color: var(--color-paper-bright);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 	}
 
 	/* 7-day streak strip (UX-1C): oldest -> today squares below the hero
@@ -473,7 +473,7 @@
 	.streak-day {
 		width: var(--spacing-xl);
 		height: var(--spacing-xl);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper);
 	}
 
@@ -507,7 +507,7 @@
 	.calibration-bar-track {
 		width: 100%;
 		height: 80px;
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper);
 		display: flex;
 		align-items: flex-end;
@@ -519,7 +519,7 @@
 	}
 
 	.calibration-flag {
-		border: 2px solid var(--color-vermilion);
+		border: 1px solid var(--color-vermilion);
 		padding: var(--spacing-sm);
 		display: inline-block;
 	}

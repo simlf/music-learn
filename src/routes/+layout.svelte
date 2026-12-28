@@ -435,7 +435,6 @@
 		border: 1px solid var(--color-ink);
 		background: var(--color-mustard);
 		color: var(--color-ink);
-		font-family: var(--font-mono);
 		font-size: 11px;
 		line-height: 14px;
 		text-align: center;

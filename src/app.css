@@ -81,7 +81,7 @@
 	   share so the board still reads as one palette. A non-third gap uses
 	   neither of these: it goes dashed/hollow in --color-faint + --color-muted,
 	   because "not a third" must never be colored as if it were one. */
-	--color-gap-major: #5b7a8c;
+	--color-gap-major: #516e80;
 	--color-gap-minor: #7d5a72;
 
 	/* Wrong-answer feedback grays (Sketch 001 Variant A) — additive, NOT part
@@ -103,17 +103,13 @@
 
 	/* Interface text is the system sans in sentence case. Chord symbols take
 	   --font-chord (Petaluma Script, the plan's chord_symbols=hand); the
-	   fallback is Georgia so a failed font load still reads as a chord.
+	   fallback is the sans so a failed font load still reads as a chord.
 	   Tune titles take --font-display (League Gothic). */
 	--font-sans:
 		-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-	--font-chord: 'Petaluma Script', Georgia, 'Times New Roman', serif;
+	--font-chord:
+		'Petaluma Script', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	--font-display: 'League Gothic', 'Avenir Next Condensed', 'Arial Narrow', Impact, sans-serif;
-	/* The old serif and monospace roles are gone from the look. The names stay
-	   so the ~70 files that still say font-serif / font-mono keep compiling;
-	   both resolve to the sans until the closing sweep removes the classes. */
-	--font-serif: var(--font-sans);
-	--font-mono: var(--font-sans);
 
 	/* Spacing scale (DESIGN-01 — multiples of 4). Keep --spacing-2xl even
 	   though no rule references it directly: a named max-w-* utility spelled

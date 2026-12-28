@@ -43,7 +43,7 @@
 	 * degree is written as. The numeral rides on the button (not only in the
 	 * caption prose) because /learn is the ONLY place the numeral system is
 	 * ever defined, and ProgressionDrill then requires numeral literacy
-	 * ("STEP 1: NAME THE ii"). Numerals are immune display values, exactly
+	 * ("Step 1: name the ii"). Numerals are immune display values, exactly
 	 * like chord symbols: never routed through t().
 	 */
 	const ANCHOR_CHORDS: { roman: string; symbol: string; captionKey: MessageKey }[] = [
@@ -198,8 +198,8 @@
 {#snippet hook(suffix: string)}
 	{@const line = mnemonicFor(suffix)}
 	{#if line !== null}
-		<aside class="border-ink mt-2 border-l-4 pl-4" data-testid="mnemonic-aside">
-			<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<aside class="border-ink mt-2 border-l pl-4" data-testid="mnemonic-aside">
+			<p class="text-label">
 				{t('theory.hook.label')}
 			</p>
 			<p class="text-body mt-1">{line}</p>
@@ -208,24 +208,24 @@
 {/snippet}
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-interactive-lesson"
 >
 	<InteractiveLesson />
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-scale"
 >
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('theory.scale.label')}
 	</p>
 	<h2 class="text-heading font-bold">{t('theory.scale.heading')}</h2>
 	<p class="text-body">
 		{t('theory.scale.body')}
 	</p>
-	<p class="text-label font-mono uppercase">{t('build.caption.tonic')}</p>
+	<p class="text-label">{t('build.caption.tonic')}</p>
 	<div class="flex flex-wrap gap-2" data-testid="scale-tonic-row">
 		{#each SCALE_LESSON_TONICS as tonic (tonic)}
 			<Button
@@ -250,7 +250,7 @@
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-interval-naming"
 >
 	<InteractiveLesson
@@ -261,11 +261,11 @@
 		onComplete={() => (intervalNamingDone = true)}
 	/>
 	{#if intervalNamingDone}
-		<div class="border-ink mt-2 border-t-2 pt-6" data-testid="interval-naming-prove-it">
-			<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<div class="border-ink mt-2 border-t pt-6" data-testid="interval-naming-prove-it">
+			<p class="text-label">
 				{t('theory.lesson.handoff.tag')}
 			</p>
-			<h3 class="text-heading mt-2 font-serif font-bold">
+			<h3 class="text-heading mt-2 font-bold">
 				{t('theory.intervalNaming.prove.heading')}
 			</h3>
 			<p class="text-body mt-2">{t('theory.intervalNaming.prove.body')}</p>
@@ -277,10 +277,10 @@
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-symbol"
 >
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('theory.symbol.label')}
 	</p>
 	<h2 class="text-heading font-bold">{t('theory.symbol.heading')}</h2>
@@ -294,10 +294,10 @@
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-sevenths"
 >
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('theory.sevenths.label')}
 	</p>
 	<h2 class="text-heading font-bold">{t('theory.sevenths.heading')}</h2>
@@ -322,10 +322,10 @@
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-anchor"
 >
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('theory.anchor.label')}
 	</p>
 	<h2 class="text-heading font-bold">{t('theory.anchor.heading')}</h2>
@@ -340,7 +340,7 @@
 				onclick={() => (anchorPick = chord)}
 			>
 				<span class="anchor-pick flex flex-col items-center">
-					<span class="text-label font-mono">{chord.roman}</span>
+					<span class="text-label">{chord.roman}</span>
 					<span class="font-chord">{chord.symbol}</span>
 				</span>
 			</Button>
@@ -352,10 +352,10 @@
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-function"
 >
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('theory.function.label')}
 	</p>
 	<h2 class="text-heading font-bold">{t('theory.function.heading')}</h2>
@@ -368,7 +368,7 @@
 	<div class="flex flex-wrap items-end gap-4" data-testid="jazz-sentence-row">
 		{#each JAZZ_SENTENCE as bar (bar.roman)}
 			<div class="flex flex-col items-start gap-1">
-				<span class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+				<span class="text-label">
 					{bar.roman}
 				</span>
 				<ChordGlyph root={bar.root} quality={bar.quality} />
@@ -383,10 +383,10 @@
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-guide-tones"
 >
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('theory.guideTones.label')}
 	</p>
 	<h2 class="text-heading font-bold">{t('theory.guideTones.heading')}</h2>
@@ -401,7 +401,7 @@
 				onclick={() => (guideTonePick = bar)}
 			>
 				<span class="anchor-pick flex flex-col items-center">
-					<span class="text-label font-mono">{bar.roman}</span>
+					<span class="text-label">{bar.roman}</span>
 					<span class="font-chord">{bar.symbol}</span>
 				</span>
 			</Button>
@@ -427,14 +427,14 @@
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-chord-scale"
 >
 	<ChordScaleConcept />
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-chord-scale-lesson"
 >
 	<InteractiveLesson
@@ -446,10 +446,10 @@
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-dominant"
 >
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('theory.dominant.label')}
 	</p>
 	<h2 class="text-heading font-bold">{t('theory.dominant.heading')}</h2>
@@ -466,10 +466,10 @@
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-diminished"
 >
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('theory.diminished.label')}
 	</p>
 	<h2 class="text-heading font-bold">{t('theory.diminished.heading')}</h2>
@@ -483,10 +483,10 @@
 </section>
 
 <section
-	class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+	class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 	data-testid="section-solfege"
 >
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('theory.solfege.label')}
 	</p>
 	<h2 class="text-heading font-bold">{t('theory.solfege.heading')}</h2>
