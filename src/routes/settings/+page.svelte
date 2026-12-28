@@ -32,7 +32,7 @@
 >
 	<h1 class="text-heading font-bold">{t('settings.title')}</h1>
 
-	<div class="mt-6 flex flex-wrap items-start gap-4" data-testid="settings-device">
+	<div class="mt-6 flex flex-wrap items-center gap-4" data-testid="settings-device">
 		<div>
 			<p class="text-label text-muted mb-1">{t('settings.language')}</p>
 			<LocaleToggle />
@@ -41,28 +41,29 @@
 			<p class="text-label text-muted mb-1">{t('settings.midi')}</p>
 			<MidiStatus />
 		</div>
-		<div data-testid="settings-pace">
-			<p class="text-label text-muted mb-1">{t('settings.pace')}</p>
-			<div class="flex gap-2" role="group" aria-label={t('settings.pace')}>
-				<Button
-					type="button"
-					variant={pace === 'flow' ? 'primary' : 'ghost'}
-					aria-pressed={pace === 'flow'}
-					onclick={() => choosePace('flow')}
-				>
-					{t('settings.pace.flow')}
-				</Button>
-				<Button
-					type="button"
-					variant={pace === 'step' ? 'primary' : 'ghost'}
-					aria-pressed={pace === 'step'}
-					onclick={() => choosePace('step')}
-				>
-					{t('settings.pace.step')}
-				</Button>
-			</div>
-			<p class="text-label text-muted mt-1 max-w-xs">{t('settings.pace.hint')}</p>
+	</div>
+
+	<div class="mt-6" data-testid="settings-pace">
+		<p class="text-label text-muted mb-1">{t('settings.pace')}</p>
+		<div class="flex gap-2" role="group" aria-label={t('settings.pace')}>
+			<Button
+				type="button"
+				variant={pace === 'flow' ? 'primary' : 'ghost'}
+				aria-pressed={pace === 'flow'}
+				onclick={() => choosePace('flow')}
+			>
+				{t('settings.pace.flow')}
+			</Button>
+			<Button
+				type="button"
+				variant={pace === 'step' ? 'primary' : 'ghost'}
+				aria-pressed={pace === 'step'}
+				onclick={() => choosePace('step')}
+			>
+				{t('settings.pace.step')}
+			</Button>
 		</div>
+		<p class="text-label text-muted mt-1 max-w-[28rem]">{t('settings.pace.hint')}</p>
 	</div>
 
 	<div class="mt-8 flex flex-wrap gap-2" data-testid="settings-tabs" role="group" aria-label={t('settings.aria.sections')}>
