@@ -50,7 +50,11 @@ export const today = {
 		'settings.language': 'Language',
 		'settings.midi': 'MIDI',
 		'settings.aria.sections': 'Settings sections',
-		'settings.section.level': 'Level'
+		'settings.section.level': 'Level',
+		'settings.pace': 'Answer pace',
+		'settings.pace.flow': 'Flow',
+		'settings.pace.step': 'Step',
+		'settings.pace.hint': 'Flow grades a chord once its notes are down and moves on by itself. Step keeps Check and Next.'
 	},
 	fr: {
 		'today.onStand': 'Sur le pupitre',
@@ -93,6 +97,10 @@ export const today = {
 		'settings.language': 'Langue',
 		'settings.midi': 'MIDI',
 		'settings.aria.sections': 'Sections des réglages',
-		'settings.section.level': 'Niveau'
+		'settings.section.level': 'Niveau',
+		'settings.pace': 'Rythme des réponses',
+		'settings.pace.flow': 'Fluide',
+		'settings.pace.step': 'Pas à pas',
+		'settings.pace.hint': 'Fluide valide un accord dès que ses notes sont posées et passe à la suite seul. Pas à pas garde Vérifier et Suivant.'
 	}
 } satisfies LocaleDict;

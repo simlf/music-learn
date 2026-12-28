@@ -939,18 +939,22 @@
 	}
 
 	/** Grades + advances a carded (name-it/play-it/ear-it/interval/degree) item: FSRS commit via deck.recordGrade (PRAC-03/REG-01/T-27-04-01). */
-	async function completeCarded(correct: boolean): Promise<void> {
+	async function completeCarded(correct: boolean, hinted = false): Promise<void> {
 		const item = currentItem;
 		if (item === undefined || !isHostGraded(item)) {
 			return;
 		}
 		await gradeGuard.run(async () => {
 			const phraseQuestion = isPhraseItem(item);
-			const rating = phraseQuestion
+			const ungated = phraseQuestion
 				? phraseRating({ correct, missedBefore: missedPhraseIds.has(item.id) })
 				: correct
 					? Rating.Good
 					: Rating.Again;
+			// A right answer after Show me or the hint ladder's keyboard or spelling rung is
+			// Hard, never Good: only Good counts toward a chord's mastery days, so its tune
+			// bar stays pencil.
+			const rating = correct && hinted && ungated === Rating.Good ? Rating.Hard : ungated;
 			if (phraseQuestion && !correct) missedPhraseIds.add(item.id);
 			const durationMs = elapsedSinceQuestionStart(questionShownAt);
 			// CR-01: capture the CardRecord recordGrade actually persisted and
@@ -1282,7 +1286,7 @@
 				<PracticeChordDrill
 					symbol={currentItem.symbol ?? ''}
 					mode="see-play"
-					onComplete={(correct) => completeCarded(correct)}
+					onComplete={(correct, hinted) => completeCarded(correct, hinted)}
 				/>
 			{:else if currentItem.family === 'ear-it'}
 				<PracticeChordDrill

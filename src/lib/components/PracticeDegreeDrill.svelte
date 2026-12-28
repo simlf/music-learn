@@ -15,6 +15,7 @@
 	import PianoKeyboard from './PianoKeyboard.svelte';
 	import ScaleDegreeStrip from './ScaleDegreeStrip.svelte';
 	import Button from './Button.svelte';
+	import { getPace, scheduleFlowAdvance } from '$lib/practice/pace';
 	import { t } from '$lib/i18n/locale.svelte';
 	import type { SpelledNote } from '$lib/theory/types';
 
@@ -26,7 +27,7 @@
 	 *
 	 * Mirrors PracticeIntervalDrill's shape deliberately, since it is the other
 	 * two-direction family on this hub: one question, one graded answer, a
-	 * reveal, an opt-in hint rung, and a single Next. Nothing here computes
+	 * reveal, an opt-in hint rung, and a single Next (or Flow's own advance). Nothing here computes
 	 * theory: generation and both graders live in the pure
 	 * practice/degreeQuestion.ts (chroma-based, never letter-string equality).
 	 *
@@ -58,7 +59,7 @@
 		tonic: string;
 		/** The degree under test, 1..7, from the queue item's fact. */
 		degree: number;
-		/** Fired exactly once, at the user's Next tap after the reveal. */
+		/** Fired exactly once: at the user's Next tap after the reveal, or in Flow pace by itself after a right answer. */
 		onComplete: (correct: boolean) => void;
 	}
 
@@ -141,6 +142,14 @@
 		pickedDegree = pick;
 		reveal(gradeDegreePick(question, pick));
 	}
+
+	/** Flow pace, read once at mount: a right answer moves on by itself. */
+	const flow = untrack(() => getPace() === 'flow');
+
+	$effect(() => {
+		if (!flow || !answered || !correct) return;
+		return scheduleFlowAdvance(handleNext);
+	});
 
 	function handleNext(): void {
 		onComplete(correct);
@@ -309,7 +318,7 @@
 		</div>
 	{/if}
 
-	{#if answerable && answered}
+	{#if answerable && answered && !(flow && correct)}
 		<div class="mt-4">
 			<Button type="button" variant="primary" onclick={handleNext}>
 				{t('drills.button.next')}
