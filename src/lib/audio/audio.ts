@@ -31,6 +31,10 @@ import { BEATS_PER_BAR, nextBarIndex, secondsPerBeat } from './loopTiming';
  *   timer-driven loop drifts audibly within a few bars. At most one loop runs
  *   at a time, and turning sound off kills it. This engine schedules pitches
  *   and nothing else: it knows no chords, no progressions, and no theory.
+ * - Band (startBand / stopBand): a rhythm section for a pass of bars, on the
+ *   same Transport as the comping loop (each stops the other). Like the loop it
+ *   knows no theory: parts and cues arrive scheduled. A second start or any
+ *   stopBand cancels the first, even one still loading; sound off stops it.
  * - Chord-with-note demo (playNotesOverChord / stopChordDemo): a held chord
  *   with one note sounding over it, optionally twice in a row for an A/B. Same
  *   instrument as everything else; what it adds is cancellation, since a demo
@@ -192,8 +196,8 @@ export function isAppAudioActive(): boolean {
 
 /**
  * Subscribes to this engine being about to sound: every play path goes
- * through `ensureAudioReady` or `startCompLoop`, and both call `listener`
- * synchronously before anything is attacked. The seam the second engine's
+ * through `ensureAudioReady`, `startCompLoop` or `startBand`, and each calls
+ * `listener` synchronously before anything is attacked. The seam the second engine's
  * surfaces (`$lib/audio/strudel`) use to stop their own pattern first, so
  * the two engines never sound at once. Returns an unsubscribe function.
  */
@@ -1011,6 +1015,12 @@ export interface BandPart {
 export interface BandCue<T> {
 	beat: number;
 	tag: T;
+	/**
+	 * Fire from the Transport's own clock instead of Tone's Draw. Draw drops
+	 * any callback more than 0.25 s late (a hidden tab, a sleeping screen), so
+	 * a cue the screen cannot miss (a sit-in's scoring window) is exact.
+	 */
+	exact?: boolean;
 }
 
 export interface BandPlay<T> {
@@ -1231,23 +1241,32 @@ export async function startBand<T>(play: BandPlay<T>): Promise<BandHandle | null
 				}, part.beat * spb)
 			);
 		}
+		// Draw only drives what may be skipped when the page is hidden (the lit
+		// bar, the count). Exact cues and the end come from a timer started by
+		// the Transport callback, which keeps running and so always arrives.
+		const atAudioTime = (time: number, fire: () => void) => {
+			const delayMs = Math.max(0, (time - (t.getContext().currentTime ?? 0)) * 1000);
+			band.timers.push(setTimeout(fire, delayMs));
+		};
 		for (const cue of play.cues ?? []) {
 			band.transportIds.push(
 				transport.schedule((time) => {
-					t.getDraw().schedule(() => {
+					const fire = () => {
 						if (bandToken === token) play.onCue?.(cue.tag);
-					}, time);
+					};
+					if (cue.exact) atAudioTime(time, fire);
+					else t.getDraw().schedule(fire, time);
 				}, cue.beat * spb)
 			);
 		}
 		// The last parts ring out before the pass is called over.
 		band.transportIds.push(
 			transport.schedule((time) => {
-				t.getDraw().schedule(() => {
+				atAudioTime(time, () => {
 					if (bandToken !== token) return;
 					teardownActiveBand();
 					play.onEnd?.(true);
-				}, time);
+				});
 			}, play.totalBeats * spb + 0.25)
 		);
 

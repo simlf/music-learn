@@ -5,11 +5,9 @@
 	import ChordGlyph from '$lib/components/ChordGlyph.svelte';
 	import PianoKeyboard from '$lib/components/PianoKeyboard.svelte';
 	import TuneChart from '$lib/components/TuneChart.svelte';
-	import type { BandHandle } from '$lib/audio/audio';
 	import { matchChord } from '$lib/drills/matchChord';
-	import { songSchedule, startPass, tuneTempo, type PassTag } from '$lib/practice/bandPass';
+	import { songSchedule, startPass, stopPass, tuneTempo, type PassTag } from '$lib/practice/bandPass';
 	import { inkForBars, type BarInk } from '$lib/practice/ink';
-	import { joinSetFromDeck } from '$lib/practice/joinSet';
 	import { standSong } from '$lib/practice/phraseState';
 	import {
 		TEMPO_MARKS,
@@ -24,7 +22,7 @@
 		type TempoMarkId
 	} from '$lib/practice/sitIn';
 	import { earnTempoMark, nextMarkToPlayFor } from '$lib/practice/songSet';
-	import { songBars, type Bar } from '$lib/practice/songBars';
+	import { BARS_PER_ROW, songBars, type Bar } from '$lib/practice/songBars';
 	import { listSongs, type Song } from '$lib/practice/songs';
 	import { getAllCards, type CardRecord } from '$lib/srs/deck';
 	import { spellChord } from '$lib/theory/chord';
@@ -58,12 +56,13 @@
 	let windows: SitInWindow[] = [];
 	let run = $state<SitInRun>(startSitIn(0));
 	let countNumber = $state<number | null>(null);
+	// False from Start until the band's first cue: Tone and the samples may still be loading.
+	let heard = $state(false);
 	let litBar = $state<number | null>(null);
 	let current = $state<SitInWindow | null>(null);
 	let upcoming = $state<SitInWindow | null>(null);
 	let down = $state(false);
 	let selected = $state<Set<string>>(new Set());
-	let handle: BandHandle | null = null;
 	let result = $state<{ inTime: number; asked: number; earned: boolean; wholeTune: boolean; laidOut: number } | null>(null);
 
 	function lastInkBar(states: readonly BarInk[]): number {
@@ -109,6 +108,7 @@
 	}
 
 	function onTag(tag: PassTag): void {
+		heard = true;
 		if (tag.kind === 'count') {
 			countNumber = tag.n;
 			return;
@@ -131,7 +131,6 @@
 	}
 
 	function finish(finished: boolean): void {
-		handle = null;
 		litBar = null;
 		countNumber = null;
 		current = null;
@@ -144,7 +143,6 @@
 		const laidOut = ink.slice(from, to).filter((state) => state !== 'ink').length;
 		result = { inTime: run.inTime, asked: run.asked, earned, wholeTune, laidOut };
 		view = 'result';
-		void joinSetFromDeck();
 	}
 
 	async function start(): Promise<void> {
@@ -159,9 +157,10 @@
 		selected = new Set();
 		countNumber = null;
 		litBar = null;
+		heard = false;
 		result = null;
 		view = 'playing';
-		handle = await startPass({
+		await startPass({
 			schedule,
 			bpm: tempoMark(mark).bpm,
 			extraCues: sitInCues(windows).map((cue) => ({
@@ -174,8 +173,7 @@
 	}
 
 	function stop(): void {
-		handle?.stop();
-		handle = null;
+		stopPass();
 		litBar = null;
 		countNumber = null;
 		current = null;
@@ -204,11 +202,14 @@
 	onMount(() => {
 		void load();
 	});
-	onDestroy(() => handle?.stop());
+	onDestroy(stopPass);
 
 	const currentChord = $derived(current === null ? null : spellChord(current.symbol));
 	const rangeBars = $derived(bars.slice(from, to));
 	const rangeInk = $derived(ink.slice(from, to));
+	// While playing, the chart shows only the row being played and the one after, so the keys stay in reach.
+	const viewStart = $derived(Math.floor(Math.max(0, (litBar ?? from) - from) / BARS_PER_ROW) * BARS_PER_ROW);
+	const viewEnd = $derived(viewStart + 2 * BARS_PER_ROW);
 	const pageTune = $derived(song === null ? undefined : tuneColour(song.presetId ?? song.id));
 	const resultMark = $derived(t(TEMPO_MARK_KEY[mark]));
 </script>
@@ -274,8 +275,10 @@
 				{/if}
 			{:else if view === 'playing'}
 				<div class="stage mt-4" data-testid="sit-in-stage">
-					{#if countNumber !== null}
-						<p class="font-display count" data-testid="sit-in-count">{countNumber}</p>
+					{#if !heard || countNumber !== null}
+						{#if countNumber !== null}
+							<p class="font-display count" data-testid="sit-in-count">{countNumber}</p>
+						{/if}
 						<p class="text-body text-muted">{t('sitin.counting')}</p>
 					{:else if currentChord !== null && current !== null}
 						<div data-testid="sit-in-chord" data-symbol={current.symbol}>
@@ -284,6 +287,11 @@
 						<p class="text-body text-muted" data-testid="sit-in-state">
 							{down ? t('sitin.down') : t('sitin.play')}
 						</p>
+						{#if upcoming !== null}
+							<p class="text-body text-muted" data-testid="sit-in-next">
+								{t('sitin.next').replace('{SYMBOL}', upcoming.symbol)}
+							</p>
+						{/if}
 					{:else}
 						<p class="text-body" data-testid="sit-in-layout">{t('sitin.layOut')}</p>
 						{#if upcoming !== null}
@@ -294,7 +302,13 @@
 					{/if}
 				</div>
 				<div class="mt-4">
-					<TuneChart bars={rangeBars} ink={rangeInk} sections={song.sections ?? []} offset={from} lit={litBar} />
+					<TuneChart
+						bars={rangeBars.slice(viewStart, viewEnd)}
+						ink={rangeInk.slice(viewStart, viewEnd)}
+						sections={song.sections ?? []}
+						offset={from + viewStart}
+						lit={litBar}
+					/>
 				</div>
 				<div class="mt-4">
 					<PianoKeyboard notes={[]} interactive {selected} onToggle={toggleKey} />

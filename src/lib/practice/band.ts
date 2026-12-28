@@ -70,9 +70,6 @@ export function bandFeel(feel: Feel | undefined): BandFeel {
 	return feel === 'bossa' ? 'bossa' : 'swing';
 }
 
-/** The tempo a tune with no tempo of its own plays at: medium swing. */
-export const DEFAULT_TUNE_BPM = 108;
-
 export interface BandOptions {
 	/** The whole tune's bars: the bass approaches the root of the bar after the range. */
 	tune: readonly Bar[];

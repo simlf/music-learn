@@ -37,7 +37,7 @@ const mockTone = vi.hoisted(() => {
 	};
 	return {
 		start: vi.fn(async () => {}),
-		context: { lookAhead: 0.1 },
+		context: { lookAhead: 0.1, currentTime: 0 },
 		transport,
 		draw,
 		drums: [] as Fake[],
@@ -177,7 +177,7 @@ describe('the band with sound on', () => {
 		expect(struck).toHaveLength(2);
 	});
 
-	it('fires a cue as its beat sounds, through Draw, and ends after the last bar rings out', async () => {
+	it('fires a cue through Draw as its beat sounds, and ends from the Transport after the last bar rings out', async () => {
 		const seen: string[] = [];
 		const ended: boolean[] = [];
 		await start({
@@ -188,10 +188,38 @@ describe('the band with sound on', () => {
 			onCue: (tag: string) => seen.push(tag),
 			onEnd: (finished) => ended.push(finished)
 		});
-		for (const entry of mockTone.transport.scheduled) entry.callback(10);
+		vi.useFakeTimers();
+		for (const entry of mockTone.transport.scheduled) entry.callback(4.25);
 		expect(seen).toEqual([]);
 		for (const queued of mockTone.draw.queued) queued.callback();
 		expect(seen).toEqual(['bar-1']);
+		// The end is 4.25 s of audio time away: not a Draw callback.
+		expect(ended).toEqual([]);
+		vi.advanceTimersByTime(4250);
+		expect(ended).toEqual([true]);
+		expect(bandRunning()).toBe(false);
+	});
+
+	it('still ends and fires exact cues when Draw drops every callback (a hidden page)', async () => {
+		const seen: string[] = [];
+		const ended: boolean[] = [];
+		await start({
+			parts: PARTS,
+			totalBeats: 8,
+			bpm: 120,
+			cues: [
+				{ beat: 2, tag: 'open', exact: true },
+				{ beat: 4, tag: 'bar' }
+			],
+			onCue: (tag: string) => seen.push(tag),
+			onEnd: (finished) => ended.push(finished)
+		});
+		vi.useFakeTimers();
+		// Draw never runs a callback; the Transport callbacks still arrive at their audio times.
+		for (const entry of mockTone.transport.scheduled) entry.callback(entry.time);
+		vi.advanceTimersByTime(1000);
+		expect(seen).toEqual(['open']);
+		vi.advanceTimersByTime(3250);
 		expect(ended).toEqual([true]);
 		expect(bandRunning()).toBe(false);
 	});
@@ -238,6 +266,16 @@ describe('a second start', () => {
 });
 
 describe('stopping', () => {
+	it('stopBand while the samples still load cancels that start: nothing is scheduled', async () => {
+		const pending = startBand({ parts: PARTS, totalBeats: 8, bpm: 120 });
+		await flush();
+		stopBand();
+		for (const sampler of mockTone.samplers) sampler.options.onload();
+		expect(await pending).toBeNull();
+		expect(mockTone.transport.scheduled).toHaveLength(0);
+		expect(bandRunning()).toBe(false);
+	});
+
 	it('is idempotent on the handle and does not call onEnd for the caller that stopped it', async () => {
 		const ended: boolean[] = [];
 		const handle = await start({

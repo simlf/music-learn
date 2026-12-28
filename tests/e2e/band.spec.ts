@@ -14,7 +14,9 @@ import { PHRASE_KEYS, playRoundToEnd } from './helpers';
  * Sound is on for the round-end pass, so the real engine (Tone, the Transport,
  * the sampled piano) runs in the browser; the test hears nothing and asserts
  * only that it raised no page error and that the cues and the ink came in order.
- * The sit-in runs with sound off, which is the silent clock's own journey.
+ * The sit-in follows by a client-side link, so it runs on the same engine
+ * with sound still on; the silent clock has its own journey below, which
+ * turns sound off before the page loads (audio.ts reads the flag once).
  */
 
 const CM7_KEYS = ['C', 'D♯', 'G', 'A♯'];
@@ -28,11 +30,7 @@ async function playKeys(page: Page, notes: string[]): Promise<void> {
 	}
 }
 
-test('plays a round to the band and sits in on the phrase', async ({ page }, testInfo) => {
-	test.setTimeout(150_000);
-	const errors: string[] = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-
+async function playRoundToBand(page: Page): Promise<void> {
 	await page.setViewportSize(PHONE);
 	await skipPlacement(page);
 	await exhaustIntroBudget(page);
@@ -49,6 +47,14 @@ test('plays a round to the band and sits in on the phrase', async ({ page }, tes
 	await page.reload();
 	await page.getByTestId('today-play').click();
 	await playRoundToEnd(page);
+}
+
+test('plays a round to the band and sits in on the phrase', async ({ page }, testInfo) => {
+	test.setTimeout(150_000);
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+
+	await playRoundToBand(page);
 
 	// The band counts in, and the chart starts as it stood.
 	const chart = page.getByTestId('practice-end-chart');
@@ -68,8 +74,7 @@ test('plays a round to the band and sits in on the phrase', async ({ page }, tes
 	await expect(chart.locator('[data-bar="2"]')).toHaveAttribute('data-ink', 'pencil');
 	await page.screenshot({ path: testInfo.outputPath('band-done.png'), fullPage: true });
 
-	// Sit in on the phrase with sound off, at Up.
-	await page.evaluate(() => localStorage.setItem('music-learn:sound', 'false'));
+	// Sit in on the phrase, at Up.
 	await page.getByTestId('practice-end-sit-in').click();
 	await expect(page.getByTestId('sit-in-range')).toHaveText('Bars 1 to 4');
 	await page.getByTestId('sit-in-tempo-up').click();
@@ -98,5 +103,28 @@ test('plays a round to the band and sits in on the phrase', async ({ page }, tes
 
 	await page.getByTestId('sit-in-finish').click();
 	await expect(page).toHaveURL(/\/$/);
+	expect(errors).toEqual([]);
+});
+
+test('with sound off the bars still go into ink in time, and Done stops the pass', async ({
+	page
+}) => {
+	test.setTimeout(150_000);
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	// audio.ts reads the sound flag once, so it is set before any page loads.
+	await page.addInitScript(() => localStorage.setItem('music-learn:sound', 'false'));
+
+	await playRoundToBand(page);
+	const chart = page.getByTestId('practice-end-chart');
+	await expect(page.getByTestId('practice-end-band')).toContainText(/The band counts in/);
+	await expect(chart.locator('[data-bar="0"]')).toHaveAttribute('data-ink', 'pencil');
+	await expect(chart.locator('[data-bar="0"]')).toHaveAttribute('data-ink', 'ink', { timeout: 15_000 });
+
+	// Done mid-pass leaves for Today and the band does not carry on over it.
+	await expect(page.getByTestId('practice-end-chart-line')).toHaveCount(0);
+	await page.getByTestId('practice-end-done').click();
+	await expect(page).toHaveURL(/\/$/);
+	await page.waitForTimeout(500);
 	expect(errors).toEqual([]);
 });

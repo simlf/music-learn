@@ -64,7 +64,8 @@ vi.mock('$lib/audio/audio', () => ({
 	soundEnabled: () => true,
 	studyModeEnabled: () => false,
 	playArpeggio: () => {},
-	startBand: (play: BandPlay<PassTag>) => startBandMock(play)
+	startBand: (play: BandPlay<PassTag>) => startBandMock(play),
+	stopBand: () => stopMock()
 }));
 
 const NOW = new Date('2026-09-05T12:00:00Z');

@@ -63,7 +63,7 @@
 	import { inkForBars, type BarInk } from '$lib/practice/ink';
 	import type { BandHandle } from '$lib/audio/audio';
 	import type { BandSchedule } from '$lib/practice/band';
-	import { songSchedule, startPass, tuneTempo, type PassTag } from '$lib/practice/bandPass';
+	import { songSchedule, startPass, stopPass, tuneTempo, type PassTag } from '$lib/practice/bandPass';
 	import { joinSetFromDeck } from '$lib/practice/joinSet';
 	import { prefersReducedMotion } from '$lib/ui/motion';
 	import { songBars, type Bar } from '$lib/practice/songBars';
@@ -930,7 +930,7 @@
 		try {
 			const schedule = songSchedule(song, cards, start, end);
 			passSchedule = schedule;
-			passHandle?.stop();
+			stopPass();
 			passHandle = await startPass({
 				schedule,
 				bpm: tuneTempo(song),
@@ -968,7 +968,7 @@
 	}
 
 	function stopEndPass(): void {
-		passHandle?.stop();
+		stopPass();
 		passHandle = null;
 		bandLine = '';
 		litBar = null;
@@ -977,10 +977,12 @@
 		shownInked = endInked;
 	}
 
-	onDestroy(() => passHandle?.stop());
+	onDestroy(stopPass);
 
 	$effect(() => {
-		if (pageState !== 'complete' && passHandle !== null) stopEndPass();
+		if (pageState === 'complete') return;
+		if (passing || passHandle !== null) stopEndPass();
+		else stopPass();
 	});
 
 	const shownInkCount = $derived(shownInk.filter((state) => state === 'ink').length);

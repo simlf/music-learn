@@ -1,4 +1,4 @@
-import { startBand, type BandHandle } from '$lib/audio/audio';
+import { startBand, stopBand, type BandHandle } from '$lib/audio/audio';
 import type { CardRecord } from '$lib/srs/deck';
 import { bandCues, bandFeel, bandSchedule, type BandCueTag, type BandSchedule } from './band';
 import { inkForChords } from './ink';
@@ -52,8 +52,23 @@ export function startPass(options: {
 		parts: schedule.events,
 		totalBeats: schedule.totalBeats,
 		bpm: options.bpm,
-		cues: [...bandCues(schedule), ...(options.extraCues ?? [])],
+		cues: [
+			...bandCues(schedule),
+			...(options.extraCues ?? []).map((cue) => ({ ...cue, exact: true }))
+		],
 		onCue: options.onTag,
 		onEnd: options.onEnd
 	});
+}
+
+/**
+ * Stops the pass, including one still waiting on Tone and the samples, which
+ * has no handle yet: stopBand bumps the generation, so that start never plays.
+ */
+export function stopPass(): void {
+	try {
+		stopBand();
+	} catch {
+		// No engine, nothing playing.
+	}
 }

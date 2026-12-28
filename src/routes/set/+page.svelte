@@ -2,8 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import Button from '$lib/components/Button.svelte';
 	import TuneChart from '$lib/components/TuneChart.svelte';
-	import type { BandHandle } from '$lib/audio/audio';
-	import { songSchedule, startPass, type PassTag } from '$lib/practice/bandPass';
+	import { songSchedule, startPass, stopPass, type PassTag } from '$lib/practice/bandPass';
 	import { inkForBars } from '$lib/practice/ink';
 	import { TEMPO_MARKS } from '$lib/practice/sitIn';
 	import { SET_SLOTS, marksFor, readSet } from '$lib/practice/songSet';
@@ -28,7 +27,6 @@
 	let index = $state(0);
 	let litBar = $state<number | null>(null);
 	let countNumber = $state<number | null>(null);
-	let handle: BandHandle | null = null;
 	let alive = true;
 
 	onMount(async () => {
@@ -57,7 +55,7 @@
 		countNumber = null;
 		view = 'playing';
 		const schedule = songSchedule(song, cards, 0, songBars(song).length);
-		handle = await startPass({
+		await startPass({
 			schedule,
 			bpm: tempoOf(song),
 			onTag: (tag: PassTag) => {
@@ -68,7 +66,6 @@
 				}
 			},
 			onEnd: (finished) => {
-				handle = null;
 				litBar = null;
 				if (!finished || !alive) {
 					if (view === 'playing') view = 'ready';
@@ -81,8 +78,7 @@
 	}
 
 	function stop(): void {
-		handle?.stop();
-		handle = null;
+		stopPass();
 		litBar = null;
 		countNumber = null;
 		view = 'ready';
@@ -90,7 +86,7 @@
 
 	onDestroy(() => {
 		alive = false;
-		handle?.stop();
+		stopPass();
 	});
 
 	const song = $derived(tunes[index]);
@@ -129,8 +125,10 @@
 			<p class="font-display tune-title mt-2" data-testid="set-now">{song.name}</p>
 			<p class="text-body text-muted" data-testid="set-progress">
 				{t('set.position').replace('{N}', String(index + 1)).replace('{M}', String(tunes.length))}
-				{#if countNumber !== null}· {countNumber}{/if}
 			</p>
+			{#if countNumber !== null}
+				<p class="font-display count mt-1" data-testid="set-count">{countNumber}</p>
+			{/if}
 			<div class="mt-4">
 				<TuneChart {bars} {ink} sections={song.sections ?? []} lit={litBar} />
 			</div>
@@ -142,6 +140,11 @@
 </main>
 
 <style>
+	.count {
+		font-size: 2.5rem;
+		line-height: 1;
+	}
+
 	.tune-title {
 		font-size: 2.5rem;
 		line-height: 1;
