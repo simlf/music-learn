@@ -29,14 +29,14 @@
 	<div class="song-hook" data-testid="song-hook">
 		<button
 			type="button"
-			class="song-hook__toggle text-label font-mono uppercase"
+			class="song-hook__toggle text-label"
 			aria-pressed={revealed}
 			onclick={toggle}
 		>
 			{revealed ? t('songs.hook.hideTune') : t('songs.hook.soundsLike')}
 		</button>
 		{#if revealed}
-			<p class="song-hook__tune text-label font-mono" data-testid="song-hook-tune">
+			<p class="song-hook__tune text-label" data-testid="song-hook-tune">
 				{short} · {tune}
 			</p>
 		{/if}
@@ -50,7 +50,7 @@
 
 	.song-hook__toggle {
 		background-color: transparent;
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		color: var(--color-ink);
 		cursor: pointer;
 		padding: var(--spacing-xs) var(--spacing-sm);

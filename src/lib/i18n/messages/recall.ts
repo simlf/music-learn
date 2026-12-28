@@ -23,29 +23,29 @@ export const recall = {
 		'recall.grade.easy': 'Easy',
 
 		// Mode-signal chip (locked FR strings, 20-UI-SPEC "Mode-signal chip").
-		'recall.mode.formula': 'SYMBOL → FORMULA',
-		'recall.mode.formula-build': 'FORMULA → BUILD',
-		'recall.mode.see-play': 'SYMBOL → PLAY',
-		'recall.mode.hear-name': 'SOUND → NAME',
+		'recall.mode.formula': 'Symbol → formula',
+		'recall.mode.formula-build': 'Formula → build',
+		'recall.mode.see-play': 'Symbol → play',
+		'recall.mode.hear-name': 'Sound → name',
 
 		// Loading/register copy.
-		'recall.state.loading': "COUNTING TODAY'S CARDS...",
-		'recall.register.left-today': 'LEFT TODAY',
-		'recall.register.reviewed-today': 'REVIEWED TODAY',
+		'recall.state.loading': "Counting today's cards...",
+		'recall.register.left-today': 'left today',
+		'recall.register.reviewed-today': 'reviewed today',
 
 		// Empty/error/complete/unrenderable states.
 		'recall.empty.no-deck.heading': 'Nothing to recall yet.',
 		'recall.empty.no-deck.body':
-			'Play a few Drills first. Recall cards show up here as you meet new chords, intervals, and scale degrees.',
+			'Play a few drills first. Cards show up here as you meet new chords, intervals and scale degrees.',
 		'recall.empty.none-due.heading': 'Nothing due today.',
 		'recall.empty.none-due.body':
-			'Every card\'s tucked in for later. Come back tomorrow, or warm up with free practice.',
+			'Come back tomorrow, or practice freely.',
 		'recall.empty.filtered.heading': 'No song chords due today.',
 		'recall.empty.filtered.singular': 'other card is waiting. Turn the filter off to see them.',
 		'recall.empty.filtered.plural': 'other cards are waiting. Turn the filter off to see them.',
 		'recall.error.body':
-			"Couldn't open the practice ledger. Reload the page, mon ami. If it keeps happening, your browser's storage might be full or blocked.",
-		'recall.complete.heading': "Voila. That's today's stack.",
+			"Couldn't open your cards. Reload the page. If it keeps happening, your browser storage may be full or blocked.",
+		'recall.complete.heading': "Today's cards are done.",
 		'recall.unrenderable.message': "Couldn't show this card.",
 
 		// CTAs.
@@ -97,12 +97,12 @@ export const recall = {
 		'recall.legend.extra-note': 'Your extra note',
 
 		// Correct/wrong feedback variant pools.
-		'recall.feedback.correct.0': 'Nailed it.',
-		'recall.feedback.correct.1': 'Et voilà.',
-		'recall.feedback.correct.2': 'Bang on.',
-		'recall.feedback.correct.3': 'Spot on, mon ami.',
+		'recall.feedback.correct.0': 'Right.',
+		'recall.feedback.correct.1': 'Correct.',
+		'recall.feedback.correct.2': 'Yes.',
+		'recall.feedback.correct.3': "That's it.",
 		'recall.feedback.wrong.0': 'Not quite.',
-		'recall.feedback.wrong.1': 'Close, but no cigar.',
+		'recall.feedback.wrong.1': 'Not that one.',
 		'recall.feedback.wrong.2': 'Not this time.',
 
 		// Mode B (hear-name) accessible-name prefix.
@@ -127,7 +127,7 @@ export const recall = {
 
 		// Recall page (title, subtitle, Review/Map toggle, pool filter note).
 		'recall.page.title': 'Recall',
-		'recall.page.subtitle': "The stack that's earning its keep. Every fact, every way you've met it.",
+		'recall.page.subtitle': 'Review your cards, or see what you know.',
 		'recall.page.aria.mode-toggle': 'Recall mode',
 		'recall.page.mode.review': 'Review',
 		'recall.page.mode.map': 'Map',
@@ -147,27 +147,27 @@ export const recall = {
 		'recall.grade.good': 'Correct',
 		'recall.grade.easy': 'Facile',
 
-		'recall.mode.formula': 'SYMBOLE → FORMULE',
-		'recall.mode.formula-build': 'FORMULE → CONSTRUIRE',
-		'recall.mode.see-play': 'SYMBOLE → JOUER',
-		'recall.mode.hear-name': 'SON → NOMMER',
+		'recall.mode.formula': 'Symbole → formule',
+		'recall.mode.formula-build': 'Formule → construire',
+		'recall.mode.see-play': 'Symbole → jouer',
+		'recall.mode.hear-name': 'Son → nommer',
 
-		'recall.state.loading': 'COMPTAGE DES CARTES DU JOUR...',
-		'recall.register.left-today': "RESTANTES AUJOURD'HUI",
-		'recall.register.reviewed-today': "REVUES AUJOURD'HUI",
+		'recall.state.loading': 'Comptage des cartes du jour...',
+		'recall.register.left-today': "restantes aujourd'hui",
+		'recall.register.reviewed-today': "revues aujourd'hui",
 
 		'recall.empty.no-deck.heading': 'Rien à réviser pour le moment.',
 		'recall.empty.no-deck.body':
-			"Fais d'abord quelques exercices. Les cartes de révision apparaissent ici à mesure que tu rencontres de nouveaux accords, intervalles et degrés de gamme.",
+			"Fais d'abord quelques exercices. Les cartes apparaissent ici au fil des nouveaux accords, intervalles et degrés.",
 		'recall.empty.none-due.heading': "Rien à revoir aujourd'hui.",
 		'recall.empty.none-due.body':
-			"Chaque carte est bordée pour plus tard. Reviens demain, ou échauffe-toi en pratique libre.",
+			'Reviens demain, ou pratique librement.',
 		'recall.empty.filtered.heading': "Aucun accord de morceau à revoir aujourd'hui.",
 		'recall.empty.filtered.singular': 'autre carte attend. Désactive le filtre pour la voir.',
 		'recall.empty.filtered.plural': 'autres cartes attendent. Désactive le filtre pour les voir.',
 		'recall.error.body':
-			"Impossible d'ouvrir le registre de pratique. Recharge la page, mon ami. Si ça continue, le stockage de ton navigateur est peut-être plein ou bloqué.",
-		'recall.complete.heading': "Voila. C'est la pile du jour.",
+			"Impossible d'ouvrir tes cartes. Recharge la page. Si ça continue, le stockage du navigateur est peut-être plein ou bloqué.",
+		'recall.complete.heading': 'Les cartes du jour sont faites.',
 		'recall.unrenderable.message': 'Impossible d\'afficher cette carte.',
 
 		'recall.cta.practice-now': 'Pratiquer maintenant',
@@ -210,12 +210,12 @@ export const recall = {
 		'recall.legend.chord': "L'accord",
 		'recall.legend.extra-note': 'Ta note en trop',
 
-		'recall.feedback.correct.0': 'Dans le mille.',
-		'recall.feedback.correct.1': 'Et voilà.',
-		'recall.feedback.correct.2': 'En plein dans le mille.',
-		'recall.feedback.correct.3': 'Exactement, mon ami.',
+		'recall.feedback.correct.0': 'Juste.',
+		'recall.feedback.correct.1': 'Correct.',
+		'recall.feedback.correct.2': 'Oui.',
+		'recall.feedback.correct.3': "C'est ça.",
 		'recall.feedback.wrong.0': 'Pas tout à fait.',
-		'recall.feedback.wrong.1': 'Presque, mais pas cette fois.',
+		'recall.feedback.wrong.1': "Ce n'est pas ça.",
 		'recall.feedback.wrong.2': 'Pas cette fois.',
 
 		'recall.aria.answer-prefix': 'Réponse :',
@@ -235,7 +235,7 @@ export const recall = {
 		'recall.map.aria.kind-filter': 'Filtre par type de fait',
 
 		'recall.page.title': 'Révision',
-		'recall.page.subtitle': 'La pile qui fait ses preuves. Chaque fait, sous toutes ses formes.',
+		'recall.page.subtitle': 'Révise tes cartes, ou regarde ce que tu connais.',
 		'recall.page.aria.mode-toggle': 'Mode de révision',
 		'recall.page.mode.review': 'Réviser',
 		'recall.page.mode.map': 'Carte',

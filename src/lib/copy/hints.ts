@@ -1,30 +1,28 @@
 import { currentLocale } from '$lib/i18n/locale.svelte';
 
 /**
- * Rotating error-hint copy for unrecognized chord symbols (D-08). Warm, witty
- * print-shop-owner voice (D-01/D-02/D-03): the shop admits it's stumped with
- * charm, never a rebuke. Uppercase mono register for the status bar, occasional
- * French winks (D-04), no em dashes anywhere (D-05).
+ * Rotating error-hint copy for unrecognized chord symbols (D-08): short, plain
+ * sentences that never rebuke, no em dashes anywhere (D-05).
  */
 export const errorHints: string[] = [
-	"HMM. THAT ONE'S NOT IN THE CATALOG. TRY Cm7 OR F♯ø7.",
-	"THE SHOP IS STUMPED. GIVE US Cm7, C-7, OR B♭maj7 INSTEAD.",
-	"NOT IN STOCK, MON AMI. TRY Cm7, G7, OR F♯ø7.",
-	'THAT SYMBOL DID NOT PRINT. HOW ABOUT Fmaj7 OR Cm7?',
-	"WE DO NOT CARRY THAT ONE YET. TRY Cm7, C-7, OR G7."
+	'No chord by that name. Try Cm7 or F♯ø7.',
+	'Not recognised. Try Cm7, C-7 or B♭maj7.',
+	'Unknown symbol. Try Cm7, G7 or F♯ø7.',
+	'No match. Try Fmaj7 or Cm7.',
+	'That chord is not listed. Try Cm7, C-7 or G7.'
 ];
 
 /**
- * French variant pool (I18N-02), same print-shop-clerk voice, same rotation
- * length, and the same embedded chord-symbol examples kept verbatim (chord
- * symbols never route through translation).
+ * French variant pool (I18N-02), same rotation length, and the same embedded
+ * chord-symbol examples kept verbatim (chord symbols never route through
+ * translation).
  */
 export const errorHintsFr: string[] = [
-	"HMM. CELUI-LÀ N'EST PAS AU CATALOGUE. ESSAYEZ Cm7 OU F♯ø7.",
-	"LA BOUTIQUE SÈCHE. DONNEZ-NOUS Cm7, C-7 OU B♭maj7 À LA PLACE.",
-	'PAS EN STOCK, MON AMI. ESSAYEZ Cm7, G7 OU F♯ø7.',
-	"CE SYMBOLE N'A PAS IMPRIMÉ. ET Fmaj7 OU Cm7 ?",
-	'ON NE FAIT PAS ENCORE CELUI-LÀ. ESSAYEZ Cm7, C-7 OU G7.'
+	'Aucun accord de ce nom. Essaie Cm7 ou F♯ø7.',
+	'Non reconnu. Essaie Cm7, C-7 ou B♭maj7.',
+	'Symbole inconnu. Essaie Cm7, G7 ou F♯ø7.',
+	'Pas de résultat. Essaie Fmaj7 ou Cm7.',
+	"Cet accord n'est pas répertorié. Essaie Cm7, C-7 ou G7."
 ];
 
 let lastIndex = -1;
@@ -66,25 +64,24 @@ export function pickHint(): string {
 
 /**
  * Rotating "did you mean" suggestion copy for LOOK-01's single-candidate
- * error recovery. Same warm, witty print-shop-clerk voice as errorHints
- * (uppercase mono, no em dashes), each variant embedding a {SYMBOL}
- * placeholder the caller substitutes with the didYouMean candidate before
+ * error recovery, in the same register as errorHints, each variant embedding a
+ * {SYMBOL} placeholder the caller substitutes with the didYouMean candidate before
  * rendering. Never plural, never multiple candidates.
  */
 export const suggestionHints: string[] = [
-	'NOT IN THE CATALOG. DID YOU MEAN {SYMBOL}?',
-	'WE DO NOT STOCK THAT SPELLING. DID YOU MEAN {SYMBOL}?',
-	'CLOSE, BUT NOT QUITE. DID YOU MEAN {SYMBOL}?'
+	'No match. Did you mean {SYMBOL}?',
+	'That spelling is not listed. Did you mean {SYMBOL}?',
+	'Close. Did you mean {SYMBOL}?'
 ];
 
 /**
- * French variant pool (I18N-02): same voice, same {SYMBOL} placeholder token
+ * French variant pool (I18N-02): same {SYMBOL} placeholder token
  * preserved verbatim for the caller's substitution step.
  */
 export const suggestionHintsFr: string[] = [
-	"PAS AU CATALOGUE. VOUS VOULIEZ DIRE {SYMBOL} ?",
-	"CETTE ORTHOGRAPHE N'EST PAS EN STOCK. VOUS VOULIEZ DIRE {SYMBOL} ?",
-	'PRESQUE, MAIS PAS TOUT À FAIT. VOUS VOULIEZ DIRE {SYMBOL} ?'
+	'Aucun résultat. Tu voulais dire {SYMBOL} ?',
+	"Cette écriture n'est pas répertoriée. Tu voulais dire {SYMBOL} ?",
+	'Presque. Tu voulais dire {SYMBOL} ?'
 ];
 
 let lastSuggestionIndex = -1;

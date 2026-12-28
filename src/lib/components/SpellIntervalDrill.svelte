@@ -113,13 +113,13 @@
 	{#if !done}
 		<p class="text-body" data-testid="spell-prompt">
 			{t('drills.spell.promptPrefix')}
-			<span class="font-mono font-bold">{longName(question.interval)}</span>
+			<span class="font-bold">{longName(question.interval)}</span>
 			{t('drills.spell.promptInfix')}
-			<span class="font-mono font-bold">{question.root}</span>.
+			<span class="font-bold">{question.root}</span>.
 		</p>
 
 		<div class="mt-4">
-			<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+			<p class="text-label">
 				{t('drills.spell.letterLabel')}
 			</p>
 			<div class="mt-2 flex flex-wrap gap-2" data-testid="spell-letter-row">
@@ -136,7 +136,7 @@
 				{/each}
 			</div>
 
-			<p class="text-label mt-4 font-mono uppercase" style="letter-spacing: 0.08em;">
+			<p class="text-label mt-4">
 				{t('drills.spell.accidentalLabel')}
 			</p>
 			<div class="mt-2 flex flex-wrap gap-2" data-testid="spell-accidental-row">
@@ -168,7 +168,7 @@
 					label={question.interval.short}
 					longName={longName(question.interval)}
 				/>
-				<p class="text-label mt-2 font-mono uppercase" data-testid="spell-answer-line">
+				<p class="text-label mt-2" data-testid="spell-answer-line">
 					{question.expectedSpelling} · {question.interval.short} · {longName(question.interval)}
 				</p>
 

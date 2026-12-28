@@ -606,11 +606,8 @@
 	.concepts-toggle {
 		display: block;
 		width: 100%;
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: var(--text-label--letter-spacing);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: none;
 		padding: var(--spacing-sm);
 		cursor: pointer;
@@ -634,7 +631,7 @@
 	}
 
 	.improv-panel {
-		border-top: 2px dashed var(--color-ink);
+		border-top: 1px dashed var(--color-ink);
 		margin-top: var(--spacing-sm);
 		padding-top: var(--spacing-sm);
 		font-size: var(--text-body);
@@ -647,8 +644,8 @@
 
 	/*
 	 * The app's own labelled-control-group idiom, the one CompingLoop uses for
-	 * FORME / TON / TEMPO: a mono uppercase field label over a row of Button
-	 * chips, vermilion when picked. Reused verbatim rather than restyled, so
+	 * FORME / TON / TEMPO: a field label over a row of Button
+	 * chips, the picked one in the tune colour. Reused verbatim rather than restyled, so
 	 * this panel's one setting reads like every other setting in the app.
 	 */
 	.field {
@@ -658,10 +655,7 @@
 	}
 
 	.field-label {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
 		color: var(--color-muted);
 		margin: 0;
 	}
@@ -737,18 +731,24 @@
 	}
 
 	.swatch--careful {
-		background-image: repeating-linear-gradient(
-			45deg,
-			transparent,
-			transparent 3px,
-			color-mix(in srgb, var(--color-ink) 30%, transparent) 3px,
-			color-mix(in srgb, var(--color-ink) 30%, transparent) 5px
-		);
-		box-shadow: inset 0 -4px 0 var(--color-vermilion);
+		background-image:
+			linear-gradient(var(--color-vermilion), var(--color-vermilion)),
+			repeating-linear-gradient(
+				45deg,
+				transparent,
+				transparent 3px,
+				color-mix(in srgb, var(--color-ink) 30%, transparent) 3px,
+				color-mix(in srgb, var(--color-ink) 30%, transparent) 5px
+			);
+		background-position: bottom, 0 0;
+		background-size:
+			100% 4px,
+			auto;
+		background-repeat: no-repeat, repeat;
 	}
 
 	.swatch--outside {
-		border: 2px dashed var(--color-muted);
+		border: 1px dashed var(--color-muted);
 	}
 
 	/*
@@ -768,13 +768,13 @@
 	/*
 	 * The caption: the panel's only prose surface, and it holds exactly one
 	 * note's worth. Reserves a floor height so filling it never jumps the page
-	 * (the same discipline InspectRegister follows), and takes the ink rail of
+	 * (the same discipline InspectRegister follows), and takes the ink rule of
 	 * a lesson step, switched to vermilion when the note it reads is one that
 	 * rubs.
 	 */
 	.caption {
 		margin-top: var(--spacing-md);
-		border-left: 8px solid var(--color-ink);
+		border-top: 4px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		padding: var(--spacing-sm) var(--spacing-md);
 		/* Reserve a head plus one line, so the common idle-to-read transition does
@@ -784,11 +784,11 @@
 	}
 
 	.caption--careful {
-		border-left-color: var(--color-vermilion);
+		border-top-color: var(--color-vermilion);
 	}
 
 	.caption--idle {
-		border-left-color: var(--color-faint);
+		border-top-color: var(--color-faint);
 		background: none;
 	}
 
@@ -801,22 +801,17 @@
 	}
 
 	.caption-letter {
-		font-family: var(--font-serif);
 		font-size: var(--text-heading);
 		font-weight: 700;
 	}
 
 	.caption-label {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		color: var(--color-muted);
 	}
 
 	.caption-tag {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: var(--text-label--letter-spacing);
 		color: var(--color-muted);
 	}
 
@@ -825,10 +820,7 @@
 	}
 
 	.caption-step {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: var(--text-label--letter-spacing);
 		color: var(--color-verdigris);
 	}
 
@@ -848,10 +840,7 @@
 		border: none;
 		background: none;
 		cursor: pointer;
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: var(--text-label--letter-spacing);
 		color: var(--color-ink);
 		text-decoration: underline;
 		min-height: 44px;
@@ -862,16 +851,13 @@
 	}
 
 	.concepts {
-		border-top: 2px dashed var(--color-ink);
+		border-top: 1px dashed var(--color-ink);
 		margin-top: var(--spacing-sm);
 		padding-top: var(--spacing-sm);
 	}
 
 	.concept-title {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: var(--text-label--letter-spacing);
 		margin: var(--spacing-sm) 0 var(--spacing-xs);
 	}
 

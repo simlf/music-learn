@@ -88,7 +88,7 @@
 	});
 </script>
 
-<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+<p class="text-label">
 	{t('theory.chordScale.label')}
 </p>
 <h2 class="text-heading font-bold">{t('theory.chordScale.heading')}</h2>
@@ -115,7 +115,7 @@
 
 <div class="flex flex-col gap-2">
 	<textarea
-		class="border-ink bg-paper-bright font-mono w-full border-2 p-2"
+		class="border-ink bg-paper-bright w-full border p-2"
 		rows="4"
 		spellcheck="false"
 		data-testid="chord-scale-pattern-input"

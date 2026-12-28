@@ -252,7 +252,7 @@
 
 <div class="circle-drill flex flex-col gap-4" data-testid="circle-drill">
 	<div class="flex flex-col gap-2">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">{t('book.ch16.modeLabel')}</p>
+		<p class="text-label">{t('book.ch16.modeLabel')}</p>
 		<div class="flex flex-wrap gap-2" data-testid="circle-mode-row">
 			{#each MODES as candidate (candidate)}
 				<Button
@@ -270,7 +270,7 @@
 	{#if mode === 'next'}
 		<div class="controls flex flex-col gap-4">
 			<div class="flex flex-col gap-2">
-				<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+				<p class="text-label">
 					{t('book.ch16.directionLabel')}
 				</p>
 				<div class="flex flex-wrap gap-2" data-testid="circle-direction-row">
@@ -287,7 +287,7 @@
 				</div>
 			</div>
 			<div class="flex flex-col gap-2">
-				<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+				<p class="text-label">
 					{t('book.ch16.startLabel')}
 				</p>
 				<div class="flex flex-wrap gap-2" data-testid="circle-start-row">
@@ -326,7 +326,7 @@
 
 		{#if !roundDone}
 			<p class="text-body" data-testid="circle-prompt">{fill(t(PROMPT_KEY[direction]), { from })}</p>
-			<p class="text-label text-muted font-mono uppercase">{t('book.ch16.answerHint')}</p>
+			<p class="text-label text-muted">{t('book.ch16.answerHint')}</p>
 			<div class="choices" data-testid="circle-choices">
 				{#each choices as choice (choice)}
 					<Button type="button" variant="ghost" onclick={() => answer(choice)}>{choice}</Button>
@@ -361,7 +361,7 @@
 		</p>
 
 		<div class="flex flex-col gap-2">
-			<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+			<p class="text-label">
 				{t('book.ch16.distance.countLabel')}
 			</p>
 			<div class="flex flex-wrap gap-2" data-testid="circle-count-row">
@@ -379,7 +379,7 @@
 			</div>
 		</div>
 		<div class="flex flex-col gap-2">
-			<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+			<p class="text-label">
 				{t('book.ch16.distance.wayLabel')}
 			</p>
 			<div class="flex flex-wrap gap-2" data-testid="circle-way-row">
@@ -435,7 +435,7 @@
 
 <style>
 	.controls {
-		border-bottom: 2px solid var(--color-ink);
+		border-bottom: 1px solid var(--color-ink);
 		padding-bottom: var(--spacing-md);
 	}
 
@@ -445,11 +445,8 @@
 	   labels use --color-muted, not --color-faint, because they carry text the
 	   learner reads (app.css: faint is decorative only). */
 	.key-banner {
-		font-family: var(--font-mono);
 		font-weight: 700;
 		font-size: var(--text-label);
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
 	}
 
 	.measures {
@@ -467,6 +464,11 @@
 
 	.measure--cursor {
 		background: color-mix(in srgb, var(--color-vermilion) 8%, transparent);
+	}
+
+	/* Muted text on the cursor tint falls under AA. */
+	.measure--cursor .roman {
+		color: var(--color-ink);
 	}
 
 	.measure--cursor::before {
@@ -488,13 +490,11 @@
 	}
 
 	.msym {
-		font-family: var(--font-serif);
 		font-weight: 700;
 		font-size: var(--text-heading);
 	}
 
 	.roman {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		color: var(--color-muted);
 		margin-top: var(--spacing-xs);
@@ -507,7 +507,6 @@
 	}
 
 	.question {
-		font-family: var(--font-serif);
 		font-weight: 700;
 		font-size: var(--text-heading);
 	}

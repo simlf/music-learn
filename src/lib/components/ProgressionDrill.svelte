@@ -10,7 +10,7 @@
 		type RomanFunction
 	} from '$lib/practice/progressions';
 	import { matchChord } from '$lib/drills/matchChord';
-	import { spellChord } from '$lib/theory/chord';
+	import { spellChord, chordText } from '$lib/theory/chord';
 	import type { SpelledNote } from '$lib/theory/types';
 	import { chromaOf, toAsciiAccidentals } from '$lib/theory/interval';
 	import { bridgePlayTarget, guideToneMotion, toGuideToneBar } from '$lib/lessons/guideTones';
@@ -180,7 +180,7 @@
 	const keyModeWord = $derived(
 		currentTemplate?.mode === 'minor' ? t('progressions.key.minor') : t('progressions.key.major')
 	);
-	/** Lowercase in-sentence mode word for the hint ladder's degree rung (distinct from the uppercase banner word above). */
+	/** Lowercase in-sentence mode word for the hint ladder's degree rung (distinct from the banner word above). */
 	const hintModeWord = $derived(
 		currentTemplate?.mode === 'minor' ? t('progressions.hint.mode.minor') : t('progressions.hint.mode.major')
 	);
@@ -562,7 +562,7 @@
 						aria-label={`${t('progressions.aria.nameChoice')} ${choice}`}
 						onclick={() => pickName(choice)}
 					>
-						<span class="font-chord text-heading">{choice}</span>
+						<span class="font-chord text-heading">{chordText(choice)}</span>
 					</Button>
 				{/each}
 			</div>
@@ -592,7 +592,7 @@
 					<div class="hints">
 						{#each offeredRungs.slice(0, hintDepth) as layer, index (layer)}
 							<div class="hint stamp" data-testid="progression-hint-layer" data-layer={layer}>
-								<p class="text-label text-muted font-mono uppercase">{hintTierLabel(index)}</p>
+								<p class="text-label text-muted">{hintTierLabel(index)}</p>
 								{#if layer === 'degree'}
 									<p class="text-body mt-2">
 										{t('progressions.hint.degree.lead')} {currentBar.roman}
@@ -643,7 +643,7 @@
 							aria-label={`${t('progressions.bridge.aria.chip')} ${chip.letter}`}
 							onclick={() => pickBridgeChip(chip.chroma)}
 						>
-							<span class="font-serif text-heading font-bold">{chip.letter}</span>
+							<span class="text-heading font-bold">{chip.letter}</span>
 						</Button>
 					{/each}
 				</div>
@@ -694,18 +694,15 @@
 
 <style>
 	.key-banner {
-		font-family: var(--font-mono);
 		font-weight: 700;
 		font-size: var(--text-label);
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
 		margin-bottom: var(--spacing-md);
 		display: flex;
 		gap: var(--spacing-md);
 	}
 
 	.bar-progress {
-		color: var(--color-faint);
+		color: var(--color-muted);
 	}
 
 	.measures {
@@ -725,6 +722,11 @@
 		background: color-mix(in srgb, var(--color-vermilion) 8%, transparent);
 	}
 
+	/* Muted text on the cursor tint falls under AA. */
+	.measure--cursor .roman {
+		color: var(--color-ink);
+	}
+
 	.measure--cursor::before {
 		content: '';
 		position: absolute;
@@ -740,46 +742,37 @@
 	}
 
 	.measure--future .msym {
-		color: var(--color-faint);
+		color: var(--color-muted);
 	}
 
 	.msym {
-		font-family: var(--font-serif);
 		font-weight: 700;
 		font-size: var(--text-heading);
 	}
 
 	.roman {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		color: var(--color-faint);
+		color: var(--color-muted);
 		margin-top: var(--spacing-xs);
 	}
 
 	.step-register {
-		font-family: var(--font-mono);
 		font-weight: 700;
 		font-size: var(--text-label);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
 		margin-top: var(--spacing-lg);
 		min-height: 1em;
 	}
 
 	.beginner-caption {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		color: var(--color-muted);
 	}
 
 	.function-reveal {
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
-		font-family: var(--font-mono);
 		font-weight: 700;
 		font-size: var(--text-label);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
 		color: var(--color-vermilion);
 		padding: var(--spacing-sm) var(--spacing-md);
 		margin-top: var(--spacing-sm);
@@ -809,16 +802,14 @@
 	}
 
 	.completion-card {
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		padding: var(--spacing-md);
 		margin-top: var(--spacing-lg);
 	}
 
 	.completion-title {
-		font-family: var(--font-mono);
 		font-weight: 700;
-		letter-spacing: 0.08em;
 	}
 
 	/* Escalating hint ladder (SCAF-01): interaction/CSS mirrored verbatim from
@@ -851,7 +842,7 @@
 
 	.hint-cta :global(.ps-button--ghost) {
 		border-style: dashed;
-		border-color: var(--color-faint);
+		border-color: var(--color-muted);
 		color: var(--color-muted);
 		width: 100%;
 	}

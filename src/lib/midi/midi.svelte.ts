@@ -74,7 +74,7 @@ export function stateFromEnable(result: MidiEnableResult): MidiConnectionState {
  *         (sleep/wake, port re-open) and is a no-op;
  *       - a `disconnected` event for a DIFFERENT port cannot clear us: only
  *         the port we are actually using can disconnect us. Without this,
- *         unplugging any other controller would read as "MIDI: DISCONNECTED"
+ *         unplugging any other controller would read as "MIDI: disconnected"
  *         with the piano still plugged in, and kill the note stream.
  *     This is the same FIRST-PORT-WINS policy `stateFromEnable` applies; the
  *     two paths must never disagree about which port is "the" device.

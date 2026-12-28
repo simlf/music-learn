@@ -63,6 +63,8 @@ export const HUBS = [
 export async function openLookup(page: Page, symbol: string): Promise<void> {
 	await page.goto('/');
 	await page.getByTestId('find-chord').fill(symbol);
+	// Enter does nothing until the page's scripts have enabled the form's button.
+	await expect(page.getByTestId('find-submit')).toBeEnabled();
 	await page.keyboard.press('Enter');
 	await page.getByTestId('lookup-panel').waitFor();
 }
@@ -238,9 +240,8 @@ export async function seedDeck(page: Page, cards: SeedCard[]): Promise<void> {
 			store: CARDS_STORE,
 			rows: cards.map((card) => ({
 				factId: card.factId,
-				factKind: card.factId.startsWith('interval-size:')
-					? 'interval-size'
-					: 'chord-formula',
+				// A fact id is its kind, then the fact.
+				factKind: card.factId.split(':')[0],
 				mode: card.mode,
 				// Due an hour ago, so it is due regardless of clock skew.
 				due: new Date(Date.now() - 3_600_000),

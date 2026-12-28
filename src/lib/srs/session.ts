@@ -25,7 +25,7 @@ export function buildQueue(dueCards: QueueItem[]): QueueItem[] {
 
 /**
  * Removes the front item of the queue. Re-enqueues it at the back only
- * when `rating === Rating.Again` (D-10: the "N LEFT TODAY" register never
+ * when `rating === Rating.Again` (D-10: the "N left today" register never
  * decrements below its pre-re-enqueue value on an Again grade). Every
  * other grade removes the item without re-enqueueing.
  *
@@ -45,7 +45,7 @@ export function isSessionComplete(queue: QueueItem[]): boolean {
 	return queue.length === 0;
 }
 
-/** The "N LEFT TODAY" register count. */
+/** The "N left today" register count. */
 export function sessionRemaining(queue: QueueItem[]): number {
 	return queue.length;
 }

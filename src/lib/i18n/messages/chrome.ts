@@ -3,7 +3,7 @@ import type { LocaleDict } from './index';
 /**
  * Masthead chrome: the four hub nav labels, the brand, and the EN|FR toggle's
  * own accessible-name strings (I18N-01). The brand key is intentionally
- * IDENTICAL in en and fr - "MUSIC LEARN" is a proper noun and never
+ * IDENTICAL in en and fr - "Music Learn" is a proper noun and never
  * translates (locked in 20-UI-SPEC.md).
  *
  * The nav set is exactly the tabs the masthead and bottom tab bar render
@@ -57,9 +57,10 @@ export const chrome = {
 		'nav.book': 'Book',
 		'nav.aria.main': 'Main',
 		'nav.find.placeholder': 'Find a chord',
+		'nav.find.placeholderShort': 'Chord',
 		'nav.find.aria': 'Find a chord',
 		'nav.settings.aria': 'Open settings',
-		brand: 'MUSIC LEARN',
+		brand: 'Music Learn',
 		'locale.aria.group': 'Language',
 		'locale.aria.en': 'EN, English',
 		'locale.aria.fr': 'FR, Français',
@@ -67,14 +68,14 @@ export const chrome = {
 		'pwa.update.action': 'Reload',
 		'pwa.update.dismiss': 'Dismiss',
 		'nav.due.aria': '{LABEL}, {N} due',
-		'midi.status.connect': 'CONNECT MIDI',
-		'midi.status.enabling': 'MIDI: CONNECTING',
+		'midi.status.connect': 'Connect MIDI',
+		'midi.status.enabling': 'MIDI: connecting',
 		'midi.status.connected': 'MIDI: {NAME}',
-		'midi.status.noDevice': 'MIDI: NO DEVICE',
-		'midi.status.disconnected': 'MIDI: DISCONNECTED',
-		'midi.status.denied': 'MIDI: BLOCKED',
-		'midi.status.error': 'MIDI: ERROR',
-		'midi.status.deviceFallback': 'MIDI DEVICE',
+		'midi.status.noDevice': 'MIDI: no device',
+		'midi.status.disconnected': 'MIDI: disconnected',
+		'midi.status.denied': 'MIDI: blocked',
+		'midi.status.error': 'MIDI: error',
+		'midi.status.deviceFallback': 'MIDI device',
 		'midi.status.deniedHelp': 'Allow MIDI in your browser site settings, then tap again.',
 		'midi.aria.connect': 'Connect MIDI',
 		'midi.aria.retry': 'retry connecting'
@@ -85,9 +86,10 @@ export const chrome = {
 		'nav.book': 'Livre',
 		'nav.aria.main': 'Principale',
 		'nav.find.placeholder': 'Trouver un accord',
+		'nav.find.placeholderShort': 'Accord',
 		'nav.find.aria': 'Trouver un accord',
 		'nav.settings.aria': 'Ouvrir les réglages',
-		brand: 'MUSIC LEARN',
+		brand: 'Music Learn',
 		'locale.aria.group': 'Langue',
 		'locale.aria.en': 'EN, anglais',
 		'locale.aria.fr': 'FR, français',
@@ -95,14 +97,14 @@ export const chrome = {
 		'pwa.update.action': 'Recharger',
 		'pwa.update.dismiss': 'Ignorer',
 		'nav.due.aria': '{LABEL}, {N} à revoir',
-		'midi.status.connect': 'CONNECTER MIDI',
-		'midi.status.enabling': 'MIDI : CONNEXION',
+		'midi.status.connect': 'Connecter MIDI',
+		'midi.status.enabling': 'MIDI : connexion',
 		'midi.status.connected': 'MIDI : {NAME}',
-		'midi.status.noDevice': 'MIDI : AUCUN APPAREIL',
-		'midi.status.disconnected': 'MIDI : DÉCONNECTÉ',
-		'midi.status.denied': 'MIDI : BLOQUÉ',
-		'midi.status.error': 'MIDI : ERREUR',
-		'midi.status.deviceFallback': 'APPAREIL MIDI',
+		'midi.status.noDevice': 'MIDI : aucun appareil',
+		'midi.status.disconnected': 'MIDI : déconnecté',
+		'midi.status.denied': 'MIDI : bloqué',
+		'midi.status.error': 'MIDI : erreur',
+		'midi.status.deviceFallback': 'Appareil MIDI',
 		'midi.status.deniedHelp':
 			'Autorisez le MIDI dans les paramètres du site de votre navigateur, puis touchez de nouveau.',
 		'midi.aria.connect': 'Connecter MIDI',

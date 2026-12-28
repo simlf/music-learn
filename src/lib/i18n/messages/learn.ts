@@ -15,7 +15,7 @@ export const learn = {
 		// /learn page
 		'learn.page.title': 'Book',
 		'learn.page.subtitle':
-			"Read the theory, explore the major scale, and see how any chord's intervals stack.",
+			'Theory, scales and intervals.',
 
 		// Section eyebrow labels
 		'learn.section.theory.label': 'Theory',
@@ -27,38 +27,38 @@ export const learn = {
 			'Five qualities, one repeating pattern of thirds. Compare the gaps below.',
 
 		// Interval reference quality labels (match /theory SEVENTH_SHAPES captions)
-		'learn.interval.maj7': 'MAJ7',
-		'learn.interval.dom7': 'DOM7',
-		'learn.interval.m7': 'M7',
-		'learn.interval.m7b5': 'M7♭5',
-		'learn.interval.dim7': 'DIM7',
+		'learn.interval.maj7': 'maj7',
+		'learn.interval.dom7': '7',
+		'learn.interval.m7': 'm7',
+		'learn.interval.m7b5': 'm7♭5',
+		'learn.interval.dim7': 'dim7',
 
 		// Comping loop (the play-along companion). IMMUNITY: the roman-numeral
 		// form shapes ("ii V I"), the 12 key letters, the chord symbols and the
 		// BPM figure are all immune display values, assembled in
 		// CompingLoop.svelte from the progression engine, never routed through
 		// t(). Only the surrounding words are keyed here.
-		'learn.comping.label': 'PLAY ALONG',
+		'learn.comping.label': 'Play along',
 		'learn.comping.heading': 'Comping loop',
 		'learn.comping.intro':
-			'The app comps the changes on repeat and you improvise over them. Nothing here is graded, scored, or added to your practice queue. There is no right answer. It is a loop to play over.',
-		'learn.comping.formLabel': 'FORM',
-		'learn.comping.keyLabel': 'KEY',
-		'learn.comping.tempoLabel': 'TEMPO',
+			'The loop plays the changes and you improvise. Nothing is graded. There is no right answer.',
+		'learn.comping.formLabel': 'Form',
+		'learn.comping.keyLabel': 'Key',
+		'learn.comping.tempoLabel': 'Tempo',
 		'learn.comping.tempoUnit': 'BPM',
 		'learn.comping.tempoDown': 'Slower',
 		'learn.comping.tempoUp': 'Faster',
-		'learn.comping.holdLabel': 'HOLD',
+		'learn.comping.holdLabel': 'Hold',
 		'learn.comping.holdBar': 'Loop this bar',
 		'learn.comping.holdNote': 'Holding this bar. It repeats instead of moving through the form.',
-		'learn.comping.scaleLabel': 'SCALE',
+		'learn.comping.scaleLabel': 'Scale',
 		'learn.comping.scaleChip': 'Show the scale',
 		// {BAR} is the bar number and {SCALE} the scale name, both assembled in
 		// CompingLoop.svelte: the number is a figure and the name comes from the
 		// shared improvise.scale.name.* dictionary.
 		'learn.comping.scaleLine': 'Bar {BAR}: {SCALE}',
 		'learn.comping.scaleCaption':
-			'The hatched keys are the whole scale playable over this bar. The keys the loop is holding keep their interval colour. A vermilion bar means the note rubs against the chord if it is held. Nothing here is graded.',
+			'Hatched keys: the scale for this bar. A vermilion bar marks a note that rubs if held.',
 		'learn.comping.start': 'Start the loop',
 		'learn.comping.starting': 'Starting',
 		'learn.comping.stop': 'Stop',
@@ -72,7 +72,7 @@ export const learn = {
 		'learn.comping.guideHalf': '{FROM} falls a half step to {TO}',
 		'learn.comping.guideWhole': '{FROM} falls a whole step to {TO}',
 		'learn.comping.soundOff':
-			'Sound is off, so the loop has nothing to play. Turn it back on in Progress, under Practice Settings.',
+			'Sound is off. Turn it on in settings.',
 		'learn.comping.studyNote':
 			'Study mode is on, so each bar rolls one note at a time instead of landing as a block.',
 
@@ -80,7 +80,7 @@ export const learn = {
 		// the loop plays a song's own chords instead of a template+key
 		// progression. {SONG} is interpolated verbatim (song names are user
 		// data, never localized).
-		'learn.comping.songMode.label': 'PLAYING OVER',
+		'learn.comping.songMode.label': 'Playing over',
 		'learn.comping.songMode.exit': 'Back to progressions',
 		'learn.comping.songMode.empty': "None of {SONG}'s chords can be played over here.",
 
@@ -89,18 +89,18 @@ export const learn = {
 		// translated, and the raw engine error message onStrudelError reports
 		// is technical text from Strudel's own parser, appended after
 		// liveCodeErrorPrefix rather than translated.
-		'learn.comping.liveCodeLabel': 'LIVE CODE',
+		'learn.comping.liveCodeLabel': 'Live code',
 		'learn.comping.liveCodeChip': 'Open in live code',
 		'learn.comping.liveCodeIntro':
-			'The same chords, written as code you can edit. Change it and press play to hear the difference. Nothing here is graded, and it never touches your practice queue.',
+			'The same chords as code. Edit it and press play.',
 		'learn.comping.liveCodePlay': 'Play the pattern',
 		'learn.comping.liveCodeStop': 'Stop the pattern',
 		'learn.comping.liveCodeReset': 'Reset',
 		'learn.comping.liveCodeErrorPrefix': 'That pattern has a problem:',
 		'learn.comping.liveCodeUnavailable':
-			"Live code isn't available right now. Open this once with an internet connection so your device can keep it for offline use.",
+			"Live code isn't available. Open it once online to use it offline.",
 		'learn.comping.liveCodeVisualUnavailable':
-			"The pattern is playing, but its pianoroll can't be shown right now. Open this once with an internet connection so your device can keep it for offline use.",
+			"The pianoroll can't be shown. Open it once online to use it offline.",
 
 		// Footer CTA
 		'learn.footer.practiceButton': 'Go to Practice',
@@ -115,7 +115,7 @@ export const learn = {
 		// (Same structure, French translations)
 		'learn.page.title': 'Livre',
 		'learn.page.subtitle':
-			"Lis la théorie, explore la gamme majeure et vois comment les intervalles de n'importe quel accord s'empilent.",
+			'Théorie, gammes et intervalles.',
 		'learn.section.theory.label': 'Théorie',
 		'learn.section.explore.label': 'Explorer la gamme',
 		'learn.section.explore.heading': 'Explorer la gamme majeure',
@@ -123,30 +123,30 @@ export const learn = {
 		'learn.section.interval.heading': "Comment s'empilent tous les accords de septième",
 		'learn.section.interval.intro':
 			'Cinq qualités, un motif répétitif de tierces. Compare les écarts ci-dessous.',
-		'learn.interval.maj7': 'MAJ7',
-		'learn.interval.dom7': 'DOM7',
-		'learn.interval.m7': 'M7',
-		'learn.interval.m7b5': 'M7♭5',
-		'learn.interval.dim7': 'DIM7',
-		'learn.comping.label': 'JOUER DESSUS',
+		'learn.interval.maj7': 'maj7',
+		'learn.interval.dom7': '7',
+		'learn.interval.m7': 'm7',
+		'learn.interval.m7b5': 'm7♭5',
+		'learn.interval.dim7': 'dim7',
+		'learn.comping.label': 'Jouer dessus',
 		'learn.comping.heading': "Boucle d'accompagnement",
 		'learn.comping.intro':
-			"L'app joue la grille en boucle et tu improvises dessus. Rien n'est noté ici, rien n'est compté, rien ne rejoint ta file de pratique. Il n'y a pas de bonne réponse. C'est une boucle sur laquelle jouer.",
-		'learn.comping.formLabel': 'FORME',
-		'learn.comping.keyLabel': 'TON',
-		'learn.comping.tempoLabel': 'TEMPO',
+			"La boucle joue la grille et tu improvises. Rien n'est noté. Il n'y a pas de bonne réponse.",
+		'learn.comping.formLabel': 'Forme',
+		'learn.comping.keyLabel': 'Ton',
+		'learn.comping.tempoLabel': 'Tempo',
 		'learn.comping.tempoUnit': 'BPM',
 		'learn.comping.tempoDown': 'Plus lent',
 		'learn.comping.tempoUp': 'Plus vite',
-		'learn.comping.holdLabel': 'BOUCLE',
+		'learn.comping.holdLabel': 'Boucle',
 		'learn.comping.holdBar': 'Boucler cette mesure',
 		'learn.comping.holdNote':
 			"Cette mesure est bouclée. Elle se répète au lieu d'avancer dans la grille.",
-		'learn.comping.scaleLabel': 'GAMME',
+		'learn.comping.scaleLabel': 'Gamme',
 		'learn.comping.scaleChip': 'Afficher la gamme',
 		'learn.comping.scaleLine': 'Mesure {BAR} : {SCALE}',
 		'learn.comping.scaleCaption':
-			"Les touches hachurées sont toute la gamme jouable sur cette mesure. Celles que la boucle tient gardent leur couleur d'intervalle. Une barre vermillon signale une note qui frotte contre l'accord si elle est tenue. Rien n'est noté ici.",
+			'Touches hachurées : la gamme de la mesure. Une barre vermillon signale une note qui frotte si on la tient.',
 		'learn.comping.start': 'Lancer la boucle',
 		'learn.comping.starting': 'Démarrage',
 		'learn.comping.stop': 'Arrêter',
@@ -160,26 +160,26 @@ export const learn = {
 		'learn.comping.guideHalf': "{FROM} descend d'un demi-ton vers {TO}",
 		'learn.comping.guideWhole': "{FROM} descend d'un ton vers {TO}",
 		'learn.comping.soundOff':
-			'Le son est coupé, la boucle n\'a donc rien à jouer. Réactive-le dans Progrès, dans les réglages de pratique.',
+			'Le son est coupé. Active-le dans les réglages.',
 		'learn.comping.studyNote':
 			"Le mode étude est activé : chaque mesure est arpégée note par note au lieu d'être plaquée.",
 
-		'learn.comping.songMode.label': 'IMPROVISATION SUR',
+		'learn.comping.songMode.label': 'Improvisation sur',
 		'learn.comping.songMode.exit': 'Retour aux progressions',
 		'learn.comping.songMode.empty': "Aucun accord de {SONG} ne peut être joué ici.",
 
-		'learn.comping.liveCodeLabel': 'LIVE CODE',
+		'learn.comping.liveCodeLabel': 'Live code',
 		'learn.comping.liveCodeChip': 'Ouvrir en live code',
 		'learn.comping.liveCodeIntro':
-			"Les mêmes accords, écrits en code que tu peux modifier. Change le texte puis lance la lecture pour entendre la différence. Rien n'est noté ici, rien ne rejoint ta file de pratique.",
+			'Les mêmes accords en code. Modifie-le puis lance la lecture.',
 		'learn.comping.liveCodePlay': 'Jouer le motif',
 		'learn.comping.liveCodeStop': 'Arrêter le motif',
 		'learn.comping.liveCodeReset': 'Réinitialiser',
 		'learn.comping.liveCodeErrorPrefix': 'Ce motif a un problème :',
 		'learn.comping.liveCodeUnavailable':
-			"Le live code n'est pas disponible pour l'instant. Ouvre cette page une fois avec une connexion internet pour que ton appareil puisse le garder hors ligne.",
+			"Le live code n'est pas disponible. Ouvre-le une fois en ligne pour l'utiliser hors ligne.",
 		'learn.comping.liveCodeVisualUnavailable':
-			"Le motif joue, mais son affichage pianoroll ne peut pas s'afficher pour l'instant. Ouvre cette page une fois avec une connexion internet pour que ton appareil puisse le garder hors ligne.",
+			"Le pianoroll ne peut pas s'afficher. Ouvre-le une fois en ligne pour l'utiliser hors ligne.",
 
 		'learn.footer.practiceButton': 'Direction la pratique',
 		'learn.scale-practice.toggle': 'Pratique de gamme',

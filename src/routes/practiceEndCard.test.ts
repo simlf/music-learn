@@ -194,7 +194,7 @@ describe('B2: target met with more work available', () => {
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
 		expect(screen.getByTestId('practice-due-register')).toHaveTextContent(
-			"TODAY'S PRACTICE IS DONE"
+			"Today's practice is done"
 		);
 	});
 
@@ -205,7 +205,7 @@ describe('B2: target met with more work available', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Keep going' }));
 		await screen.findByTestId('practice-register');
-		expect(screen.getByTestId('practice-register')).toHaveTextContent(`${DAILY_TARGET} LEFT`);
+		expect(screen.getByTestId('practice-register')).toHaveTextContent(`${DAILY_TARGET} left`);
 	});
 
 	it('never replaces the honest total with a nagging one: no "Run it again" dead end', async () => {

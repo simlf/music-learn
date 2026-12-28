@@ -16,6 +16,7 @@ import {
 	SHELL_CYCLE_CHECK,
 	chapterById
 } from './chapters';
+import { SONG_PRESETS } from '$lib/practice/presets';
 
 const rootOf = (symbol: string) => chromaOf(spellChord(symbol).root);
 const sameChord = (a: string, b: string) => {
@@ -27,6 +28,19 @@ const sameChord = (a: string, b: string) => {
 };
 
 describe('CHAPTERS', () => {
+	// Review finding: a tune keeps one colour on the shelf and in a chapter, so an excerpt of a shelf tune carries that preset's id.
+	it('links every excerpt of a shelf tune to its preset', () => {
+		const excerpts = CHAPTERS.flatMap((chapter) => chapter.repertoire);
+		// A preset's name may add its key, as in "Autumn Leaves (G minor)".
+		const titleOf = (name: string) => name.replace(/ \(.*\)$/, '');
+		const shelved = excerpts.filter((tune) => SONG_PRESETS.some((p) => titleOf(p.name) === tune.title));
+		expect(shelved.map((tune) => tune.title)).toEqual(['Blue Bossa', 'Autumn Leaves', 'Fly Me to the Moon']);
+		for (const tune of shelved) {
+			const preset = SONG_PRESETS.find((p) => p.presetId === tune.presetId);
+			expect(preset && titleOf(preset.name)).toBe(tune.title);
+		}
+	});
+
 	it('keeps Part I units at their unit number, numbers new chapters from 15, with unique ids', () => {
 		expect(CHAPTERS.map((chapter) => chapter.number)).toEqual([11, 15, 16]);
 		expect(CHAPTERS.map((chapter) => chapter.partKey)).toEqual(['book.part.1', 'book.part.2', 'book.part.2']);

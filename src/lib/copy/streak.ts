@@ -23,44 +23,44 @@ import { currentLocale } from '$lib/i18n/locale.svelte';
 
 /** Streak is active and today has already been practiced. */
 export const activePracticedToday: string[] = [
-	'{N} days running. Bravo.',
-	'{N} in a row. Et voilà.',
-	'{N} days strong. Keep the presses warm.'
+	'Streak: {N}. Bravo.',
+	'Today counts. Streak: {N}.',
+	'{N} in a row, today included.'
 ];
 
 /** Streak is active but today has not been practiced yet: a gentle nudge, never guilt. */
 export const activeNudge: string[] = [
-	'{N} days and counting. Play something today to keep it alive.',
+	'Streak: {N}. Play something today to keep it alive.',
 	'{N} in a row so far. A few minutes today keeps it going.',
-	"{N} days strong. Don't let today be the gap."
+	"Streak: {N}. Don't let today be the gap."
 ];
 
 /** Streak is at zero, whether a first-ever visit or a lapsed streak: identical copy either way. */
 export const zeroStreak: string[] = [
 	'No streak yet. Every run starts with day one.',
 	'Fresh page. Play a few chords to start the count.',
-	'Day one is free. Go stamp something.'
+	'Play one chord today to start a streak.'
 ];
 
 /** Fr parallel of activePracticedToday, same {N} placeholder, same count. */
 export const activePracticedTodayFr: string[] = [
-	'{N} jours de suite. Bravo.',
-	"{N} d'affilée. Et voilà.",
-	'{N} jours de suite. Presses encore chaudes.'
+	'Série : {N}. Bravo.',
+	"Aujourd'hui compte. Série : {N}.",
+	"{N} d'affilée, aujourd'hui compris."
 ];
 
 /** Fr parallel of activeNudge: gentle nudge, never guilt. */
 export const activeNudgeFr: string[] = [
-	"{N} jours et ça continue. Joue un peu aujourd'hui pour garder la série.",
+	"Série : {N}. Joue un peu aujourd'hui pour la garder.",
 	"{N} d'affilée pour l'instant. Quelques minutes aujourd'hui suffisent.",
-	"{N} jours solides. Ne laisse pas aujourd'hui devenir le trou."
+	"Série : {N}. Ne laisse pas aujourd'hui devenir le trou."
 ];
 
 /** Fr parallel of zeroStreak: never mentions a count, never scolds. */
 export const zeroStreakFr: string[] = [
 	'Pas encore de série. Chaque parcours commence au jour un.',
 	'Page vierge. Joue quelques accords pour lancer le compteur.',
-	'Le jour un est gratuit. Va tamponner quelque chose.'
+	"Joue un accord aujourd'hui pour commencer une série."
 ];
 
 export type StreakLineKind = 'activePracticedToday' | 'activeNudge' | 'zeroStreak';

@@ -111,11 +111,11 @@
 			best={best === undefined ? undefined : `${best} / ${EAR_DUEL_ROUNDS}`}
 			{onAgain}
 		/>
-		<p class="text-label mt-2 font-mono uppercase" data-testid="ear-duel-best-run">
+		<p class="text-label mt-2" data-testid="ear-duel-best-run">
 			{t('drills.end.bestRunPrefix')} {bestStreak} {t('drills.end.bestRunSuffix')}
 		</p>
 	{:else if question !== undefined}
-		<p class="text-label font-mono uppercase" data-testid="ear-duel-register">
+		<p class="text-label" data-testid="ear-duel-register">
 			{t('practice.challenge.earDuel.progress')
 				.replace('{N}', String(round))
 				.replace('{M}', String(EAR_DUEL_ROUNDS))} ·

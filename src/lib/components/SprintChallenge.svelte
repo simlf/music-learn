@@ -129,7 +129,7 @@
 
 <div data-testid="sprint-challenge">
 	{#if done}
-		<p class="text-label font-mono uppercase">{t('practice.challenge.sprint.timeUp')}</p>
+		<p class="text-label">{t('practice.challenge.sprint.timeUp')}</p>
 		<ChallengeEnd
 			result={t('practice.challenge.points').replace('{N}', String(points))}
 			line={t('practice.challenge.sprint.end').replace('{N}', String(right))}
@@ -138,11 +138,11 @@
 			{onAgain}
 		/>
 	{:else if question !== undefined && target !== undefined}
-		<p class="text-label font-mono uppercase" data-testid="sprint-register">
+		<p class="text-label" data-testid="sprint-register">
 			{t('practice.challenge.sprint.timeLeft').replace('{T}', formatClock(Math.ceil(remainingMs / 1000) * 1000))} ·
 			{t('practice.challenge.points').replace('{N}', String(points))}
 		</p>
-		<p class="text-label mt-1 font-mono uppercase" data-testid="sprint-combo">
+		<p class="text-label mt-1" data-testid="sprint-combo">
 			{#key nextMultiplier}
 				<span class:combo-hot={nextMultiplier > 1} class="combo">
 					{t('practice.challenge.combo').replace('{X}', String(nextMultiplier))}
@@ -177,7 +177,7 @@
 	.clock {
 		height: 6px;
 		background-color: var(--color-paper);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 	}
 
 	.clock__fill {

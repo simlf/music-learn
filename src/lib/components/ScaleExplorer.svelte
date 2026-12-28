@@ -61,8 +61,8 @@
 	{/each}
 </div>
 
-<div class="border-ink bg-paper-bright mt-8 border-2 px-2 py-6 sm:px-6">
-	<p class="text-label font-mono uppercase" data-testid="scale-title">
+<div class="border-ink bg-paper-bright mt-8 border px-2 py-6 sm:px-6">
+	<p class="text-label" data-testid="scale-title">
 		{tonic} {t('scales.tonic.qualitySuffix')}
 	</p>
 

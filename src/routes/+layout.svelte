@@ -112,6 +112,11 @@
 	}
 
 	let findText = $state('');
+	/* Until the scripts run, the form's disabled submit button keeps Enter from
+	   submitting natively, which would reload and lose what was typed. */
+	let findReady = $state(false);
+	/* The phone header with the streak showing has no room for the full words. */
+	let narrow = $state(false);
 
 	/** The header's Find a chord field: Enter opens Lookup as a sheet on what was typed. */
 	function submitFind(event: SubmitEvent): void {
@@ -163,6 +168,11 @@
 	});
 
 	onMount(() => {
+		findReady = true;
+		const phone = window.matchMedia?.('(max-width: 639px)');
+		const followWidth = () => (narrow = phone?.matches ?? false);
+		followWidth();
+		phone?.addEventListener('change', followWidth);
 		// Dev-only guard (30-REVIEW WR-03): navLinks/TAB_ICONS/bottomTabLinks
 		// must stay in lockstep by hand. Fail loudly here instead of letting a
 		// missing TAB_ICONS entry silently render a blank {@html} icon slot.
@@ -206,13 +216,14 @@
 
 		return () => {
 			document.removeEventListener('visibilitychange', onVisible);
+			phone?.removeEventListener('change', followWidth);
 		};
 	});
 </script>
 
 {#if !appChromeHidden()}
 <nav
-	class="masthead bg-paper border-ink flex flex-row flex-wrap items-center gap-2 border-b p-2 md:gap-4 md:px-6 md:py-3"
+	class="masthead bg-paper border-ink flex flex-row flex-nowrap items-center sm:flex-wrap gap-2 border-b p-2 md:gap-4 md:px-6 md:py-3"
 	data-testid="masthead"
 	aria-label={t('nav.aria.main')}
 >
@@ -239,10 +250,20 @@
 			type="text"
 			bind:value={findText}
 			class="masthead__find-input"
-			placeholder={t('nav.find.placeholder')}
+			placeholder={narrow && streakCount > 0
+				? t('nav.find.placeholderShort')
+				: t('nav.find.placeholder')}
 			aria-label={t('nav.find.aria')}
 			data-testid="find-chord"
 		/>
+		<button
+			type="submit"
+			class="sr-only"
+			tabindex="-1"
+			aria-hidden="true"
+			disabled={!findReady}
+			data-testid="find-submit"
+		></button>
 	</form>
 	<Button
 		href="/settings"
@@ -291,9 +312,17 @@
 	}
 
 	.masthead__find {
-		/* Small basis so brand, field and the icon Settings button stay one row at 375px. */
+		/* The phone masthead does not wrap: the field gives up width first, down to
+		   what its placeholder needs, then the streak text breaks onto two lines. */
 		flex: 1 1 6rem;
-		min-width: 0;
+		min-width: 5rem;
+	}
+
+	@media (min-width: 640px) {
+		/* Wide enough for the full placeholder; the row wraps before cutting it. */
+		.masthead__find {
+			min-width: 11rem;
+		}
 	}
 
 	.masthead__find-input {
@@ -435,7 +464,6 @@
 		border: 1px solid var(--color-ink);
 		background: var(--color-mustard);
 		color: var(--color-ink);
-		font-family: var(--font-mono);
 		font-size: 11px;
 		line-height: 14px;
 		text-align: center;

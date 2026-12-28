@@ -143,8 +143,8 @@ describe('first-run gloss of TODAY and WAITING', () => {
 		const { default: PracticePage } = await import('./practice/+page.svelte');
 		render(PracticePage);
 		const gloss = await screen.findByTestId('practice-first-run-gloss');
-		expect(gloss).toHaveTextContent('TODAY: the questions in this round');
-		expect(gloss).toHaveTextContent('WAITING: cards that are due but did not fit');
+		expect(gloss).toHaveTextContent('Today: the questions in this round');
+		expect(gloss).toHaveTextContent('Waiting: due cards that did not fit');
 	});
 
 	it('is gone once a practice day is recorded', async () => {
@@ -169,12 +169,12 @@ describe('tier control in settings', () => {
 		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
 		const control = screen.getByTestId('practice-tier-control');
 
-		await fireEvent.click(within(control).getByRole('button', { name: 'Set tier 3' }));
+		await fireEvent.click(within(control).getByRole('button', { name: 'Set level 3' }));
 
 		await waitFor(() => expect(getLevelState()).toMatchObject({ currentTier: 3, startTier: 3 }));
 		expect(localStorage.getItem(TIER_SEEN_KEY)).toBe('3');
 		await waitFor(() =>
-			expect(within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set tier 3' })).toHaveAttribute('aria-pressed', 'true')
+			expect(within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: 'Set level 3' })).toHaveAttribute('aria-pressed', 'true')
 		);
 	});
 
@@ -183,7 +183,7 @@ describe('tier control in settings', () => {
 		render(TierSettings);
 		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
 		await fireEvent.click(
-			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: `Set tier ${tier}` })
+			within(screen.getByTestId('practice-tier-control')).getByRole('button', { name: `Set level ${tier}` })
 		);
 		await waitFor(() => expect(getLevelState().currentTier).toBe(tier));
 		// The notice is set after the deck read that follows the tier write.
@@ -198,7 +198,7 @@ describe('tier control in settings', () => {
 		await fireEvent.click(await screen.findByTestId('practice-tier-change'));
 		const control = screen.getByTestId('practice-tier-control');
 		for (const tier of [1, 2, 3, 4, 5, 6]) {
-			expect(within(control).getByRole('button', { name: `Set tier ${tier}` })).toBeEnabled();
+			expect(within(control).getByRole('button', { name: `Set level ${tier}` })).toBeEnabled();
 		}
 	});
 

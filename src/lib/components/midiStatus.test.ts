@@ -48,16 +48,16 @@ describe('MidiStatus per-state English copy', () => {
 		render(MidiStatus);
 
 		const el = screen.getByTestId('midi-status');
-		expect(el).toHaveTextContent('CONNECT MIDI');
+		expect(el).toHaveTextContent('Connect MIDI');
 		expect(el).toHaveAttribute('data-midi-state', 'idle');
 	});
 
-	it('enabling renders MIDI: CONNECTING with data-midi-state="enabling"', () => {
+	it('enabling renders MIDI: connecting with data-midi-state="enabling"', () => {
 		flushSync(() => setMidiState({ kind: 'enabling' }));
 		render(MidiStatus);
 
 		const el = screen.getByTestId('midi-status');
-		expect(el).toHaveTextContent('MIDI: CONNECTING');
+		expect(el).toHaveTextContent('MIDI: connecting');
 		expect(el).toHaveAttribute('data-midi-state', 'enabling');
 	});
 
@@ -70,39 +70,39 @@ describe('MidiStatus per-state English copy', () => {
 		expect(el).toHaveAttribute('data-midi-state', 'connected');
 	});
 
-	it('no-device renders MIDI: NO DEVICE with data-midi-state="no-device"', () => {
+	it('no-device renders MIDI: no device with data-midi-state="no-device"', () => {
 		flushSync(() => setMidiState({ kind: 'no-device' }));
 		render(MidiStatus);
 
 		const el = screen.getByTestId('midi-status');
-		expect(el).toHaveTextContent('MIDI: NO DEVICE');
+		expect(el).toHaveTextContent('MIDI: no device');
 		expect(el).toHaveAttribute('data-midi-state', 'no-device');
 	});
 
-	it('disconnected renders MIDI: DISCONNECTED with data-midi-state="disconnected"', () => {
+	it('disconnected renders MIDI: disconnected with data-midi-state="disconnected"', () => {
 		flushSync(() => setMidiState({ kind: 'disconnected' }));
 		render(MidiStatus);
 
 		const el = screen.getByTestId('midi-status');
-		expect(el).toHaveTextContent('MIDI: DISCONNECTED');
+		expect(el).toHaveTextContent('MIDI: disconnected');
 		expect(el).toHaveAttribute('data-midi-state', 'disconnected');
 	});
 
-	it('denied renders MIDI: BLOCKED with data-midi-state="denied"', () => {
+	it('denied renders MIDI: blocked with data-midi-state="denied"', () => {
 		flushSync(() => setMidiState({ kind: 'denied' }));
 		render(MidiStatus);
 
 		const el = screen.getByTestId('midi-status');
-		expect(el).toHaveTextContent('MIDI: BLOCKED');
+		expect(el).toHaveTextContent('MIDI: blocked');
 		expect(el).toHaveAttribute('data-midi-state', 'denied');
 	});
 
-	it('error renders MIDI: ERROR with data-midi-state="error"', () => {
+	it('error renders MIDI: error with data-midi-state="error"', () => {
 		flushSync(() => setMidiState({ kind: 'error' }));
 		render(MidiStatus);
 
 		const el = screen.getByTestId('midi-status');
-		expect(el).toHaveTextContent('MIDI: ERROR');
+		expect(el).toHaveTextContent('MIDI: error');
 		expect(el).toHaveAttribute('data-midi-state', 'error');
 	});
 });
@@ -226,10 +226,10 @@ describe('MidiStatus accessibility', () => {
 
 	it('names the retry on every retryable state, keeping the visible label inside the accessible name', () => {
 		const cases: Array<[Parameters<typeof setMidiState>[0]['kind'], string]> = [
-			['no-device', 'MIDI: NO DEVICE, retry connecting'],
-			['disconnected', 'MIDI: DISCONNECTED, retry connecting'],
-			['denied', 'MIDI: BLOCKED, retry connecting'],
-			['error', 'MIDI: ERROR, retry connecting']
+			['no-device', 'MIDI: no device, retry connecting'],
+			['disconnected', 'MIDI: disconnected, retry connecting'],
+			['denied', 'MIDI: blocked, retry connecting'],
+			['error', 'MIDI: error, retry connecting']
 		];
 
 		for (const [kind, expected] of cases) {
@@ -250,7 +250,7 @@ describe('MidiStatus accessibility', () => {
 
 		const el = screen.getByTestId('midi-status');
 		expect(el).not.toHaveAttribute('aria-label');
-		expect(el).toHaveAccessibleName('MIDI: CONNECTING');
+		expect(el).toHaveAccessibleName('MIDI: connecting');
 	});
 
 	it('exposes one persistent polite live region carrying the status text', () => {
@@ -260,7 +260,7 @@ describe('MidiStatus accessibility', () => {
 		const live = screen.getByTestId('midi-status-live');
 		expect(live).toHaveAttribute('role', 'status');
 		expect(live).toHaveAttribute('aria-live', 'polite');
-		expect(live).toHaveTextContent('CONNECT MIDI');
+		expect(live).toHaveTextContent('Connect MIDI');
 	});
 
 	it('keeps the SAME live-region element across enabling -> connected, so the change is announced', () => {
@@ -268,7 +268,7 @@ describe('MidiStatus accessibility', () => {
 		render(MidiStatus);
 
 		const live = screen.getByTestId('midi-status-live');
-		expect(live).toHaveTextContent('MIDI: CONNECTING');
+		expect(live).toHaveTextContent('MIDI: connecting');
 
 		flushSync(() => setMidiState({ kind: 'connected', deviceId: 'in-1', deviceName: 'Yamaha P-125' }));
 
@@ -339,18 +339,18 @@ describe('MidiStatus accessibility', () => {
 });
 
 describe('MidiStatus device-name handling', () => {
-	it('deviceName "" renders MIDI: MIDI DEVICE (the readable fallback)', () => {
+	it('deviceName "" renders MIDI: MIDI device (the readable fallback)', () => {
 		flushSync(() => setMidiState({ kind: 'connected', deviceId: 'in-1', deviceName: '' }));
 		render(MidiStatus);
 
-		expect(screen.getByTestId('midi-status')).toHaveTextContent('MIDI: MIDI DEVICE');
+		expect(screen.getByTestId('midi-status')).toHaveTextContent('MIDI: MIDI device');
 	});
 
-	it('deviceName "   " (whitespace only) also renders MIDI: MIDI DEVICE', () => {
+	it('deviceName "   " (whitespace only) also renders MIDI: MIDI device', () => {
 		flushSync(() => setMidiState({ kind: 'connected', deviceId: 'in-1', deviceName: '   ' }));
 		render(MidiStatus);
 
-		expect(screen.getByTestId('midi-status')).toHaveTextContent('MIDI: MIDI DEVICE');
+		expect(screen.getByTestId('midi-status')).toHaveTextContent('MIDI: MIDI device');
 	});
 
 	it('a 40-character device name renders only its first 24 characters', () => {
@@ -404,13 +404,13 @@ describe('MidiStatus French copy', () => {
 		flushSync(() => setMidiState({ kind: 'idle' }));
 		render(MidiStatus);
 		flushSync(() => setLocale('fr'));
-		expect(screen.getByTestId('midi-status')).toHaveTextContent('CONNECTER MIDI');
+		expect(screen.getByTestId('midi-status')).toHaveTextContent('Connecter MIDI');
 
 		flushSync(() => setMidiState({ kind: 'no-device' }));
-		expect(screen.getByTestId('midi-status')).toHaveTextContent('MIDI : AUCUN APPAREIL');
+		expect(screen.getByTestId('midi-status')).toHaveTextContent('MIDI : aucun appareil');
 
 		flushSync(() => setMidiState({ kind: 'disconnected' }));
-		expect(screen.getByTestId('midi-status')).toHaveTextContent('MIDI : DÉCONNECTÉ');
+		expect(screen.getByTestId('midi-status')).toHaveTextContent('MIDI : déconnecté');
 
 		flushSync(() =>
 			setMidiState({ kind: 'connected', deviceId: 'in-1', deviceName: 'Yamaha P-125' })
@@ -423,6 +423,6 @@ describe('MidiStatus French copy', () => {
 		render(MidiStatus);
 		flushSync(() => setLocale('fr'));
 
-		expect(screen.getByTestId('midi-status')).toHaveTextContent('MIDI : APPAREIL MIDI');
+		expect(screen.getByTestId('midi-status')).toHaveTextContent('MIDI : Appareil MIDI');
 	});
 });

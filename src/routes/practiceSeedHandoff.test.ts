@@ -137,7 +137,7 @@ describe('practice seed handoff (REG-01)', () => {
 		// The seed hands off to PLAYING the chord, not to picking its name out
 		// of four choices: every surface that writes a seed has just shown the
 		// user the answer.
-		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('PLAY IT');
+		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Play it');
 		expect(screen.getByTestId('practice-chord-drill')).toHaveAttribute('data-mode', 'see-play');
 		expect(screen.getByTestId('chord-drill-play-prompt')).toHaveTextContent('Cm7');
 		expect(screen.queryByTestId('choice-grid')).not.toBeInTheDocument();
@@ -171,7 +171,7 @@ describe('practice seed handoff (REG-01)', () => {
 		const preStart = await screen.findByTestId('practice-pre-start');
 		// Not the done branch: the day owes nothing, but the USER asked for this.
 		expect(within(preStart).getByRole('button', { name: 'Start practice' })).toBeInTheDocument();
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 TO GO');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 to go');
 
 		await fireEvent.click(within(preStart).getByRole('button', { name: 'Start practice' }));
 
@@ -198,14 +198,14 @@ describe('practice seed handoff (REG-01)', () => {
 		const preStart = await screen.findByTestId('practice-pre-start');
 		// The deduped-out formula card is still FSRS-due and this round never
 		// asks it, so it is reported as waiting rather than dropped silently.
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 TODAY · 1 WAITING');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 today · 1 waiting');
 
 		await fireEvent.click(within(preStart).getByRole('button', { name: 'Start practice' }));
 
 		// Exactly one question: the seeded see-play item, not a see-play item
 		// followed by a name-it item for the same symbol.
-		expect(screen.getByTestId('practice-register')).toHaveTextContent('1 LEFT');
-		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('PLAY IT');
+		expect(screen.getByTestId('practice-register')).toHaveTextContent('1 left');
+		expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Play it');
 		expect(screen.getByTestId('chord-drill-play-prompt')).toHaveTextContent('Cm7');
 	});
 
@@ -231,7 +231,7 @@ describe('practice seed handoff (REG-01)', () => {
 
 		await screen.findByTestId('practice-pre-start');
 		expect(screen.getByTestId('practice-due-register')).toHaveTextContent(
-			'5 OF 12 DONE TODAY · 2 TO GO · 1 ON REQUEST'
+			'5 of 12 done today · 2 to go · 1 on request'
 		);
 	});
 
@@ -250,12 +250,12 @@ describe('practice seed handoff (REG-01)', () => {
 		render(PracticePage);
 
 		const preStart = await screen.findByTestId('practice-pre-start');
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('2 CARDS DUE TODAY');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('2 cards due today');
 
 		await fireEvent.click(within(preStart).getByRole('button', { name: 'Start practice' }));
 
 		expect(screen.getByTestId('chord-drill-play-prompt')).toHaveTextContent('Dm7');
-		expect(screen.getByTestId('practice-register')).toHaveTextContent('2 LEFT');
+		expect(screen.getByTestId('practice-register')).toHaveTextContent('2 left');
 	});
 
 	it('keeps one question when both channels ask for the same chord', async () => {
@@ -268,7 +268,7 @@ describe('practice seed handoff (REG-01)', () => {
 		const preStart = await screen.findByTestId('practice-pre-start');
 		await fireEvent.click(within(preStart).getByRole('button', { name: 'Start practice' }));
 
-		expect(screen.getByTestId('practice-register')).toHaveTextContent('1 LEFT');
+		expect(screen.getByTestId('practice-register')).toHaveTextContent('1 left');
 	});
 
 	/**
@@ -292,7 +292,7 @@ describe('practice seed handoff (REG-01)', () => {
 
 		await screen.findByTestId('practice-pre-start');
 		expect(screen.getByTestId('practice-due-register')).toHaveTextContent(
-			'12 OF 12 DONE TODAY · 1 TO GO · 2 WAITING'
+			'12 of 12 done today · 1 to go · 2 waiting'
 		);
 	});
 
@@ -315,7 +315,7 @@ describe('practice seed handoff (REG-01)', () => {
 
 		await screen.findByTestId('practice-pre-start');
 		expect(screen.getByTestId('practice-due-register')).toHaveTextContent(
-			'12 OF 12 DONE TODAY · 1 TO GO · 1 WAITING'
+			'12 of 12 done today · 1 to go · 1 waiting'
 		);
 	});
 
@@ -335,8 +335,8 @@ describe('practice seed handoff (REG-01)', () => {
 		render(PracticePage);
 
 		const preStart = await screen.findByTestId('practice-pre-start');
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 CARD DUE TODAY');
-		expect(screen.getByTestId('practice-due-register')).not.toHaveTextContent('WAITING');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('1 card due today');
+		expect(screen.getByTestId('practice-due-register')).not.toHaveTextContent('waiting');
 
 		await fireEvent.click(within(preStart).getByRole('button', { name: 'Start practice' }));
 		for (const key of ['C key', 'D\u266F key', 'G key', 'A\u266F key']) {
@@ -381,7 +381,7 @@ describe('practice seed handoff (REG-01)', () => {
 	/**
 	 * Seeds bypass the daily cut but still bank into the day ledger, so the day
 	 * can hold more answers than the target and the resume fraction went above
-	 * one ("13 OF 12 DONE TODAY").
+	 * one ("13 of 12 done today").
 	 */
 	it('clamps the resume fraction when seeds pushed the day past its target', async () => {
 		const today = {
@@ -397,7 +397,7 @@ describe('practice seed handoff (REG-01)', () => {
 
 		await screen.findByTestId('practice-pre-start');
 		expect(screen.getByTestId('practice-due-register')).toHaveTextContent(
-			'12 OF 12 DONE TODAY · 1 TO GO'
+			'12 of 12 done today · 1 to go'
 		);
 	});
 

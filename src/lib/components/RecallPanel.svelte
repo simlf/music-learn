@@ -51,7 +51,7 @@
 	</Button>
 </div>
 
-<div class="border-ink bg-paper-bright mt-4 border-2 px-2 py-6 sm:px-6">
+<div class="border-ink bg-paper-bright mt-4 border px-2 py-6 sm:px-6">
 	{#if mode === 'review'}
 		{#key songFilterOn}
 			<RecallSession onViewMap={() => (mode = 'map')} {songFilterOn} {provenanceIndex} />

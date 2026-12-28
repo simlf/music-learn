@@ -174,8 +174,8 @@
 	onDestroy(stop);
 </script>
 
-<div class="mic-panel border-ink border-2 mt-6 p-4" data-testid="mic-check-panel">
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+<div class="mic-panel border-ink border mt-6 p-4" data-testid="mic-check-panel">
+	<p class="text-label">
 		{t('home.mic.label')}
 	</p>
 	<h2 class="text-heading font-bold">{t('home.mic.heading')}</h2>
@@ -212,10 +212,10 @@
 				class:muted={verdict?.status === 'muted'}
 				data-testid="mic-check-status"
 			>
-				<p class="text-body font-mono">{statusText()}</p>
+				<p class="text-body">{statusText()}</p>
 			</div>
 			{#if verdict?.status !== 'muted'}
-				<p class="text-label text-muted font-mono mt-2" data-testid="mic-check-heard">
+				<p class="text-label text-muted mt-2" data-testid="mic-check-heard">
 					{t('home.mic.hearing-prefix')}
 					{heardLine()}
 				</p>
@@ -226,7 +226,7 @@
 
 <style>
 	.verdict-box {
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		transition:
 			background-color 150ms ease-out,

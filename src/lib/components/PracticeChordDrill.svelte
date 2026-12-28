@@ -7,7 +7,7 @@
 		type ChordQuestion,
 		type NameItVariant
 	} from '$lib/drills/generateQuestion';
-	import { spellChord } from '$lib/theory/chord';
+	import { spellChord, chordText } from '$lib/theory/chord';
 	import { matchChord, type MatchResult } from '$lib/drills/matchChord';
 	import { toAsciiAccidentals } from '$lib/theory/interval';
 	import { ensureAudioReady, playChord } from '$lib/audio/audio';
@@ -516,13 +516,13 @@
 				>
 					{#if pickingNotes}
 						<!-- One span per note, gapped: a bare "A C E" string reads as "ACE" at this size. -->
-						<span class="inline-flex gap-3 font-serif text-heading font-bold">
+						<span class="inline-flex gap-3 text-heading font-bold">
 							{#each spellingOf(choice).split(' ') as letter, index (index)}
 								<span>{letter}</span>
 							{/each}
 						</span>
 					{:else}
-						<span class="font-chord text-heading">{choice}</span>
+						<span class="font-chord text-heading">{chordText(choice)}</span>
 					{/if}
 				</Button>
 			{/each}
@@ -566,7 +566,7 @@
 					</div>
 				{/if}
 				<p
-					class="text-label text-muted mt-2 font-mono uppercase"
+					class="text-label text-muted mt-2"
 					data-testid="chord-drill-incorrect"
 				>
 					<span aria-hidden="true">✕</span>
@@ -586,7 +586,7 @@
 						the user's extra notes in the gray wrong-fill. This legend names
 						those two fills, reusing the drills feedback copy verbatim.
 					-->
-					<p class="text-label mt-2 flex gap-4 font-mono" data-testid="chord-drill-legend">
+					<p class="text-label mt-2 flex gap-4" data-testid="chord-drill-legend">
 						<span class="inline-flex items-center gap-2">
 							<span
 								class="inline-block h-3 w-3"

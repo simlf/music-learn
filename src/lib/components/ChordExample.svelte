@@ -55,8 +55,8 @@
 			{#each formulaFor(chord) as entry (entry.role + entry.letter)}
 				<div class="flex flex-col items-center gap-1">
 					<IntervalChip role={entry.role} label={entry.label} />
-					<span class="text-label font-mono">{entry.letter}</span>
-					<span class="text-label font-mono">{entry.solfege}</span>
+					<span class="text-label">{entry.letter}</span>
+					<span class="text-label">{entry.solfege}</span>
 				</div>
 			{/each}
 		</div>

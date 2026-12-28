@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { chordText } from '$lib/theory/chord';
 	import { onDestroy, onMount } from 'svelte';
 	import Button from '$lib/components/Button.svelte';
 	import ChordGlyph from '$lib/components/ChordGlyph.svelte';
@@ -412,7 +413,7 @@
 	});
 </script>
 
-<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+<p class="text-label">
 	{t('learn.comping.label')}
 </p>
 <h2 class="text-heading font-bold">{t('learn.comping.heading')}</h2>
@@ -430,7 +431,7 @@
 
 {#if songMode}
 	<div class="flex flex-col gap-2">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<p class="text-label">
 			{t('learn.comping.songMode.label')}
 		</p>
 		<p class="text-body font-bold" data-testid="comping-song-mode-name">{songName}</p>
@@ -442,7 +443,7 @@
 	</div>
 {:else}
 	<div class="flex flex-col gap-2">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<p class="text-label">
 			{t('learn.comping.formLabel')}
 		</p>
 		<div class="flex flex-wrap gap-2" data-testid="comping-form-row">
@@ -460,7 +461,7 @@
 	</div>
 
 	<div class="flex flex-col gap-2">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<p class="text-label">
 			{t('learn.comping.keyLabel')}
 		</p>
 		<div class="flex flex-wrap gap-2" data-testid="comping-key-row">
@@ -479,7 +480,7 @@
 {/if}
 
 <div class="flex flex-col gap-2">
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('learn.comping.tempoLabel')}
 	</p>
 	<div class="flex flex-wrap items-center gap-4" data-testid="comping-tempo-row">
@@ -491,7 +492,7 @@
 		>
 			−
 		</Button>
-		<span class="text-body font-mono font-bold" data-testid="comping-tempo-value">
+		<span class="text-body font-bold" data-testid="comping-tempo-value">
 			{tempo} {t('learn.comping.tempoUnit')}
 		</span>
 		<Button
@@ -506,7 +507,7 @@
 </div>
 
 <div class="flex flex-col gap-2">
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('learn.comping.holdLabel')}
 	</p>
 	<div class="flex flex-wrap gap-2" data-testid="comping-hold-row">
@@ -517,7 +518,7 @@
 </div>
 
 <div class="flex flex-col gap-2">
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('learn.comping.scaleLabel')}
 	</p>
 	<div class="flex flex-wrap gap-2" data-testid="comping-scale-row">
@@ -533,7 +534,7 @@
 </div>
 
 <div class="flex flex-col gap-2">
-	<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+	<p class="text-label">
 		{t('learn.comping.liveCodeLabel')}
 	</p>
 	<div class="flex flex-wrap gap-2" data-testid="comping-livecode-row">
@@ -549,7 +550,7 @@
 </div>
 
 {#if liveCodeOpen}
-	<div class="border-ink flex flex-col gap-2 border-t-2 pt-4" data-testid="comping-livecode-panel">
+	<div class="border-ink flex flex-col gap-2 border-t pt-4" data-testid="comping-livecode-panel">
 		<p class="text-body">{t('learn.comping.liveCodeIntro')}</p>
 		{#if strudelEditorModule}
 			{#await strudelEditorModule then { default: StrudelEditor }}
@@ -558,7 +559,7 @@
 		{/if}
 		<canvas
 			bind:this={liveCodeCanvas}
-			class="border-ink bg-paper-bright h-24 w-full border-2"
+			class="border-ink bg-paper-bright h-24 w-full border"
 			data-testid="comping-livecode-pianoroll"
 		></canvas>
 		<div class="flex flex-wrap gap-2">
@@ -604,10 +605,9 @@
 </div>
 
 {#if currentBar}
-	<div class="border-ink mt-4 flex flex-col gap-4 border-t-2 pt-4">
+	<div class="border-ink mt-4 flex flex-col gap-4 border-t pt-4">
 		<p
-			class="text-label font-mono uppercase"
-			style="letter-spacing: 0.08em;"
+			class="text-label"
 			data-testid="comping-position"
 		>
 			{#if songMode}
@@ -627,15 +627,15 @@
 		<div class="flex flex-wrap gap-2" data-testid="comping-bar-strip">
 			{#each bars as bar (bar.index)}
 				<div
-					class="border-ink flex min-w-[56px] flex-col items-center gap-1 border-2 px-2 py-1 {bar.index ===
+					class="border-ink flex min-w-[56px] flex-col items-center gap-1 border px-2 py-1 {bar.index ===
 					barIndex
 						? 'bg-ink text-paper'
 						: 'text-muted'}"
 					data-testid="comping-bar-chip"
 					data-current={bar.index === barIndex ? 'true' : undefined}
 				>
-					{#if bar.roman}<span class="text-label font-mono">{bar.roman}</span>{/if}
-					<span class="font-chord text-body">{bar.symbol}</span>
+					{#if bar.roman}<span class="text-label">{bar.roman}</span>{/if}
+					<span class="font-chord text-body">{chordText(bar.symbol)}</span>
 				</div>
 			{/each}
 		</div>

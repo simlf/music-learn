@@ -73,7 +73,7 @@ describe('local-first streak chip (B8)', () => {
 
 		renderLayout();
 
-		expect(screen.getByTestId('streak-badge')).toHaveTextContent('3 DAY STREAK');
+		expect(screen.getByTestId('streak-badge')).toHaveTextContent('3 day streak');
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
 
@@ -82,7 +82,7 @@ describe('local-first streak chip (B8)', () => {
 
 		renderLayout();
 
-		expect(screen.getByTestId('streak-badge')).toHaveTextContent('2 DAY STREAK');
+		expect(screen.getByTestId('streak-badge')).toHaveTextContent('2 day streak');
 	});
 
 	it('renders no chip at all for a device with no practice yet', () => {
@@ -109,9 +109,9 @@ describe('local-first streak chip (B8)', () => {
 
 		renderLayout();
 
-		expect(screen.getByTestId('streak-badge')).toHaveTextContent('1 DAY STREAK');
+		expect(screen.getByTestId('streak-badge')).toHaveTextContent('1 day streak');
 		await vi.waitFor(() =>
-			expect(screen.getByTestId('streak-badge')).toHaveTextContent('9 DAY STREAK')
+			expect(screen.getByTestId('streak-badge')).toHaveTextContent('9 day streak')
 		);
 	});
 
@@ -126,7 +126,7 @@ describe('local-first streak chip (B8)', () => {
 		renderLayout();
 
 		await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalled());
-		expect(screen.getByTestId('streak-badge')).toHaveTextContent('4 DAY STREAK');
+		expect(screen.getByTestId('streak-badge')).toHaveTextContent('4 day streak');
 	});
 
 	it('keeps showing the local streak when the streak fetch fails (off tailnet)', async () => {
@@ -140,7 +140,7 @@ describe('local-first streak chip (B8)', () => {
 		renderLayout();
 
 		await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalled());
-		expect(screen.getByTestId('streak-badge')).toHaveTextContent('2 DAY STREAK');
+		expect(screen.getByTestId('streak-badge')).toHaveTextContent('2 day streak');
 	});
 });
 
@@ -255,7 +255,7 @@ describe('Today tab due-count badge (B7)', () => {
 		document.dispatchEvent(new Event('visibilitychange'));
 
 		await waitFor(() =>
-			expect(screen.getByTestId('streak-badge')).toHaveTextContent('1 DAY STREAK')
+			expect(screen.getByTestId('streak-badge')).toHaveTextContent('1 day streak')
 		);
 	});
 

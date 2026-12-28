@@ -58,7 +58,7 @@
 		<section
 			id="learn-comping"
 			data-testid="learn-comping"
-			class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+			class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 		>
 			<CompingLoop />
 		</section>
@@ -73,35 +73,35 @@
 		-->
 		<section data-testid="learn-book" class="flex flex-col gap-4">
 			{#each BOOK_PARTS as part (part.partKey)}
-				<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;" data-testid="learn-book-part">
+				<p class="text-label" data-testid="learn-book-part">
 					{t(part.partKey)}
 				</p>
 				{#each part.chapters as chapter (chapter.id)}
 					<a
-						class="chapter-row border-ink bg-paper-bright flex flex-col gap-2 border-2 px-4 py-4"
+						class="chapter-row border-ink bg-paper-bright flex flex-col gap-2 border px-4 py-4"
 						href="/learn/{chapter.id}"
 						data-testid="learn-chapter-row"
 					>
-						<span class="text-label text-muted font-mono uppercase">
+						<span class="text-label text-muted">
 							{t('book.chapter.label')} {chapter.number}
 						</span>
 						<span class="text-heading font-bold">{t(chapter.titleKey)}</span>
 						<span class="text-body">{t(chapter.ideaKey)}</span>
-						<span class="text-label font-mono uppercase underline">{t('book.learn.open')}</span>
+						<span class="text-label underline">{t('book.learn.open')}</span>
 					</a>
 				{/each}
 			{/each}
 		</section>
 
 		<section data-testid="learn-theory" class="flex flex-col gap-4">
-			<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+			<p class="text-label">
 				{t('learn.section.theory.label')}
 			</p>
 			<TheoryLessons />
 		</section>
 
 		<section data-testid="learn-explore" class="flex flex-col gap-4">
-			<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+			<p class="text-label">
 				{t('learn.section.explore.label')}
 			</p>
 			<h2 class="text-heading font-bold">{t('learn.section.explore.heading')}</h2>
@@ -110,9 +110,9 @@
 
 		<section
 			data-testid="learn-interval-reference"
-			class="border-ink bg-paper-bright flex flex-col gap-4 border-2 px-4 py-6"
+			class="border-ink bg-paper-bright flex flex-col gap-4 border px-4 py-6"
 		>
-			<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+			<p class="text-label">
 				{t('learn.section.interval.label')}
 			</p>
 			<h2 class="text-heading font-bold">{t('learn.section.interval.heading')}</h2>
@@ -120,7 +120,7 @@
 
 			{#each INTERVAL_REFERENCE_CHORDS as entry (entry.symbol)}
 				<div class="mt-8 flex flex-col gap-4 last:mb-0">
-					<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+					<p class="text-label">
 						{t(entry.labelKey)}
 					</p>
 					<ChordGlyph root="C" quality={entry.quality} />
@@ -139,11 +139,10 @@
 	.chapter-row {
 		color: var(--color-ink);
 		text-decoration: none;
-		box-shadow: 3px 3px 0 var(--color-ink);
 	}
 
 	.chapter-row:hover,
 	.chapter-row:focus-visible {
-		box-shadow: 5px 5px 0 var(--color-ink);
+		background-color: var(--color-tint);
 	}
 </style>

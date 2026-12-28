@@ -37,7 +37,7 @@
 </script>
 
 <p
-	class="inspect-register text-label font-mono uppercase"
+	class="inspect-register text-label"
 	class:inspect-register--idle={payload === null}
 	data-testid="inspect-register"
 	aria-live="polite"

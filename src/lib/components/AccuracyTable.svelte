@@ -24,11 +24,11 @@
 <table class="accuracy-table w-full" data-testid="accuracy-table">
 	<thead>
 		<tr>
-			<th class="text-label font-mono">{t('progress.table.header.symbol')}</th>
-			<th class="text-label font-mono hidden sm:table-cell">{t('progress.table.header.kind')}</th
+			<th class="text-label">{t('progress.table.header.symbol')}</th>
+			<th class="text-label hidden sm:table-cell">{t('progress.table.header.kind')}</th
 			>
-			<th class="text-label font-mono">{t('progress.table.header.attempts')}</th>
-			<th class="text-label font-mono">{t('progress.table.header.accuracy')}</th>
+			<th class="text-label">{t('progress.table.header.attempts')}</th>
+			<th class="text-label">{t('progress.table.header.accuracy')}</th>
 		</tr>
 	</thead>
 	<tbody>

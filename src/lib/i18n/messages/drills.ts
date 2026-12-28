@@ -25,8 +25,8 @@ import type { LocaleDict } from './index';
 export const drills = {
 	en: {
 		// Score register.
-		'drills.score.right': 'RIGHT',
-		'drills.score.streak': 'STREAK',
+		'drills.score.right': 'right',
+		'drills.score.streak': 'in a row',
 
 		// Identification prompts.
 		'drills.prompt.nameChord': 'Name this chord.',
@@ -83,11 +83,11 @@ export const drills = {
 		'drills.feedback.keysStay': 'Not quite. The keys that stay are right.',
 
 		// End-of-round card.
-		'drills.end.roundComplete': 'ROUND COMPLETE',
-		'drills.end.bestRunPrefix': 'BEST RUN:',
-		'drills.end.bestRunSuffix': 'IN A ROW',
+		'drills.end.roundComplete': 'Round complete',
+		'drills.end.bestRunPrefix': 'Best run:',
+		'drills.end.bestRunSuffix': 'in a row',
 		'drills.end.worthAnotherLook': 'Worth another look:',
-		'drills.end.cleanSheet': 'Clean sheet. The press ran true, mon ami.',
+		'drills.end.cleanSheet': 'No misses.',
 
 		// IntervalScaffold (sketch 005) caption.
 		'drills.scaffold.caption': 'This chord is',
@@ -120,11 +120,11 @@ export const drills = {
 			'You wrote {PICKED}, which spells {GIVEN_SHORT}. This one needs the letter {EXPECTED}, for {CORRECT_SHORT}.',
 		'drills.spell.halfStepContrast': 'Half steps: {A} = {N}, {B} = {M}.',
 		'drills.spell.roundComplete':
-			'All six spelled. Come back here whenever a chart throws an odd spelling at you.'
+			'All six spelled.'
 	},
 	fr: {
-		'drills.score.right': 'BONNES',
-		'drills.score.streak': 'SÉRIE',
+		'drills.score.right': 'bonnes',
+		'drills.score.streak': 'de suite',
 
 		'drills.prompt.nameChord': 'Nomme cet accord.',
 		'drills.prompt.pickNotes': 'Quelles notes forment cet accord ?',
@@ -159,11 +159,11 @@ export const drills = {
 		'drills.button.showMe': 'Montre-moi',
 		'drills.feedback.keysStay': 'Pas tout à fait. Les touches qui restent sont justes.',
 
-		'drills.end.roundComplete': 'MANCHE TERMINÉE',
-		'drills.end.bestRunPrefix': 'MEILLEURE SÉRIE :',
-		'drills.end.bestRunSuffix': 'DE SUITE',
+		'drills.end.roundComplete': 'Manche terminée',
+		'drills.end.bestRunPrefix': 'Meilleure série :',
+		'drills.end.bestRunSuffix': 'de suite',
 		'drills.end.worthAnotherLook': 'À revoir de plus près :',
-		'drills.end.cleanSheet': 'Sans faute. La presse a tourné rond, mon ami.',
+		'drills.end.cleanSheet': 'Aucune erreur.',
 
 		'drills.scaffold.caption': 'Cet accord est',
 
@@ -182,6 +182,6 @@ export const drills = {
 			'Tu as écrit {PICKED}, ça épelle {GIVEN_SHORT}. Il fallait la lettre {EXPECTED}, pour {CORRECT_SHORT}.',
 		'drills.spell.halfStepContrast': 'Demi-tons : {A} = {N}, {B} = {M}.',
 		'drills.spell.roundComplete':
-			"Les six sont épelés. Reviens ici dès qu'une grille t'envoie une orthographe bizarre."
+			'Les six sont épelés.'
 	}
 } satisfies LocaleDict;

@@ -129,7 +129,7 @@ describe('major-scale build lesson: reachability (x3-scale-lesson audit fix)', (
 		);
 
 		const build = within(scaleSection()).getByTestId('build-session');
-		expect(within(build).getByTestId('build-register')).toHaveTextContent('STEP 1 OF 7');
+		expect(within(build).getByTestId('build-register')).toHaveTextContent('Step 1 of 7');
 		expect(within(build).getByTestId('build-step-line')).toHaveTextContent(
 			'Take a whole step up from G.'
 		);
@@ -186,7 +186,7 @@ describe('major-scale build lesson: reachability (x3-scale-lesson audit fix)', (
 		await fireEvent.click(within(section).getByRole('button', { name: 'F major' }));
 
 		const build = within(section).getByTestId('build-session');
-		expect(within(build).getByTestId('build-register')).toHaveTextContent('STEP 1 OF 7');
+		expect(within(build).getByTestId('build-register')).toHaveTextContent('Step 1 of 7');
 		expect(within(build).getByTestId('build-step-line')).toHaveTextContent(
 			'Take a whole step up from F.'
 		);

@@ -111,10 +111,9 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		font-family: var(--font-mono);
 		font-weight: 700;
 		padding: var(--spacing-xs) var(--spacing-sm);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 	}
 
 	.tone-chip.root {
@@ -157,7 +156,6 @@
 		align-items: center;
 		justify-content: center;
 		align-self: center;
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		font-weight: 700;
 		padding: var(--spacing-xs) var(--spacing-sm);
@@ -174,7 +172,7 @@
 	   whole point (SHAPE-01). */
 	.gap-chip.M3 {
 		background: var(--color-paper-bright);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		color: var(--color-ink);
 	}
 
@@ -184,7 +182,7 @@
 	   state; it is not a dead fallback. */
 	.gap-chip.other {
 		background: none;
-		border: 2px dashed var(--color-faint);
+		border: 1px dashed var(--color-faint);
 		color: var(--color-muted);
 	}
 
@@ -193,7 +191,6 @@
 		flex-wrap: wrap;
 		gap: var(--spacing-md);
 		margin-top: var(--spacing-sm);
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		color: var(--color-muted);
 	}

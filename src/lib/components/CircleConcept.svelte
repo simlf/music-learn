@@ -117,7 +117,6 @@
 
 	.label {
 		fill: var(--color-ink);
-		font-family: var(--font-serif);
 		font-weight: 700;
 		font-size: 11px;
 		text-anchor: middle;
@@ -130,7 +129,6 @@
 
 	.tag {
 		fill: var(--color-ink);
-		font-family: var(--font-mono);
 		font-weight: 700;
 		font-size: 11px;
 		text-anchor: middle;

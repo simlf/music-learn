@@ -12,7 +12,7 @@
 		formatDayInterval,
 		type QueueItem
 	} from '$lib/srs/session';
-	import { spellChord } from '$lib/theory/chord';
+	import { spellChord, chordText } from '$lib/theory/chord';
 	import { chromaOf, intervalFromShort, transposeFrom } from '$lib/theory/interval';
 	import { majorScaleNotes } from '$lib/theory/scale';
 	import { formulaFor } from '$lib/lookup/chordPresentation';
@@ -40,7 +40,7 @@
 	/**
 	 * Mode-signal chip label (UI-SPEC "Mode Surfaces" / Scope Decision 8):
 	 * every mode a queue item can carry, including the pre-existing `formula`
-	 * mode, reads its own uppercase label immediately below the "N LEFT
+	 * mode, reads its own label immediately below the "N LEFT
 	 * TODAY" register. The arrow is the same "→" glyph already used
 	 * elsewhere in this codebase, never an em dash.
 	 */
@@ -870,7 +870,7 @@
 				>
 					<span class="flex flex-col items-center gap-1">
 						<span class="text-heading font-bold">{grade.label}</span>
-						<span class="text-label font-mono">{intervalTag(grade.rating)}</span>
+						<span class="text-label">{intervalTag(grade.rating)}</span>
 					</span>
 				</Button>
 			{/each}
@@ -952,7 +952,7 @@
 {/snippet}
 
 {#if pageState === 'loading'}
-	<p class="text-label font-mono uppercase" data-testid="recall-loading">
+	<p class="text-label" data-testid="recall-loading">
 		{t('recall.state.loading')}
 	</p>
 {:else if pageState === 'empty-no-deck'}
@@ -1000,7 +1000,7 @@
 {:else if pageState === 'complete'}
 	<div data-testid="recall-complete">
 		<p class="text-heading font-bold">{t('recall.complete.heading')}</p>
-		<p class="text-label mt-2 font-mono uppercase" data-testid="recall-reviewed-count">
+		<p class="text-label mt-2" data-testid="recall-reviewed-count">
 			{reviewedCount} {t('recall.register.reviewed-today')}
 		</p>
 		<div class="mt-6">
@@ -1011,10 +1011,10 @@
 		</div>
 	</div>
 {:else if pageState === 'reviewing' && currentItem}
-	<p class="text-label font-mono uppercase" aria-live="polite" data-testid="recall-register">
+	<p class="text-label" aria-live="polite" data-testid="recall-register">
 		{remaining} {t('recall.register.left-today')}
 	</p>
-	<p class="text-label mt-2 font-mono uppercase" data-testid="recall-mode-chip">
+	<p class="text-label mt-2" data-testid="recall-mode-chip">
 		{MODE_LABELS[currentItem.mode as Mode]}
 	</p>
 
@@ -1080,7 +1080,7 @@
 					<p class="text-body mt-4">{t('recall.prompt.formula-question')}</p>
 				{:else if currentFact.factKind === 'interval-size'}
 					{@const targetLetter = transposeFrom('C', currentFact.short)}
-					<p class="text-heading font-serif font-bold">
+					<p class="text-heading font-bold">
 						C {t('recall.prompt.c-to')} {targetLetter}
 					</p>
 					<p class="text-body mt-4">{t('recall.prompt.interval-question')}</p>
@@ -1118,7 +1118,7 @@
 							</button>
 						{/each}
 					</div>
-					<p class="text-label mt-1 font-mono">{t('recall.confidence.legend')}</p>
+					<p class="text-label mt-1">{t('recall.confidence.legend')}</p>
 				</div>
 			{/if}
 
@@ -1137,8 +1137,8 @@
 							{#each formulaFor(chord) as entry (entry.role + entry.letter)}
 								<div class="flex flex-col items-center gap-1">
 									<IntervalChip role={entry.role} label={entry.label} longName={entry.longFr} />
-									<span class="text-label font-mono">{entry.letter}</span>
-									<span class="text-label font-mono">{entry.solfege}</span>
+									<span class="text-label">{entry.letter}</span>
+									<span class="text-label">{entry.solfege}</span>
 								</div>
 							{/each}
 						</div>
@@ -1153,7 +1153,7 @@
 						<p class="text-body">{t('recall.reveal.note')}</p>
 						{#if degreeNote}
 							<div
-								class="mt-4 inline-block border-2 p-2"
+								class="mt-4 inline-block border p-2"
 								style={`border-color: var(--color-ink); background-color: var(--color-${degreeNote.role}); color: var(--color-on-${degreeNote.role});`}
 							>
 								<NoteLabel letter={degreeNote.letter} solfege={degreeNote.solfege} highlighted />
@@ -1202,9 +1202,9 @@
 						<p class="text-body font-bold">{confirmationText}</p>
 					{:else}
 						<div class="bg-ink p-4">
-							<p class="text-label text-mustard font-mono uppercase">{headlineText}</p>
+							<p class="text-label text-mustard">{headlineText}</p>
 						</div>
-						<p class="text-label mt-4 flex gap-4 font-mono" data-testid="recall-mode-a-legend">
+						<p class="text-label mt-4 flex gap-4" data-testid="recall-mode-a-legend">
 							<span class="inline-flex items-center gap-2">
 								<span
 									class="inline-block h-3 w-3"
@@ -1267,7 +1267,7 @@
 						aria-label={`${t('recall.aria.answer-prefix')} ${choice}`}
 						onclick={() => handleHearNameChoice(choice)}
 					>
-						<span class="font-chord text-heading">{choice}</span>
+						<span class="font-chord text-heading">{chordText(choice)}</span>
 					</Button>
 				{/each}
 			</div>
@@ -1278,7 +1278,7 @@
 						<p class="text-body font-bold">{confirmationText}</p>
 					{:else}
 						<div class="bg-ink p-4">
-							<p class="text-label text-mustard font-mono uppercase">{headlineText}</p>
+							<p class="text-label text-mustard">{headlineText}</p>
 						</div>
 						<RevealInsight correctSymbol={currentFact.symbol} givenSymbol={hearNameGiven} />
 					{/if}
@@ -1393,7 +1393,7 @@
 			right: 0;
 			bottom: var(--tab-bar-clearance);
 			z-index: 45;
-			border-top: 2px solid var(--color-ink);
+			border-top: 1px solid var(--color-ink);
 			background: var(--color-paper-bright);
 			padding: var(--spacing-sm);
 			padding-bottom: 0;
@@ -1435,7 +1435,6 @@
 		height: 44px;
 		border: 1px solid var(--color-ink);
 		border-radius: 0;
-		font-family: var(--font-serif);
 		font-size: 20px;
 		background: var(--color-paper-bright);
 		color: var(--color-ink);

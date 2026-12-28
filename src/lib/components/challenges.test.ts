@@ -68,23 +68,23 @@ function wrongChoice(rightLabel: string): HTMLElement {
 describe('SprintChallenge', () => {
 	it('scores right answers with a rising combo and lets a miss cost only the combo', async () => {
 		render(SprintChallenge, { props: { pool: ['C'], onAgain: vi.fn() } });
-		expect(screen.getByTestId('sprint-register')).toHaveTextContent('1:00 LEFT · 0 POINTS');
+		expect(screen.getByTestId('sprint-register')).toHaveTextContent('1:00 left · 0 points');
 
 		for (let i = 0; i < 4; i++) {
 			await fireEvent.click(screen.getByRole('button', { name: 'Answer: C E G' }));
 			await advance(350);
 		}
 		// x1, x1, x1, then x2: 10 + 10 + 10 + 20.
-		expect(screen.getByTestId('sprint-register')).toHaveTextContent('50 POINTS');
-		expect(screen.getByTestId('sprint-combo')).toHaveTextContent('COMBO ×2');
-		expect(screen.getByTestId('sprint-combo')).toHaveTextContent('4 IN A ROW');
+		expect(screen.getByTestId('sprint-register')).toHaveTextContent('50 points');
+		expect(screen.getByTestId('sprint-combo')).toHaveTextContent('Combo ×2');
+		expect(screen.getByTestId('sprint-combo')).toHaveTextContent('4 in a row');
 		expect(playChordMock).toHaveBeenCalledTimes(4);
 
 		await fireEvent.click(wrongChoice('C E G'));
 		expect(screen.getByTestId('challenge-choice-grid').querySelector('[data-state="shown"]')).not.toBeNull();
 		await advance(900);
-		expect(screen.getByTestId('sprint-register')).toHaveTextContent('50 POINTS');
-		expect(screen.getByTestId('sprint-combo')).toHaveTextContent('COMBO ×1');
+		expect(screen.getByTestId('sprint-register')).toHaveTextContent('50 points');
+		expect(screen.getByTestId('sprint-combo')).toHaveTextContent('Combo ×1');
 	});
 
 	it('ends after sixty seconds on a NEW BEST end card and records the day, never an FSRS grade', async () => {
@@ -92,8 +92,8 @@ describe('SprintChallenge', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Answer: C E G' }));
 		await advance(60_000);
 
-		expect(screen.getByText("TIME'S UP")).toBeInTheDocument();
-		expect(screen.getByTestId('challenge-end-result')).toHaveTextContent('10 POINTS');
+		expect(screen.getByText("Time's up")).toBeInTheDocument();
+		expect(screen.getByTestId('challenge-end-result')).toHaveTextContent('10 points');
 		expect(screen.getByTestId('challenge-new-best')).toBeInTheDocument();
 		expect(readBest('sprint')).toBe(10);
 		expect(readPracticeDays()).toEqual(['2026-10-26']);
@@ -107,7 +107,7 @@ describe('SprintChallenge', () => {
 		await advance(60_000);
 
 		expect(screen.queryByTestId('challenge-new-best')).toBeNull();
-		expect(screen.getByTestId('challenge-best')).toHaveTextContent('BEST 300');
+		expect(screen.getByTestId('challenge-best')).toHaveTextContent('Best 300');
 		expect(readBest('sprint')).toBe(300);
 	});
 });
@@ -116,7 +116,7 @@ describe('EarDuelChallenge', () => {
 	it('plays each chord, moves on by itself after a right answer, and scores the duel', async () => {
 		render(EarDuelChallenge, { props: { pool: ['C'], onAgain: vi.fn() } });
 		expect(playChordMock).toHaveBeenCalledTimes(1);
-		expect(screen.getByTestId('ear-duel-register')).toHaveTextContent(`CHORD 1 OF ${EAR_DUEL_ROUNDS}`);
+		expect(screen.getByTestId('ear-duel-register')).toHaveTextContent(`Chord 1 of ${EAR_DUEL_ROUNDS}`);
 
 		for (let i = 0; i < EAR_DUEL_ROUNDS; i++) {
 			await fireEvent.click(screen.getByRole('button', { name: 'Answer: C' }));
@@ -134,15 +134,15 @@ describe('EarDuelChallenge', () => {
 		render(EarDuelChallenge, { props: { pool: ['C'], onAgain: vi.fn() } });
 		await fireEvent.click(screen.getByRole('button', { name: 'Answer: C' }));
 		await advance(700);
-		expect(screen.getByTestId('ear-duel-register')).toHaveTextContent('1 IN A ROW');
+		expect(screen.getByTestId('ear-duel-register')).toHaveTextContent('1 in a row');
 
 		await fireEvent.click(wrongChoice('C'));
 		await advance(5_000);
-		expect(screen.getByTestId('ear-duel-register')).toHaveTextContent('CHORD 2 OF');
-		expect(screen.getByTestId('ear-duel-register')).toHaveTextContent('0 IN A ROW');
+		expect(screen.getByTestId('ear-duel-register')).toHaveTextContent('Chord 2 of');
+		expect(screen.getByTestId('ear-duel-register')).toHaveTextContent('0 in a row');
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-		expect(screen.getByTestId('ear-duel-register')).toHaveTextContent('CHORD 3 OF');
+		expect(screen.getByTestId('ear-duel-register')).toHaveTextContent('Chord 3 of');
 	});
 
 	it('says so when sound is off instead of failing silently', () => {
@@ -162,12 +162,12 @@ describe('KeyClimbChallenge', () => {
 
 	it('climbs key by key on the on-screen keyboard and keeps the best time per quality', async () => {
 		render(KeyClimbChallenge, { props: { quality: '', onAgain: vi.fn() } });
-		expect(screen.getByTestId('key-climb-register')).toHaveTextContent('KEY 1 OF 2 · 0:00');
+		expect(screen.getByTestId('key-climb-register')).toHaveTextContent('Key 1 of 2 · 0:00');
 
 		await play(['C', 'E', 'G']);
 		expect(screen.getByTestId('key-climb-right')).toBeInTheDocument();
 		await advance(450);
-		expect(screen.getByTestId('key-climb-register')).toHaveTextContent('KEY 2 OF 2');
+		expect(screen.getByTestId('key-climb-register')).toHaveTextContent('Key 2 of 2');
 
 		await advance(10_000);
 		await play(['F', 'A', 'C']);
@@ -184,7 +184,7 @@ describe('KeyClimbChallenge', () => {
 		render(KeyClimbChallenge, { props: { quality: '', onAgain: vi.fn() } });
 		await play(['C', 'E', 'A']);
 		expect(screen.getByTestId('key-climb-retry')).toBeInTheDocument();
-		expect(screen.getByTestId('key-climb-register')).toHaveTextContent('KEY 1 OF 2');
+		expect(screen.getByTestId('key-climb-register')).toHaveTextContent('Key 1 of 2');
 
 		// Fix it: drop the A, add the G.
 		await fireEvent.click(screen.getAllByRole('button', { name: 'A key, selected' })[0]);

@@ -45,9 +45,9 @@ describe('STUDY MODE toggle on /progress (HEAR-02)', () => {
 	it('renders the STUDY MODE label and a "Toggle study mode" button defaulting to STUDY MODE OFF', () => {
 		render(ProgressPage);
 
-		expect(screen.getByText('STUDY MODE')).toBeInTheDocument();
+		expect(screen.getByText('Study mode')).toBeInTheDocument();
 		const button = screen.getByRole('button', { name: 'Toggle study mode' });
-		expect(button).toHaveTextContent('STUDY MODE OFF');
+		expect(button).toHaveTextContent('Study mode off');
 	});
 
 	it('clicking the button flips its text to STUDY MODE ON and calls setStudyModeEnabled(true)', async () => {
@@ -56,15 +56,15 @@ describe('STUDY MODE toggle on /progress (HEAR-02)', () => {
 		const button = screen.getByRole('button', { name: 'Toggle study mode' });
 		await fireEvent.click(button);
 
-		expect(button).toHaveTextContent('STUDY MODE ON');
+		expect(button).toHaveTextContent('Study mode on');
 		expect(setStudyModeEnabledMock).toHaveBeenCalledWith(true);
 	});
 
 	it('the SOUND toggle still renders alongside it (no regression)', () => {
 		render(ProgressPage);
 
-		expect(screen.getByText('SOUND')).toBeInTheDocument();
+		expect(screen.getByText('Sound')).toBeInTheDocument();
 		const soundButton = screen.getByRole('button', { name: 'Toggle sound' });
-		expect(soundButton).toHaveTextContent('SOUND OFF');
+		expect(soundButton).toHaveTextContent('Sound off');
 	});
 });

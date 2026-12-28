@@ -136,7 +136,7 @@
 			target.direction === 'ascending' ? 'scales.drill.ascending' : 'scales.drill.descending';
 		return t('scales.drill.register')
 			.replace('{N}', String(target.degree))
-			.replace('{DIR}', t(directionKey).toUpperCase());
+			.replace('{DIR}', t(directionKey));
 	});
 
 	// A new tonic/scale (or "Run it again") starts the drill over.
@@ -344,7 +344,7 @@
 <div class="scale-keyboard-drill" data-testid="scale-keyboard-drill">
 	{#if drill.done}
 		<div
-			class="border-ink bg-paper-bright complete mt-2 border-2 px-4 py-6"
+			class="border-ink bg-paper-bright complete mt-2 border px-4 py-6"
 			data-testid="scale-keyboard-complete"
 		>
 			<p class="msg">{t('scales.drill.complete').replace('{TONIC}', tonic)}</p>
@@ -353,7 +353,7 @@
 	{:else}
 		<p class="text-body">{t('scales.drill.prompt').replace('{TONIC}', tonic)}</p>
 		<p
-			class="register text-label mt-2 font-mono uppercase"
+			class="register text-label mt-2"
 			data-testid="scale-keyboard-register"
 			aria-live="polite"
 		>
@@ -525,9 +525,15 @@
 	   elsewhere, and grading accepts a correct tap on any of them, so without
 	   this ring nothing distinguishes "the" expected tonic key from its
 	   duplicates before the first tap lands. Stays visible after filling too
-	   (an inset ring layers fine over a role fill color). */
+	   (an inset ring layers fine over a role fill color). Focus keeps its
+	   own ink ring, or it would be invisible on this key. */
 	.key[data-tonic-key='true'] {
-		box-shadow: inset 0 0 0 3px var(--color-verdigris);
+		outline: 3px solid var(--color-verdigris);
+		outline-offset: -3px;
+	}
+
+	.key[data-tonic-key='true']:focus-visible {
+		outline-color: var(--color-ink);
 	}
 
 	.key--root {
@@ -561,7 +567,7 @@
 	}
 
 	.complete .msg {
-		font: 700 var(--text-heading) / 1.2 var(--font-serif);
+		font: 700 var(--text-heading) / 1.2 var(--font-sans);
 		color: var(--color-verdigris);
 		margin: 0 0 var(--spacing-sm);
 	}

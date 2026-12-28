@@ -11,6 +11,12 @@ export function chordLabel(chord: ChordResult): string {
 	return chord.root + chord.symbol.slice(chord.root.length);
 }
 
+/** A stored symbol as a chart prints it (E♭m7 for "Ebm7"), or the text itself if it does not spell. */
+export function chordText(symbol: string): string {
+	const chord = spellChord(symbol);
+	return chord.recognized ? chordLabel(chord) : symbol;
+}
+
 /**
  * Spells a jazz chord symbol into a fully typed ChordResult: enharmonically
  * correct notes (one letter per scale degree), tagged with interval role,

@@ -173,7 +173,7 @@ describe('the tier unlock moment', () => {
 		savePreset('blue-bossa-cm');
 		localStorage.setItem('music-learn:tier-seen', '2');
 		const first = render(TodayPage);
-		expect(await screen.findByTestId('today-unlocked')).toHaveTextContent('New tier open: The big three sevenths.');
+		expect(await screen.findByTestId('today-unlocked')).toHaveTextContent('New level open: The big three sevenths.');
 		first.unmount();
 
 		render(TodayPage);

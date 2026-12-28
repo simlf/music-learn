@@ -25,7 +25,7 @@
 	import { BARS_PER_ROW, songBars, type Bar } from '$lib/practice/songBars';
 	import { listSongs, type Song } from '$lib/practice/songs';
 	import { getAllCards, type CardRecord } from '$lib/srs/deck';
-	import { spellChord } from '$lib/theory/chord';
+	import { spellChord, chordText } from '$lib/theory/chord';
 	import { toAsciiAccidentals } from '$lib/theory/interval';
 	import { tuneColour } from '$lib/ui/tuneColour';
 	import { TEMPO_MARK_KEY } from '$lib/ui/tempoMarkKey';
@@ -289,14 +289,14 @@
 						</p>
 						{#if upcoming !== null}
 							<p class="text-body text-muted" data-testid="sit-in-next">
-								{t('sitin.next').replace('{SYMBOL}', upcoming.symbol)}
+								{t('sitin.next').replace('{SYMBOL}', chordText(upcoming.symbol))}
 							</p>
 						{/if}
 					{:else}
 						<p class="text-body" data-testid="sit-in-layout">{t('sitin.layOut')}</p>
 						{#if upcoming !== null}
 							<p class="text-body text-muted">
-								{t('sitin.next').replace('{SYMBOL}', upcoming.symbol)}
+								{t('sitin.next').replace('{SYMBOL}', chordText(upcoming.symbol))}
 							</p>
 						{/if}
 					{/if}

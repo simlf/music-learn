@@ -130,7 +130,7 @@
 
 <div class="flex flex-col gap-4" data-testid="guide-lines">
 	<div class="flex flex-col gap-2">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">{t('book.ch11.lines.keyLabel')}</p>
+		<p class="text-label">{t('book.ch11.lines.keyLabel')}</p>
 		<div class="flex flex-wrap gap-2" data-testid="guide-lines-key-row">
 			{#each GUIDE_TONE_CYCLE_KEYS as candidate (candidate)}
 				<Button
@@ -145,13 +145,13 @@
 		</div>
 	</div>
 
-	<p class="text-body font-bold" data-testid="guide-lines-symbols">{symbols.join(' ')}</p>
+	<p class="text-body font-chord" data-testid="guide-lines-symbols">{symbols.join(' ')}</p>
 	<p class="text-body" data-testid="guide-lines-upper">{t('book.ch11.lines.upper')} {upperLetters}</p>
 	<p class="text-body" data-testid="guide-lines-lower">{t('book.ch11.lines.lower')} {lowerLetters}</p>
 
 	<canvas
 		bind:this={canvas}
-		class="border-ink bg-paper-bright h-24 w-full border-2"
+		class="border-ink bg-paper-bright h-24 w-full border"
 		data-testid="guide-lines-pianoroll"
 	></canvas>
 
@@ -176,7 +176,7 @@
 	</div>
 
 	{#if editorOpen}
-		<div class="border-ink flex flex-col gap-2 border-t-2 pt-4" data-testid="guide-lines-editor">
+		<div class="border-ink flex flex-col gap-2 border-t pt-4" data-testid="guide-lines-editor">
 			<p class="text-body">{t('book.ch11.lines.editIntro')}</p>
 			{#if strudelEditorModule}
 				{#await strudelEditorModule then { default: StrudelEditor }}

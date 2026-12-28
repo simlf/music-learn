@@ -118,7 +118,7 @@ describe('the tier path in settings', () => {
 			'ahead',
 			'ahead'
 		]);
-		expect(screen.getByTestId('practice-tier-line')).toHaveTextContent('TIER 2 · All-key triads');
+		expect(screen.getByTestId('practice-tier-line')).toHaveTextContent('Level 2 · All-key triads');
 		// No padlock anywhere: a tier ahead is "coming up", never locked.
 		expect(path.textContent).not.toMatch(/🔒|lock/i);
 		expect(stops[2]).toHaveAttribute('aria-label', expect.stringContaining('coming up'));
@@ -131,7 +131,7 @@ describe('the tier path in settings', () => {
 
 		expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50');
 		expect(screen.getByTestId('tier-path-known')).toHaveTextContent(
-			'6 OF 12 CHORDS KNOWN TOWARD THE NEXT TIER'
+			'6 of 12 chords known toward the next level'
 		);
 	});
 });
@@ -148,9 +148,9 @@ describe('the challenge cards', () => {
 		);
 		expect(within(articles[0]).getByTestId('challenge-today-pick')).toBeInTheDocument();
 		// Each card says how it is answered: none of them needs a piano.
-		expect(cards).toHaveTextContent('TAP TO ANSWER');
-		expect(cards).toHaveTextContent('HEADPHONES');
-		expect(cards).toHaveTextContent('ON-SCREEN KEYS');
+		expect(cards).toHaveTextContent('Tap to answer');
+		expect(cards).toHaveTextContent('Headphones');
+		expect(cards).toHaveTextContent('On-screen keys');
 	});
 
 	it('stays reachable with nothing in the deck, so the challenges work on day one', async () => {
@@ -184,7 +184,7 @@ describe('a challenge never reaches the deck', () => {
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Back to practice' }));
 		expect(screen.getByTestId('practice-pre-start')).toBeInTheDocument();
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 CARDS DUE TODAY');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 cards due today');
 	});
 
 	it('opens the ear duel and the key climb from their cards', async () => {

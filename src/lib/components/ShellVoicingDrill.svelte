@@ -545,10 +545,7 @@
 <style>
 	.see-it-again {
 		display: inline-block;
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
 		color: var(--color-muted);
 		background: none;
 		border: none;
@@ -593,7 +590,7 @@
 	}
 
 	.vcard {
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		padding: var(--spacing-sm);
 		/* See `.vcards`: without this the card imposes its content's intrinsic width on the grid track. */
 		min-width: 0;
@@ -616,16 +613,12 @@
 	}
 
 	.vcard__label {
-		font-family: var(--font-mono);
 		font-weight: 700;
 		font-size: var(--text-label);
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
 		min-width: 0;
 	}
 
 	.vcard__use {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		color: var(--color-muted);
 		min-width: 0;
@@ -638,7 +631,7 @@
 	}
 
 	.teach-panel {
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		padding: var(--spacing-sm) var(--spacing-md);
 	}
@@ -657,10 +650,7 @@
 	}
 
 	.layers {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
 		color: var(--color-muted);
 	}
 

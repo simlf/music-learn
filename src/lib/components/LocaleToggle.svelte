@@ -40,10 +40,7 @@
 	.locale-toggle {
 		display: flex;
 		gap: var(--spacing-xs);
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
 	}
 
 	.locale-toggle :global(.ps-button[aria-pressed='true']) {

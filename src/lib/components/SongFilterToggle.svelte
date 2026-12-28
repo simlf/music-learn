@@ -11,7 +11,7 @@
 	import { t } from '$lib/i18n/locale.svelte';
 
 	interface Props {
-		/** Mono label describing what pool/queue this filter restricts, e.g. "PRACTICE POOL". */
+		/** Label describing what pool or queue this filter restricts. */
 		poolLabel: string;
 		/** Current pressed state of the filter. */
 		on: boolean;
@@ -19,9 +19,9 @@
 		onToggle: () => void;
 		/** Optional note rendered below the bar (e.g. filter-on/off explanation). Omitted renders nothing. */
 		note?: string;
-		/** Explanatory note shown when `on` is true and `note` (the fallback) is not set, e.g. "Filter on: practicing the {N} chords from your active songs only." */
+		/** Explanatory note shown when `on` is true and `note` (the fallback) is not set, e.g. "Practicing the {N} chords from your active songs." */
 		noteOn?: string;
-		/** Explanatory note shown when `on` is false and `note` (the fallback) is not set, e.g. "Filter off: full chord library. Chords from your songs still carry their mark." */
+		/** Explanatory note shown when `on` is false and `note` (the fallback) is not set, e.g. "All chords. Chords from your songs are marked." */
 		noteOff?: string;
 		/**
 		 * DPOL-02: opt-in discrete variant (Drills only; Recall never sets this).
@@ -50,14 +50,14 @@
 	data-discrete={discrete}
 >
 	<div class="song-filter-toggle-row">
-		<p class="text-label font-mono uppercase">{poolLabel}</p>
+		<p class="text-label">{poolLabel}</p>
 		<button class="song-filter-toggle" type="button" aria-pressed={on} onclick={onToggle}>
 			<span class="song-filter-toggle__box"></span>
 			{t('songs.filter.button')}
 		</button>
 	</div>
 	{#if displayNote}
-		<p class="text-label font-mono" data-testid="song-filter-note">{displayNote}</p>
+		<p class="text-label" data-testid="song-filter-note">{displayNote}</p>
 	{/if}
 </div>
 
@@ -66,7 +66,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-sm);
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		padding: var(--spacing-lg);
 	}
@@ -79,10 +79,8 @@
 	}
 
 	.song-filter-toggle {
-		font: 700 var(--text-label) / 1.4 var(--font-mono);
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		border: 2px solid var(--color-ink);
+		font: 700 var(--text-label) / 1.4 var(--font-sans);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper);
 		color: var(--color-ink);
 		padding: var(--spacing-sm) var(--spacing-md);
@@ -102,7 +100,7 @@
 	.song-filter-toggle__box {
 		width: 14px;
 		height: 14px;
-		border: 2px solid currentColor;
+		border: 1px solid currentColor;
 		display: inline-block;
 	}
 

@@ -105,7 +105,7 @@
 		<div class="hints">
 			{#each layers.slice(0, shownDepth) as layer, index (layer)}
 				<div class="hint stamp" data-testid="hint-layer" data-layer={layer}>
-					<p class="text-label text-muted font-mono uppercase">
+					<p class="text-label text-muted">
 						{tierLabel(index)}
 					</p>
 					{#if layer === 'family'}
@@ -128,7 +128,7 @@
 						<div class="mt-2 flex flex-wrap gap-4" data-testid="hint-note-boxes">
 							{#each chord.notes as note (note.role + note.letter)}
 								<div
-									class="inline-block border-2 p-2"
+									class="inline-block border p-2"
 									style={`border-color: var(--color-ink); background-color: var(--color-${note.role}); color: var(--color-on-${note.role});`}
 								>
 									<NoteLabel letter={note.letter} solfege={note.solfege} highlighted />
@@ -165,10 +165,8 @@
 	}
 
 	/* D-01: stacked, already-revealed hint blocks read as one continuous
-	   "receipt" of escalating help. 3px is a documented raw micro-value in
-	   this design system (ScaleDegreeStrip, Button's letterpress shadow,
-	   ChordGlyph's shadow offset all use raw px outside the *4 spacing
-	   scale), not a new token or an oversight. */
+	   "receipt" of escalating help. 3px is a raw micro-value outside the *4
+	   spacing scale on purpose. */
 	.hints {
 		display: flex;
 		flex-direction: column;

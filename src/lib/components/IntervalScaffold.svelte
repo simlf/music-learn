@@ -38,8 +38,8 @@
 </script>
 
 {#if level !== 'off'}
-	<div class="border-ink mt-4 border-2 px-3 py-3" data-testid="interval-scaffold">
-		<p class="text-label text-muted font-mono uppercase" style="letter-spacing: 0.12em;">
+	<div class="border-ink mt-4 border px-3 py-3" data-testid="interval-scaffold">
+		<p class="text-label text-muted">
 			{t('drills.scaffold.caption')}
 		</p>
 		<div class="mt-2 flex flex-wrap gap-3" data-scaffold-level={level}>
@@ -47,7 +47,7 @@
 				<div class="flex flex-col items-center gap-1">
 					<IntervalChip role={entry.role} label={entry.label} longName={longName(entry)} />
 					{#if level === 'full'}
-						<span class="text-label text-muted font-mono">{longName(entry)}</span>
+						<span class="text-label text-muted">{longName(entry)}</span>
 					{/if}
 				</div>
 			{/each}

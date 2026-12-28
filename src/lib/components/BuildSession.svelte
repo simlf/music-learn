@@ -112,7 +112,7 @@
 	 * skips its own picker entirely and starts construction immediately for the
 	 * given fact; `onComplete` (when provided alongside) replaces the
 	 * standalone completion CTAs ("Build Another"/"Recall It Now") with a
-	 * single "Next" and suppresses the "SAVED TO RECALL" status line, since the
+	 * single "Next" and suppresses the "saved to recall" status line, since the
 	 * embedding surface (RecallSession) already IS Recall. Omitting both props
 	 * leaves every render byte-identical to this component's pre-embedding
 	 * behavior.
@@ -165,7 +165,7 @@
 	let countUpRevealed = $state(false);
 	/** The ORIGINAL ASCII chord symbol (e.g. "F#m7") that started this chord construction - construction.label is the display-glyph form and is NOT safe to reuse for the factId (BUILD-04, D-09). Unused for scale targets. */
 	let startedSymbol: string | undefined = $state();
-	/** Whether recordConstructionOutcome's best-effort FSRS write succeeded, driving the completion summary's "SAVED TO RECALL" status line (BUILD-04). */
+	/** Whether recordConstructionOutcome's best-effort FSRS write succeeded, driving the completion summary's "saved to recall" status line (BUILD-04). */
 	let fsrsSaved = $state(false);
 	/**
 	 * The rating computed for the just-completed session (260722-0ex,
@@ -556,7 +556,7 @@
 		return construction?.steps[index - 1]?.interval.short ?? '';
 	}
 
-	/** Completion-summary heading: "Voila. You built {symbol}." (chords) / "Voila. {tonic} major, built from scratch." (scales), in the current locale. */
+	/** Completion-summary heading: "You built {symbol}." (chords) / "Done. {tonic} major, built from scratch." (scales), in the current locale. */
 	function headingFor(): string {
 		if (kind === 'chords') {
 			return `${t('build.complete.headingChordsPrefix')} ${construction?.label ?? ''}.`;
@@ -632,7 +632,7 @@
 	 * undefined and having the bare catch swallow a genuine write.
 	 *
 	 * `noCard` short-circuits before any of that: no getCard/recordGrade call
-	 * is ever reached, so `fsrsSaved` stays false and the "SAVED TO RECALL"
+	 * is ever reached, so `fsrsSaved` stays false and the "saved to recall"
 	 * status line naturally never renders (it is already gated on
 	 * `fsrsSaved`), with no separate suppression needed there.
 	 */
@@ -1205,7 +1205,7 @@
 	{#if sessionState === 'picking'}
 		<div class="mt-8" data-testid="picker">
 			{#if kind === 'chords'}
-				<p class="text-label font-mono uppercase">{t('build.caption.root')}</p>
+				<p class="text-label">{t('build.caption.root')}</p>
 				<div class="mt-2 flex flex-wrap gap-2" data-testid="root-row">
 					{#each ROOT_CHIPS as chip (chip.ascii)}
 						<Button
@@ -1219,7 +1219,7 @@
 					{/each}
 				</div>
 
-				<p class="text-label mt-4 font-mono uppercase">{t('build.caption.quality')}</p>
+				<p class="text-label mt-4">{t('build.caption.quality')}</p>
 				<div class="mt-2 flex flex-wrap gap-2" data-testid="quality-row">
 					{#each QUALITY_CHIPS as chip (chip.suffix)}
 						<Button
@@ -1233,7 +1233,7 @@
 					{/each}
 				</div>
 			{:else}
-				<p class="text-label font-mono uppercase">{t('build.caption.tonic')}</p>
+				<p class="text-label">{t('build.caption.tonic')}</p>
 				<div class="mt-2 flex flex-wrap gap-2" data-testid="tonic-row">
 					{#each MAJOR_SCALE_ROOTS as root (root)}
 						<Button
@@ -1285,7 +1285,7 @@
 				</div>
 
 				{#if inputMode === 'microphone'}
-					<div class="border-ink border-2 mt-3 p-3" data-testid="build-mic-panel">
+					<div class="border-ink border mt-3 p-3" data-testid="build-mic-panel">
 						{#if micPhase === 'unavailable'}
 							<p class="text-body text-muted" data-testid="build-mic-status">
 								{t(micUnavailableCopyKey(micUnavailReason))}
@@ -1328,13 +1328,13 @@
 									</p>
 								{:else}
 									<p
-										class="text-body font-mono mt-2"
+										class="text-body mt-2"
 										aria-live="polite"
 										data-testid="build-mic-status"
 									>
 										{micStatusText()}
 									</p>
-									<p class="text-label text-muted font-mono mt-1" data-testid="build-mic-heard">
+									<p class="text-label text-muted mt-1" data-testid="build-mic-heard">
 										{t('build.mic.hearingPrefix')}
 										{micHeardLine()}
 									</p>
@@ -1351,7 +1351,7 @@
 
 			{#if promptStep}
 				<p
-					class="text-label mt-4 font-mono uppercase"
+					class="text-label mt-4"
 					aria-live="polite"
 					data-testid="build-register"
 				>
@@ -1472,7 +1472,7 @@
 				{#each construction.earnedNotes as note, i (i)}
 					<div class="flex flex-col items-center gap-1">
 						<IntervalChip role={note.role} label={chipLabelFor(i)} />
-						<span class="text-label font-mono">{note.letter}</span>
+						<span class="text-label">{note.letter}</span>
 					</div>
 				{/each}
 				{#if !construction.done}
@@ -1505,7 +1505,7 @@
 				{#each construction.earnedNotes as note, i (i)}
 					<div class="flex flex-col items-center gap-1">
 						<IntervalChip role={note.role} label={chipLabelFor(i)} />
-						<span class="text-label font-mono">{note.letter}</span>
+						<span class="text-label">{note.letter}</span>
 					</div>
 				{/each}
 			</div>
@@ -1532,7 +1532,7 @@
 			</div>
 
 			{#if fsrsSaved && !onComplete}
-				<p class="text-label mt-4 font-mono uppercase" data-testid="build-fsrs-status">
+				<p class="text-label mt-4" data-testid="build-fsrs-status">
 					{t('build.status.saved')}
 				</p>
 			{/if}
@@ -1591,7 +1591,6 @@
 		height: 2rem;
 		border: 1.5px dashed var(--color-faint);
 		color: var(--color-muted);
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		font-weight: 700;
 	}

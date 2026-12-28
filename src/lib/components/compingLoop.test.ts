@@ -169,13 +169,12 @@ afterEach(() => {
 });
 
 describe('it reads as a companion, not an exercise', () => {
-	it('says plainly that nothing here is graded, scored, or queued', () => {
+	it('says plainly that nothing here is graded', () => {
 		render(CompingLoop);
 
 		expect(screen.getByRole('heading', { name: 'Comping loop' })).toBeInTheDocument();
-		const intro = screen.getByText(/The app comps the changes on repeat/);
-		expect(intro).toHaveTextContent('Nothing here is graded, scored, or added to your practice queue');
-		expect(intro).toHaveTextContent('There is no right answer');
+		const intro = screen.getByText(/The loop plays the changes/);
+		expect(intro).toHaveTextContent('Nothing is graded. There is no right answer.');
 	});
 
 	it('renders no em or en dashes', () => {
@@ -257,8 +256,8 @@ describe('what the loop shows before it even starts', () => {
 	it('shows the first bar of the chosen form, in key, with its numeral strip', () => {
 		render(CompingLoop);
 
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('KEY: C MAJOR');
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('BAR 1 / 3');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Key: C major');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 1 / 3');
 		expect(barChips().map((chip) => chip.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
 			'ii Dm7',
 			'V G7',
@@ -300,7 +299,7 @@ describe('what the loop shows before it even starts', () => {
 		expect(screen.getByTestId('comping-flat5-caption')).toHaveTextContent(
 			'On this bar the ♭5 stays in too'
 		);
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('KEY: C MINOR');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Key: C minor');
 		// Four comped notes now: root, 3rd, ♭5, 7th.
 		expect(
 			document.querySelectorAll(
@@ -331,11 +330,11 @@ describe('the guide-tone reading and a lesson hand-off (design 4.3)', () => {
 	it('lands on the form and key a lesson handed over, one-shot', () => {
 		setCompPresetSeed('minor-ii-V-i', 'F');
 		render(CompingLoop);
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('KEY: F MINOR');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Key: F minor');
 		expect(currentChip()).toHaveTextContent('Gm7b5');
 		cleanup();
 		render(CompingLoop);
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('KEY: C MAJOR');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Key: C major');
 	});
 });
 
@@ -346,9 +345,9 @@ describe('song mode (proposal 2: Play over it)', () => {
 
 		expect(screen.getByTestId('comping-song-mode-name')).toHaveTextContent('Blue Bossa');
 		expect(screen.getByTestId('comping-position')).toHaveTextContent('Blue Bossa');
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('BAR 1 / 3');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 1 / 3');
 		expect(currentChip()).toHaveTextContent('Cm7');
-		expect(barChips().map((chip) => chip.textContent?.trim())).toEqual(['Cm7', 'Fm7', 'Bb7']);
+		expect(barChips().map((chip) => chip.textContent?.trim())).toEqual(['Cm7', 'Fm7', 'B♭7']);
 		// No roman numeral - a song's chords are not steps of a fixed template.
 		expect(screen.queryByTestId('comping-form-row')).not.toBeInTheDocument();
 		expect(screen.queryByTestId('comping-key-row')).not.toBeInTheDocument();
@@ -419,15 +418,15 @@ describe('starting, following, and stopping', () => {
 		await clickStart();
 
 		flushSync(() => lastStart().onBar?.(1));
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('BAR 2 / 3');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 2 / 3');
 		expect(currentChip()).toHaveTextContent('G7');
 
 		flushSync(() => lastStart().onBar?.(2));
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('BAR 3 / 3');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 3 / 3');
 		expect(currentChip()).toHaveTextContent('Cmaj7');
 
 		flushSync(() => lastStart().onBar?.(0));
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('BAR 1 / 3');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 1 / 3');
 	});
 
 	it('stops the loop and returns to the top of the form', async () => {
@@ -439,7 +438,7 @@ describe('starting, following, and stopping', () => {
 
 		expect(handleStops).toBe(1);
 		expect(screen.getByRole('button', { name: 'Start the loop' })).toBeInTheDocument();
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('BAR 1 / 3');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 1 / 3');
 	});
 
 	it('passes a live tempo change to the running loop instead of restarting it', async () => {
@@ -466,7 +465,7 @@ describe('starting, following, and stopping', () => {
 			'V C7',
 			'I Fmaj7'
 		]);
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('BAR 1 / 3');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 1 / 3');
 	});
 
 	it('restarts on a form change while playing, and the 4-bar turnaround loops over 4 bars', async () => {
@@ -477,7 +476,7 @@ describe('starting, following, and stopping', () => {
 
 		expect(startCalls).toHaveLength(2);
 		expect(lastStart().bars).toHaveLength(4);
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('BAR 1 / 4');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 1 / 4');
 	});
 
 	it('does not start a loop when the user only browses the forms', async () => {
@@ -521,7 +520,7 @@ describe('loop this bar (hold)', () => {
 
 		expect(lastStart().bars.map((bar) => bar.pitches)).toEqual([['D3', 'F4', 'C5']]);
 		expect(lastStart().onBar).toBeUndefined();
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('BAR 1 / 3');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 1 / 3');
 	});
 
 	it('toggling hold on while running pins the bar that was just sounding, not bar 1', async () => {
@@ -535,7 +534,7 @@ describe('loop this bar (hold)', () => {
 		expect(startCalls).toHaveLength(2);
 		expect(lastStart().bars.map((bar) => bar.pitches)).toEqual([['G3', 'F4', 'B4']]);
 		expect(currentChip()).toHaveTextContent('G7');
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('BAR 2 / 3');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Bar 2 / 3');
 
 		// It stays there: a fake onBar(0) from a stray late callback would be
 		// wrong anyway, but held mode does not even wire one up.
@@ -1083,7 +1082,7 @@ describe('respecting the audio preferences', () => {
 		render(CompingLoop);
 
 		expect(screen.getByTestId('comping-sound-off')).toHaveTextContent(
-			'Sound is off, so the loop has nothing to play'
+			'Sound is off. Turn it on in settings.'
 		);
 		expect(screen.getByRole('button', { name: 'Start the loop' })).toBeDisabled();
 		expect(startCalls).toEqual([]);
@@ -1115,14 +1114,14 @@ describe('French parity (I18N-02)', () => {
 		render(CompingLoop);
 
 		expect(screen.getByRole('heading', { name: "Boucle d'accompagnement" })).toBeInTheDocument();
-		expect(screen.getByText(/tu improvises dessus/)).toBeInTheDocument();
+		expect(screen.getByText(/tu improvises/)).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Lancer la boucle' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Plus vite' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Boucler cette mesure' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Afficher la gamme' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Ouvrir en live code' })).toBeInTheDocument();
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('TON: C MAJEUR');
-		expect(screen.getByTestId('comping-position')).toHaveTextContent('MESURE 1 / 3');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Ton: C majeur');
+		expect(screen.getByTestId('comping-position')).toHaveTextContent('Mesure 1 / 3');
 		// Immune: the roman shapes and the chord symbols never translate.
 		expect(screen.getByRole('button', { name: 'ii V I' })).toBeInTheDocument();
 		expect(currentChip()).toHaveTextContent('Dm7');
@@ -1136,7 +1135,7 @@ describe('French parity (I18N-02)', () => {
 
 		expect(screen.getByTestId('comping-scale-line')).toHaveTextContent('Mesure 1 : D dorien');
 		expect(screen.getByTestId('comping-scale-caption')).toHaveTextContent(
-			'Les touches hachurées sont toute la gamme jouable sur cette mesure'
+			'Touches hachurées : la gamme de la mesure.'
 		);
 	});
 });

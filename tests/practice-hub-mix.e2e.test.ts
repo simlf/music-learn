@@ -186,7 +186,7 @@ async function completeProgression(
 			await fireEvent.click(
 				screen.getByRole('button', { name: `Bridge note choice: ${bridgeHeldLetters[i]}` })
 			);
-			if (screen.getByTestId('step-register').textContent?.includes('BRIDGE')) {
+			if (screen.getByTestId('step-register').textContent?.includes('Bridge')) {
 				const [heldLetter, fallingLetter] = VOICING_SHELL_LETTERS[bar.symbol];
 				await clickKey(heldLetter);
 				await clickKey(fallingLetter);
@@ -282,7 +282,7 @@ describe('five-family interleaving (PRAC-02)', () => {
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
 		// 3 carded (build/name/interval) + 2 voicing (Cm7, Dm7) + 1 progression = 6.
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('6 CARDS DUE TODAY');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('6 cards due today');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
 		const familiesSeen: string[] = [];
@@ -307,7 +307,7 @@ describe('five-family interleaving (PRAC-02)', () => {
 		}
 
 		expect(new Set(familiesSeen)).toEqual(
-			new Set(['NAME IT', 'BUILD IT', 'INTERVAL', 'VOICING', 'PROGRESSION'])
+			new Set(['Name it', 'Build it', 'Interval', 'Voicing', 'Progression'])
 		);
 		for (let i = 0; i + 2 < familiesSeen.length; i++) {
 			const threeInARow =
@@ -315,7 +315,7 @@ describe('five-family interleaving (PRAC-02)', () => {
 			expect(threeInARow).toBe(false);
 		}
 
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 	});
 });
 
@@ -333,11 +333,11 @@ describe('single-type-due gate (PRAC-05)', () => {
 		await screen.findByTestId('practice-pre-start');
 		// No chord card is due at all, so no synthetic is ever attempted -
 		// exactly the 3 interval cards, no padding from any other family.
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 CARDS DUE TODAY');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 cards due today');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
 		for (let i = 0; i < 3; i++) {
-			expect(screen.getByTestId('question-source-tag')).toHaveTextContent('INTERVAL');
+			expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Interval');
 			expect(screen.queryByTestId('practice-chord-drill')).not.toBeInTheDocument();
 			expect(screen.queryByTestId('build-session')).not.toBeInTheDocument();
 			expect(screen.queryByTestId('shell-voicing-drill')).not.toBeInTheDocument();
@@ -355,7 +355,7 @@ describe('single-type-due gate (PRAC-05)', () => {
 		}
 
 		expect(syntheticProgressionItemsMock).not.toHaveBeenCalled();
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 	});
 });
 
@@ -387,7 +387,7 @@ describe('song filter steers the merged queue (PRAC-04)', () => {
 		await screen.findByTestId('practice-pre-start');
 		// Only G7's name-it item + G7's voicing item - Cm7 contributes
 		// nothing, and progressions are omitted entirely under the filter.
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('2 CARDS DUE TODAY');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('2 cards due today');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
 		const familiesSeen: string[] = [];
@@ -403,9 +403,9 @@ describe('song filter steers the merged queue (PRAC-04)', () => {
 			}
 		}
 
-		expect(new Set(familiesSeen)).toEqual(new Set(['NAME IT', 'VOICING']));
+		expect(new Set(familiesSeen)).toEqual(new Set(['Name it', 'Voicing']));
 		expect(syntheticProgressionItemsMock).not.toHaveBeenCalled();
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 	});
 });
 
@@ -423,7 +423,7 @@ describe('grade-commit split (REG-02)', () => {
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
 		// Dm7 name-it + Dm7 voicing + 1 progression = 3.
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 CARDS DUE TODAY');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 cards due today');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
 		for (let i = 0; i < 3; i++) {
@@ -439,7 +439,7 @@ describe('grade-commit split (REG-02)', () => {
 			}
 		}
 
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 		// Exactly one FSRS grade committed, for the carded name-it item's own
 		// card - the voicing and progression completions never called
 		// recordGrade at all (T-27-05-01).

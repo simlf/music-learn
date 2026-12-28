@@ -117,7 +117,7 @@ export const SONG_PRESETS: readonly SongPreset[] = [
 			['Cm7'], ['Cm7'], ['Fm7'], ['Fm7'], ['Dm7b5'], ['G7'], ['Cm7'], ['Cm7'],
 			['Ebm7'], ['Ab7'], ['Dbmaj7'], ['Dbmaj7'], ['Dm7b5'], ['G7'], ['Cm7'], ['Cm7']
 		],
-		note: 'C minor, 16 bars, nothing simplified. A fine first song, mon ami.'
+		note: 'C minor, 16 bars, nothing simplified. A good first song.'
 	}),
 	preset({
 		presetId: 'take-the-a-train-c',

@@ -147,7 +147,7 @@ describe('B3: a synthetic item earned clean scores as right', () => {
 		const card = await screen.findByTestId('session-end-card');
 		expect(card).toHaveTextContent('1 / 1');
 		expect(screen.queryByTestId('practice-end-card-misses')).not.toBeInTheDocument();
-		expect(card).toHaveTextContent('Clean sheet.');
+		expect(card).toHaveTextContent('No misses.');
 	});
 });
 
@@ -168,7 +168,7 @@ describe('B3: a synthetic item that took a retry scores as wrong', () => {
 		const card = await screen.findByTestId('session-end-card');
 		expect(card).toHaveTextContent('0 / 1');
 		expect(within(card).getByTestId('practice-end-card-misses')).toHaveTextContent('Dm7');
-		expect(card).not.toHaveTextContent('Clean sheet.');
+		expect(card).not.toHaveTextContent('No misses.');
 	});
 
 	it('records the miss in the day ledger, so the round total means something later too', async () => {

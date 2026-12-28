@@ -14,9 +14,9 @@ export const homework = {
 		'homework.practiceLink': "Your teacher's homework",
 		'homework.page.title': 'Homework',
 		'homework.page.intro':
-			"Type the PDF page and the exercise number from your teacher's book and it opens here: notes to read, or a metronome to play a rhythm along with. The PDF page is the page number a PDF preview shows, not the number printed on the page.",
+			"Type the PDF page and exercise number from your teacher's book. The PDF page is the one a PDF preview shows, not the printed number.",
 		'homework.pending':
-			'The exercises here are transcribed by hand from the books and are still waiting to be checked against them. If something looks different from your book, trust the book.',
+			'These exercises are copied by hand and not yet checked. If one differs from your book, trust the book.',
 		'homework.kind.label': 'Book',
 		'homework.kind.reading': 'Note reading',
 		'homework.kind.rhythm': 'Rhythm',
@@ -46,7 +46,7 @@ export const homework = {
 
 		// Rhythm drill
 		'homework.rhythm.instruction':
-			'Read the rhythm, then play or clap it on the pulse, in {SIGNATURE}. Nothing on the page shows where the pulse is, so you keep it yourself.',
+			'Play or clap the rhythm on the pulse, in {SIGNATURE}. You keep the pulse yourself.',
 		'homework.rhythm.notation': 'Written rhythm, {BARS} bars in {SIGNATURE}',
 		'homework.rhythm.start': 'Start the metronome',
 		'homework.rhythm.stop': 'Stop',
@@ -54,7 +54,7 @@ export const homework = {
 		'homework.rhythm.reveal.off': 'Hidden',
 		'homework.rhythm.reveal.on': 'Show the pulse on the rhythm',
 		'homework.rhythm.reveal.hint':
-			'Try it first. Turn this on afterwards to see where each beat falls in the written rhythm. It switches off again on every new exercise.',
+			'Try first, then turn this on to see where each beat falls.',
 
 		// Drill screen (an opened exercise fills the screen)
 		'homework.drill.back': 'Back to the exercise list',
@@ -95,9 +95,9 @@ export const homework = {
 		'homework.practiceLink': 'Les devoirs de ton prof',
 		'homework.page.title': 'Devoirs',
 		'homework.page.intro':
-			'Tape la page du PDF et le numéro de l’exercice du livre de ton prof : il s’ouvre ici, des notes à lire ou un métronome pour jouer un rythme. La page du PDF est le numéro que montre un aperçu PDF, pas celui imprimé sur la page.',
+			'Tape la page du PDF et le numéro de l’exercice. La page du PDF est celle qu’affiche l’aperçu, pas le numéro imprimé.',
 		'homework.pending':
-			'Les exercices ici sont recopiés à la main depuis les livres et attendent encore d’être vérifiés avec eux. Si quelque chose diffère de ton livre, fais confiance au livre.',
+			'Ces exercices sont recopiés à la main et pas encore vérifiés. En cas de différence, fie-toi au livre.',
 		'homework.kind.label': 'Livre',
 		'homework.kind.reading': 'Lecture de notes',
 		'homework.kind.rhythm': 'Rythme',
@@ -127,7 +127,7 @@ export const homework = {
 		'homework.metronome.countIn.two': '2 mesures',
 
 		'homework.rhythm.instruction':
-			'Lis le rythme, puis joue-le ou frappe-le sur la pulsation, en {SIGNATURE}. Rien sur la page ne montre où en est la pulsation : tu la tiens toi-même.',
+			'Joue ou frappe le rythme sur la pulsation, en {SIGNATURE}. Tu tiens la pulsation.',
 		'homework.rhythm.notation': 'Rythme écrit, {BARS} mesures en {SIGNATURE}',
 		'homework.rhythm.start': 'Lancer le métronome',
 		'homework.rhythm.stop': 'Arrêter',
@@ -135,7 +135,7 @@ export const homework = {
 		'homework.rhythm.reveal.off': 'Masquée',
 		'homework.rhythm.reveal.on': 'Montrer la pulsation sur le rythme',
 		'homework.rhythm.reveal.hint':
-			'Essaie d’abord. Active-la ensuite pour voir où tombe chaque temps dans le rythme écrit. Elle se désactive à chaque nouvel exercice.',
+			'Essaie d’abord, puis active pour voir où tombe chaque temps.',
 
 		'homework.drill.back': 'Retour à la liste des exercices',
 		'homework.drill.title': 'p.{PAGE} · n°{N}',

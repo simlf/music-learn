@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { tuneColour } from '$lib/ui/tuneColour';
 	import { chordLabel, spellChord } from '$lib/theory/chord';
 	import { setCompSongSeed } from '$lib/practice/compSongSeed';
 	import { setDrillSeeds } from '$lib/practice/drillSeeds';
@@ -65,8 +66,8 @@
 
 <article class="flex flex-col gap-8" data-testid="chapter" data-chapter={chapter.id}>
 	<header class="flex flex-col gap-2">
-		<a class="back text-label font-mono uppercase" href="/learn">{t('book.chapter.back')}</a>
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<a class="back text-label" href="/learn">{t('book.chapter.back')}</a>
+		<p class="text-label">
 			{t(chapter.partKey)} · {t('book.chapter.label')} {chapter.number}
 		</p>
 		<h1 class="text-heading font-bold">{t(chapter.titleKey)}</h1>
@@ -74,33 +75,33 @@
 	</header>
 
 	<section class="block flex flex-col gap-4" data-testid="chapter-concept">
-		<p class="block-label text-label font-mono uppercase">1 · {t('book.block.concept')}</p>
+		<p class="block-label text-label">1 · {t('book.block.concept')}</p>
 		{@render concept()}
 	</section>
 
 	<section class="block flex flex-col gap-4" data-testid="chapter-piano">
-		<p class="block-label text-label font-mono uppercase">2 · {t('book.block.piano')}</p>
-		<p class="grading text-label font-mono uppercase" data-testid="chapter-grading">
+		<p class="block-label text-label">2 · {t('book.block.piano')}</p>
+		<p class="grading text-label" data-testid="chapter-grading">
 			{t(GRADING_KEY[chapter.grading])}
 		</p>
 		{@render piano(tick)}
 	</section>
 
 	<section class="block flex flex-col gap-4" data-testid="chapter-repertoire">
-		<p class="block-label text-label font-mono uppercase">3 · {t('book.block.repertoire')}</p>
+		<p class="block-label text-label">3 · {t('book.block.repertoire')}</p>
 		{#each chapter.repertoire as tune (tune.id)}
-			<div class="tune border-ink bg-paper-bright flex flex-col gap-3 border-2 px-4 py-4" data-testid="chapter-tune">
+			<div class="tune border-ink bg-paper-bright flex flex-col gap-3 border px-4 py-4" style:--color-tune={tuneColour(tune.presetId ?? tune.id)} data-testid="chapter-tune">
 				<div class="flex flex-col gap-1">
-					<h3 class="text-body font-bold">{tune.title}</h3>
-					<p class="text-label text-muted font-mono uppercase">
+					<h3 class="font-display tune-name">{tune.title}</h3>
+					<p class="text-label text-muted">
 						{tune.composer} · {tune.year} · {t('book.repertoire.changesOnly')}
 					</p>
 				</div>
-				<p class="text-label font-mono uppercase">{t(tune.barsKey)}</p>
+				<p class="text-label">{t(tune.barsKey)}</p>
 				<div class="strip" data-testid="chapter-tune-strip">
 					{#each tune.bars as bar, index (index)}
 						<div class="strip-bar">
-							<span class="strip-symbol">{chordLabel(spellChord(bar.symbol))}</span>
+							<span class="strip-symbol font-chord">{chordLabel(spellChord(bar.symbol))}</span>
 							<span class="strip-roman">{bar.roman}</span>
 						</div>
 					{/each}
@@ -119,7 +120,7 @@
 	</section>
 
 	<section class="block flex flex-col gap-4" data-testid="chapter-checklist">
-		<p class="block-label text-label font-mono uppercase">4 · {t('book.block.checklist')}</p>
+		<p class="block-label text-label">4 · {t('book.block.checklist')}</p>
 		<ul class="checklist flex flex-col gap-3">
 			{#each chapter.checklist as item (item.id)}
 				{@const ticked = ticks.includes(item.id)}
@@ -128,7 +129,7 @@
 						<span class="box" class:box--ticked={ticked} aria-hidden="true">{ticked ? '✓' : ''}</span>
 						<span class="flex flex-col gap-1">
 							<span class="text-body">{t(item.labelKey)}</span>
-							<span class="text-label text-muted font-mono uppercase">{t('book.checklist.byApp')}</span>
+							<span class="text-label text-muted">{t('book.checklist.byApp')}</span>
 						</span>
 					{:else}
 						<label class="self-check">
@@ -141,7 +142,7 @@
 							<span class="box" class:box--ticked={ticked} aria-hidden="true">{ticked ? '✓' : ''}</span>
 							<span class="flex flex-col gap-1">
 								<span class="text-body">{t(item.labelKey)}</span>
-								<span class="text-label text-muted font-mono uppercase">{t('book.checklist.byYou')}</span>
+								<span class="text-label text-muted">{t('book.checklist.byYou')}</span>
 							</span>
 						</label>
 					{/if}
@@ -173,12 +174,11 @@
 	}
 
 	.block {
-		border-top: 2px solid var(--color-ink);
+		border-top: 1px solid var(--color-ink);
 		padding-top: var(--spacing-md);
 	}
 
 	.block-label {
-		letter-spacing: 0.08em;
 		font-weight: 700;
 	}
 
@@ -186,14 +186,17 @@
 		align-self: flex-start;
 		border: 1.5px solid var(--color-ink);
 		padding: var(--spacing-xs) var(--spacing-sm);
-		letter-spacing: 0.04em;
+	}
+
+	.tune {
+		border-top: 4px solid var(--color-tune);
 	}
 
 	.strip {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-		border-top: 2px solid var(--color-ink);
-		border-left: 2px solid var(--color-ink);
+		border-top: 1px solid var(--color-ink);
+		border-left: 1px solid var(--color-ink);
 	}
 
 	.strip-bar {
@@ -201,16 +204,11 @@
 		flex-direction: column;
 		gap: var(--spacing-xs);
 		padding: var(--spacing-sm);
-		border-right: 2px solid var(--color-ink);
-		border-bottom: 2px solid var(--color-ink);
-	}
-
-	.strip-symbol {
-		font-weight: 700;
+		border-right: 1px solid var(--color-ink);
+		border-bottom: 1px solid var(--color-ink);
 	}
 
 	.strip-roman {
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		color: var(--color-muted);
 	}
@@ -240,7 +238,7 @@
 		justify-content: center;
 		width: 1.5rem;
 		height: 1.5rem;
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		font-weight: 700;
 	}

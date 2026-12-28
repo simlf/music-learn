@@ -91,7 +91,7 @@ export const theory = {
 		'theory.function.label': 'The three jobs',
 		'theory.function.heading': 'What function means',
 		'theory.function.body':
-			"Function is a chord's job in the key, and there are three jobs. Tonic is home: I, with iii and vi. Subdominant has stepped out the door: ii and IV. Dominant is the pull back: V, and viiø7 with it. That is what a drill means when it reveals FUNCTION: SUBDOMINANT.",
+			"Function is a chord's job in the key, and there are three jobs. Tonic is home: I, with iii and vi. Subdominant has stepped out the door: ii and IV. Dominant is the pull back: V, and viiø7 with it. That is what a drill means when it reveals Function: subdominant.",
 		'theory.function.sentence':
 			'ii V I is the jazz sentence: approach, push, arrive. In C that is Dm7, G7, Cmaj7, and the roots fall by fifths, D to G to C. The push in the middle is a tritone resolving, which the next lesson takes apart.',
 		'theory.function.hearButton': 'Hear ii V I',
@@ -113,7 +113,7 @@ export const theory = {
 		'theory.chordScale.label': 'Chord tones and scale tones',
 		'theory.chordScale.heading': 'Two roles, one scale',
 		'theory.chordScale.body':
-			"A chord borrows its notes from a scale, but it does not own every note in it. Four of C major's seven notes ARE Cmaj7, its skeleton; the other three just pass through around it. Press play, then edit the pattern below to hear a note fit or clash.",
+			"A chord borrows its notes from a scale, but it does not own every note in it. Four of C major's seven notes are Cmaj7, its skeleton; the other three just pass through around it. Press play, then edit the pattern below to hear a note fit or clash.",
 		'theory.chordScale.chordToneCaption': 'The chord tones, its skeleton:',
 		'theory.chordScale.scaleToneCaption': 'The rest of the scale, just passing through:',
 		'theory.chordScale.play': 'Play the pattern',
@@ -142,7 +142,7 @@ export const theory = {
 		'theory.solfege.label': 'Do, ré, mi',
 		'theory.solfege.heading': 'Both languages',
 		'theory.solfege.body':
-			'Letters and solfège name the same keys. The syllable follows the letter, not the accidental: C♯ is still Do, B♭ is still Si. Et voilà.',
+			'Letters and solfège name the same keys. The syllable follows the letter, not the accidental: C♯ is still Do, B♭ is still Si.',
 
 		'theory.footer.drillsButton': 'Take it to the drills'
 	},
@@ -212,7 +212,7 @@ export const theory = {
 		'theory.function.label': 'Les trois rôles',
 		'theory.function.heading': 'Ce que veut dire la fonction',
 		'theory.function.body':
-			"La fonction, c'est le rôle d'un accord dans le ton, et il y en a trois. La tonique est à la maison : I, avec iii et vi. La sous-dominante est sortie : ii et IV. La dominante, c'est ce qui tire vers le retour : V, et viiø7 avec lui. Voilà ce que veut dire FONCTION : SOUS-DOMINANTE quand un exercice l'affiche.",
+			"La fonction, c'est le rôle d'un accord dans le ton, et il y en a trois. La tonique est à la maison : I, avec iii et vi. La sous-dominante est sortie : ii et IV. La dominante, c'est ce qui tire vers le retour : V, et viiø7 avec lui. C'est ce que veut dire Fonction : sous-dominante quand un exercice l'affiche.",
 		'theory.function.sentence':
 			"ii V I, c'est la phrase du jazz : on approche, on pousse, on arrive. En Do : Dm7, G7, Cmaj7, et les fondamentales descendent de quinte en quinte, D, G, C. La poussée du milieu est un triton qui se résout, et la leçon suivante le démonte.",
 		'theory.function.hearButton': 'Écouter ii V I',
@@ -234,7 +234,7 @@ export const theory = {
 		'theory.chordScale.label': 'Notes de l\'accord et notes de la gamme',
 		'theory.chordScale.heading': 'Deux rôles, une gamme',
 		'theory.chordScale.body':
-			"Un accord emprunte ses notes à une gamme, mais il ne possède pas toutes ses notes. Quatre des sept notes de Do majeur SONT Cmaj7, son squelette ; les trois autres ne font que passer autour. Lance la lecture, puis modifie le motif ci-dessous pour entendre une note s'accorder ou frotter.",
+			"Un accord emprunte ses notes à une gamme, mais il ne possède pas toutes ses notes. Quatre des sept notes de Do majeur sont Cmaj7, son squelette ; les trois autres ne font que passer autour. Lance la lecture, puis modifie le motif ci-dessous pour entendre une note s'accorder ou frotter.",
 		'theory.chordScale.chordToneCaption': "Les notes de l'accord, son squelette :",
 		'theory.chordScale.scaleToneCaption': 'Le reste de la gamme, juste de passage :',
 		'theory.chordScale.play': 'Jouer le motif',
@@ -263,7 +263,7 @@ export const theory = {
 		'theory.solfege.label': 'Do, ré, mi',
 		'theory.solfege.heading': 'Les deux langues',
 		'theory.solfege.body':
-			"Les lettres et le solfège nomment les mêmes touches. La syllabe suit la lettre, pas l'altération : C♯ reste Do, B♭ reste Si. Et voilà.",
+			"Les lettres et le solfège nomment les mêmes touches. La syllabe suit la lettre, pas l'altération : C♯ reste Do, B♭ reste Si.",
 
 		'theory.footer.drillsButton': 'Direction les exercices'
 	}

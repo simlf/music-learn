@@ -26,7 +26,7 @@ import type { LocaleDict } from './index';
 export const songs = {
 	en: {
 		// SongMark (shared, Drills/Recall/Lookup/Songs).
-		'songs.mark.count': '{N} SONGS',
+		'songs.mark.count': '{N} songs',
 
 		// SongFilterToggle (shared, Drills/Recall). poolLabel/note/noteOn/noteOff
 		// stay caller-supplied props (drills.ts/recall.ts own those strings).
@@ -35,12 +35,12 @@ export const songs = {
 		// SongFilterToggle (shared): the ONE global control now lives on this
 		// page (quick task 260720-v9u). poolLabel/note/noteOn/noteOff for the
 		// /songs page's own control.
-		'songs.filter.poolLabel': 'PRACTICE POOL',
-		'songs.filter.noteOnPrefix': 'Filter on: practicing the',
-		'songs.filter.noteOnSuffix': 'chords from your active songs across Drills and Recall.',
+		'songs.filter.poolLabel': 'Practice pool',
+		'songs.filter.noteOnPrefix': 'Practicing the',
+		'songs.filter.noteOnSuffix': 'chords from your active songs.',
 		'songs.filter.noteOff':
-			'Filter off: full chord library. Chords from your songs still carry their mark.',
-		'songs.filter.noteFallback': 'No active songs yet, so showing the full library instead.',
+			'All chords. Chords from your songs are marked.',
+		'songs.filter.noteFallback': 'No active songs, so all chords are shown.',
 
 		// SongHook (shared, Drills interval scaffold).
 		'songs.hook.soundsLike': 'Sounds like…',
@@ -49,18 +49,18 @@ export const songs = {
 		// /songs page.
 		'songs.page.title': 'Songs',
 		'songs.page.subtitle':
-			'The charts on your piano, chord by chord. Active songs steer the drills toward what you actually play.',
+			'Your charts. Drills favor the chords of active songs.',
 		'songs.page.empty.title': 'No songs yet',
 		'songs.page.empty.body':
-			'Type one in from your sheet music, or stamp a preset below. Once a song is active, the drills favor its chords: you rehearse the exact symbols waiting on the stand.',
+			'Type in a chart, or add one from the shelf below.',
 
-		'songs.page.register.chordSingular': 'CHORD',
-		'songs.page.register.chordPlural': 'CHORDS',
-		'songs.page.source.custom': 'CUSTOM',
-		'songs.page.source.preset': 'PRESET',
+		'songs.page.register.chordSingular': 'chord',
+		'songs.page.register.chordPlural': 'chords',
+		'songs.page.source.custom': 'Custom',
+		'songs.page.source.preset': 'Preset',
 
 		'songs.page.aria.practicePrefix': 'Practice',
-		'songs.page.toggle.on': 'ON',
+		'songs.page.toggle.on': 'On',
 		'songs.page.toggle.inRotation': 'In rotation',
 		'songs.page.toggle.resting': 'Resting',
 
@@ -72,10 +72,10 @@ export const songs = {
 		'songs.page.action.playThrough': 'Play through',
 		'songs.page.action.playOverIt': 'Play over it',
 
-		'songs.page.presets.heading': 'The preset shelf',
+		'songs.page.presets.heading': 'The shelf',
 		'songs.page.presets.subtitle':
-			"One tap sets a standard in your list, already in rotation. Yours to edit after: charts disagree, your arrangement wins.",
-		'songs.page.presets.chordsSuffix': 'CHORDS · TAP TO ADD',
+			'Tap to add a tune. You can edit it after.',
+		'songs.page.presets.chordsSuffix': 'chords, tap to add',
 		'songs.page.presets.added': 'Added',
 
 		'songs.page.editSong.title': 'Edit song',
@@ -107,7 +107,7 @@ export const songs = {
 			'Real Book key. Tonic saved as Gm, D7b9 as D7. Edit to match your chart.',
 		'songs.preset.autumn-leaves-em.note':
 			'Common combo key, a minor third up. Tonic saved as Em, B7b9 as B7.',
-		'songs.preset.blue-bossa-cm.note': 'C minor, 16 bars, nothing simplified. A fine first song, mon ami.',
+		'songs.preset.blue-bossa-cm.note': 'C minor, 16 bars, nothing simplified. A good first tune.',
 		'songs.preset.take-the-a-train-c.note':
 			'C major, AABA. Simplified: C6 saved as C, D7#11 as D7.',
 		'songs.preset.summertime-am.note':
@@ -118,36 +118,36 @@ export const songs = {
 			'In C, orbiting A minor. Extensions like G9 and E7b9 saved as G7 and E7.'
 	},
 	fr: {
-		'songs.mark.count': '{N} MORCEAUX',
+		'songs.mark.count': '{N} morceaux',
 
 		'songs.filter.button': 'Depuis mes morceaux',
 
-		'songs.filter.poolLabel': 'BASSIN DE PRATIQUE',
-		'songs.filter.noteOnPrefix': 'Filtre activé : pratique des',
+		'songs.filter.poolLabel': 'Accords travaillés',
+		'songs.filter.noteOnPrefix': 'Pratique des',
 		'songs.filter.noteOnSuffix':
-			'accords de tes morceaux actifs dans les exercices et la révision.',
+			'accords de tes morceaux actifs.',
 		'songs.filter.noteOff':
-			"Filtre désactivé : bibliothèque d'accords complète. Les accords de tes morceaux gardent leur repère.",
+			'Tous les accords. Ceux de tes morceaux sont marqués.',
 		'songs.filter.noteFallback':
-			'Aucun morceau actif pour le moment, la bibliothèque complète est donc affichée à la place.',
+			'Aucun morceau actif : tous les accords sont proposés.',
 
 		'songs.hook.soundsLike': 'Ça sonne comme…',
 		'songs.hook.hideTune': "Masquer l'air",
 
 		'songs.page.title': 'Morceaux',
 		'songs.page.subtitle':
-			'Les partitions de ton piano, accord par accord. Les morceaux actifs orientent les exercices vers ce que tu joues vraiment.',
+			'Tes grilles. Les exercices favorisent les accords des morceaux actifs.',
 		'songs.page.empty.title': "Aucun morceau pour l'instant",
 		'songs.page.empty.body':
-			"Tape-en un depuis ta partition, ou tamponne un préréglage ci-dessous. Une fois un morceau actif, les exercices favorisent ses accords : tu rejoues exactement les symboles qui t'attendent sur le pupitre.",
+			"Saisis une grille, ou ajoutes-en une depuis l'étagère ci-dessous.",
 
-		'songs.page.register.chordSingular': 'ACCORD',
-		'songs.page.register.chordPlural': 'ACCORDS',
-		'songs.page.source.custom': 'PERSONNALISÉ',
-		'songs.page.source.preset': 'PRÉDÉFINI',
+		'songs.page.register.chordSingular': 'accord',
+		'songs.page.register.chordPlural': 'accords',
+		'songs.page.source.custom': 'Personnalisé',
+		'songs.page.source.preset': 'Prédéfini',
 
 		'songs.page.aria.practicePrefix': 'Pratiquer',
-		'songs.page.toggle.on': 'ON',
+		'songs.page.toggle.on': 'Oui',
 		'songs.page.toggle.inRotation': 'En rotation',
 		'songs.page.toggle.resting': 'Au repos',
 
@@ -156,10 +156,10 @@ export const songs = {
 		'songs.page.action.playThrough': 'Jouer le morceau',
 		'songs.page.action.playOverIt': 'Improviser dessus',
 
-		'songs.page.presets.heading': "L'étagère des préréglages",
+		'songs.page.presets.heading': "L'étagère",
 		'songs.page.presets.subtitle':
-			"Un tap ajoute un standard à ta liste, déjà en rotation. À toi de le modifier ensuite : les partitions varient, ton arrangement l'emporte.",
-		'songs.page.presets.chordsSuffix': 'ACCORDS · TOUCHER POUR AJOUTER',
+			'Touche pour ajouter un morceau. Tu pourras le modifier.',
+		'songs.page.presets.chordsSuffix': 'accords, toucher pour ajouter',
 		'songs.page.presets.added': 'Déjà ajouté',
 
 		'songs.page.editSong.title': 'Modifier le morceau',
@@ -190,7 +190,7 @@ export const songs = {
 		'songs.preset.autumn-leaves-em.note':
 			'Tonalité courante en groupe, une tierce mineure plus haut. Tonique enregistrée en Em, B7b9 simplifié en B7.',
 		'songs.preset.blue-bossa-cm.note':
-			'Do mineur, 16 mesures, rien de simplifié. Un bon premier morceau, mon ami.',
+			'Do mineur, 16 mesures, rien de simplifié. Un bon premier morceau.',
 		'songs.preset.take-the-a-train-c.note':
 			'Do majeur, forme AABA. Simplifié : C6 enregistré en C, D7#11 en D7.',
 		'songs.preset.summertime-am.note':

@@ -22,11 +22,11 @@ export const home = {
 		'home.input.placeholder': 'Type a chord: Cm7, F♯ø7, B♭maj7...',
 		'home.insert.sharp': 'Insert sharp',
 		'home.insert.flat': 'Insert flat',
-		'home.action.stamp': 'Stamp',
+		'home.action.stamp': 'Show',
 		'home.action.hear-it': 'Hear it',
 		'home.action.drill-it': 'Drill it',
 		'home.empty.title': 'No chord yet',
-		'home.empty.body': 'Type a symbol like Cm7 and press Stamp to see its notes in ink and color.',
+		'home.empty.body': 'Type a symbol like Cm7 to see its notes.',
 		'home.recent.heading': 'Recent lookups',
 		'home.recent.chip-aria': 'Look up {symbol} again',
 		'home.inspect.idle': 'Tap a key to inspect it.',
@@ -56,9 +56,9 @@ export const home = {
 		'home.mic.label': 'Mic check',
 		'home.mic.heading': 'Check it on your piano',
 		'home.mic.intro':
-			'Play the chord above on an acoustic piano near this device. This listens through the microphone and confirms once it hears the right notes, held steady.',
+			'Play the chord on a piano near this device. The microphone confirms it.',
 		'home.mic.fifthNote':
-			"It cannot verify the fifth by ear. That note is naturally present in any root note's own overtones, so this check skips it and grades the rest: root, third and seventh, plus any extensions.",
+			'The fifth is not checked: the microphone cannot hear it apart from the root.',
 		'home.mic.start': 'Start listening',
 		'home.mic.requesting': 'Asking for microphone access...',
 		'home.mic.stop': 'Stop listening',
@@ -81,15 +81,15 @@ export const home = {
 	},
 	fr: {
 		'home.title': "Recherche d'accord",
-		'home.input.placeholder': 'Tapez un accord : Cm7, F♯ø7, B♭maj7...',
+		'home.input.placeholder': 'Tape un accord : Cm7, F♯ø7, B♭maj7...',
 		'home.insert.sharp': 'Insérer un dièse',
 		'home.insert.flat': 'Insérer un bémol',
-		'home.action.stamp': 'Tamponner',
+		'home.action.stamp': 'Voir',
 		'home.action.hear-it': 'Écouter',
 		'home.action.drill-it': "S'entraîner",
 		'home.empty.title': "Pas encore d'accord",
 		'home.empty.body':
-			"Tapez un symbole comme Cm7 et appuyez sur Tamponner pour voir ses notes en encre et en couleur.",
+			'Tape un symbole comme Cm7 pour voir ses notes.',
 		'home.recent.heading': 'Recherches récentes',
 		'home.recent.chip-aria': 'Rechercher {symbol} à nouveau',
 		'home.inspect.idle': "Touche une note pour l'inspecter.",
@@ -115,20 +115,20 @@ export const home = {
 		'home.disambig.chip-major-prefix': '',
 		'home.disambig.chip-major-suffix': ': majeur',
 		'home.slash.explain':
-			'La barre oblique indique que {BASS} est la note la plus basse : jouez {CHORD} en plaçant {BASS} en bas.',
+			'La barre oblique indique que {BASS} est la note la plus basse : joue {CHORD} en plaçant {BASS} en bas.',
 		'home.mic.label': 'Vérif micro',
 		'home.mic.heading': 'Vérifier au piano',
 		'home.mic.intro':
-			"Jouez l'accord ci-dessus sur un piano acoustique près de cet appareil. Ceci écoute via le microphone et confirme dès qu'il entend les bonnes notes, tenues quelques instants.",
+			'Joue l’accord sur un piano près de cet appareil. Le microphone confirme.',
 		'home.mic.fifthNote':
-			"Il ne peut pas vérifier la quinte à l'oreille. Cette note fait naturellement partie des harmoniques de la fondamentale elle-même, donc ce test l'ignore et évalue le reste : fondamentale, tierce et septième, plus les extensions éventuelles.",
+			'La quinte n’est pas vérifiée : le microphone ne la distingue pas de la fondamentale.',
 		'home.mic.start': 'Commencer à écouter',
 		'home.mic.requesting': "Demande d'accès au microphone...",
 		'home.mic.stop': "Arrêter l'écoute",
-		'home.mic.status-waiting': "En écoute. Jouez l'accord.",
+		'home.mic.status-waiting': "En écoute. Joue l'accord.",
 		'home.mic.status-missing': 'Pas encore. Il manque {NOTES}.',
 		'home.mic.status-extra': 'Pas encore. En trop : {NOTE}.',
-		'home.mic.status-holding': 'Presque. Tenez : {RUN} sur {STABILITY}.',
+		'home.mic.status-holding': 'Presque. Tiens : {RUN} sur {STABILITY}.',
 		'home.mic.status-confirmed': "Oui. C'est le bon accord.",
 		'home.mic.status-muted': "En pause pendant que l'application joue son propre son.",
 		'home.mic.hearing-prefix': 'Entendu :',
@@ -138,8 +138,8 @@ export const home = {
 		'home.mic.unavailable-insecure':
 			'La vérification au micro nécessite une connexion sécurisée : https, ou http://localhost en développement.',
 		'home.mic.unavailable-permission-denied':
-			"L'accès au microphone a été refusé. Autorisez-le dans les réglages du site de votre navigateur pour utiliser ce test.",
+			"L'accès au microphone a été refusé. Autorise-le dans les réglages du site de ton navigateur pour utiliser ce test.",
 		'home.mic.unavailable-no-device': 'Aucun microphone trouvé sur cet appareil.',
-		'home.mic.unavailable-unknown': "Le microphone n'a pas pu démarrer. Réessayez dans un instant."
+		'home.mic.unavailable-unknown': "Le microphone n'a pas pu démarrer. Réessaie dans un instant."
 	}
 } satisfies LocaleDict;

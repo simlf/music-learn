@@ -151,7 +151,7 @@
 						{t('scales.chordScaleDrill.verdictWrong')}
 					{/if}
 				</p>
-				<p class="text-label mt-2 font-mono uppercase" data-testid="chord-scale-scale-label">
+				<p class="text-label mt-2" data-testid="chord-scale-scale-label">
 					{t('scales.chordScaleDrill.scaleLabelPrefix')}
 					{question.scale?.tonic}
 					{t(`scales.chordScaleDrill.scaleName.${question.scale?.id}` as MessageKey)}

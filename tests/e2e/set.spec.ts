@@ -87,7 +87,7 @@ test('three finished tunes fill the set, a whole chorus in time earns a mark, an
 	await expect(page.getByTestId('sit-in-score')).toHaveText('2 of 2 chords in time', {
 		timeout: 20_000
 	});
-	await expect(page.getByTestId('sit-in-mark-earned')).toHaveText('Tune One has its Up mark.');
+	await expect(page.getByTestId('sit-in-mark-earned')).toHaveText('In the pocket. Tune One has its Up mark.');
 	await page.screenshot({ path: testInfo.outputPath('sit-in-mark.png'), fullPage: true });
 
 	await page.goto('/tunes');

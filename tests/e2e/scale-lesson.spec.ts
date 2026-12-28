@@ -36,7 +36,7 @@ test('opens the major-scale build lesson from /learn, states the exact ruler pat
 
 	const build = section.getByTestId('build-session');
 	await expect(build).toBeVisible();
-	await expect(build.getByTestId('build-register')).toHaveText('STEP 1 OF 7');
+	await expect(build.getByTestId('build-register')).toHaveText('Step 1 of 7');
 	await expect(build.getByTestId('build-step-line')).toHaveText('Take a whole step up from G.');
 
 	// Step through G major: A, B, C, D, E, F♯, G (the octave). This lesson

@@ -157,7 +157,7 @@ describe('RecallSession (MEM-01/MEM-02: reveal-then-grade review session)', () =
 	it('renders the loading state before the async load resolves', () => {
 		introduceNewCardsMock.mockReturnValue(new Promise(() => {}));
 		renderRecallSession();
-		expect(screen.getByTestId('recall-loading')).toHaveTextContent("COUNTING TODAY'S CARDS...");
+		expect(screen.getByTestId('recall-loading')).toHaveTextContent("Counting today's cards...");
 	});
 
 	it('renders the empty-no-deck state when the deck has zero cards total', async () => {
@@ -169,7 +169,7 @@ describe('RecallSession (MEM-01/MEM-02: reveal-then-grade review session)', () =
 		await waitFor(() => screen.getByTestId('recall-empty-no-deck'));
 
 		expect(screen.getByText('Nothing to recall yet.')).toBeInTheDocument();
-		expect(screen.getByText(/Play a few Drills first\./)).toBeInTheDocument();
+		expect(screen.getByText(/Play a few drills first\./)).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Practice Now' })).toHaveAttribute('href', '/practice');
 	});
 
@@ -197,7 +197,7 @@ describe('RecallSession (MEM-01/MEM-02: reveal-then-grade review session)', () =
 
 		renderRecallSession();
 		await waitFor(() => screen.getByTestId('recall-error'));
-		expect(screen.getByText(/Couldn't open the practice ledger\./)).toBeInTheDocument();
+		expect(screen.getByText(/Couldn't open your cards\./)).toBeInTheDocument();
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
 
@@ -218,8 +218,8 @@ describe('RecallSession (MEM-01/MEM-02: reveal-then-grade review session)', () =
 		renderRecallSession();
 		await waitFor(() => screen.getByTestId('recall-prompt'));
 
-		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
-		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SYMBOL → FORMULA');
+		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
+		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Symbol → formula');
 		expect(screen.getByText("What's the formula?")).toBeInTheDocument();
 
 		await fireEvent.click(dockButton('Show Answer'));
@@ -241,8 +241,8 @@ describe('RecallSession (MEM-01/MEM-02: reveal-then-grade review session)', () =
 
 		expect(recordGradeMock).toHaveBeenCalledWith(card, Rating.Good, expect.any(Date));
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByText("Voila. That's today's stack.")).toBeInTheDocument();
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByText("Today's cards are done.")).toBeInTheDocument();
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 	});
 
 	it('reviews an interval-size card with the correct prompt/reveal template', async () => {
@@ -316,7 +316,7 @@ describe('RecallSession (MEM-01/MEM-02: reveal-then-grade review session)', () =
 		await fireEvent.click(dockTestId('recall-grade-good'));
 
 		await waitFor(() => screen.getByTestId('recall-error'));
-		expect(screen.getByText(/Couldn't open the practice ledger\./)).toBeInTheDocument();
+		expect(screen.getByText(/Couldn't open your cards\./)).toBeInTheDocument();
 	});
 
 	it('double-tapping a grade button while recordGrade is in flight only grades/advances once (adversarial-review in-flight guard fix)', async () => {
@@ -352,7 +352,7 @@ describe('RecallSession (MEM-01/MEM-02: reveal-then-grade review session)', () =
 
 		expect(recordGradeMock).toHaveBeenCalledTimes(1);
 		expect(recordPracticeAnswerMock).toHaveBeenCalledTimes(1);
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 	});
 
 	it('announces reveal->grade transitions via an aria-live region (WR-03)', async () => {
@@ -439,7 +439,7 @@ describe('RecallSession (MEM-01/MEM-02: reveal-then-grade review session)', () =
 		try {
 			renderRecallSession();
 			await waitFor(() => screen.getByTestId('recall-prompt'));
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('2 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('2 left today');
 			expect(screen.getByText("What's the formula?")).toBeInTheDocument();
 
 			await fireEvent.click(dockButton('Show Answer'));
@@ -447,20 +447,20 @@ describe('RecallSession (MEM-01/MEM-02: reveal-then-grade review session)', () =
 
 			expect(recordGradeMock).toHaveBeenCalledWith(cardA, Rating.Again, expect.any(Date));
 			await waitFor(() => expect(screen.getByText("What's the interval?")).toBeInTheDocument());
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('2 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('2 left today');
 
 			await fireEvent.click(dockButton('Show Answer'));
 			await fireEvent.click(dockTestId('recall-grade-good'));
 
 			expect(recordGradeMock).toHaveBeenCalledWith(cardB, Rating.Good, expect.any(Date));
 			await waitFor(() => expect(screen.getByText("What's the formula?")).toBeInTheDocument());
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 
 			await fireEvent.click(dockButton('Show Answer'));
 			await fireEvent.click(dockTestId('recall-grade-easy'));
 
 			await waitFor(() => screen.getByTestId('recall-complete'));
-			expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('3 REVIEWED TODAY');
+			expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('3 reviewed today');
 		} finally {
 			randomSpy.mockRestore();
 		}
@@ -640,8 +640,8 @@ describe('RecallSession Mode A (see-play: see symbol, play notes, chroma-graded)
 	// variant pools (not exported), so the tests can assert the rendered
 	// feedback text is drawn from the correct rotation without depending on
 	// which exact variant Math.random happens to pick.
-	const CORRECT_VARIANTS = ['Nailed it.', 'Et voilà.', 'Bang on.', 'Spot on, mon ami.'];
-	const WRONG_VARIANTS = ['Not quite.', 'Close, but no cigar.', 'Not this time.'];
+	const CORRECT_VARIANTS = ['Right.', 'Correct.', 'Yes.', "That's it."];
+	const WRONG_VARIANTS = ['Not quite.', 'Not that one.', 'Not this time.'];
 
 	it('renders the see-play prompt (mode chip, chord glyph, keyboard prompt) with Check disabled until a key is played', async () => {
 		const card = makeCard('chord-formula:Cm7', 'chord-formula', 'see-play');
@@ -652,7 +652,7 @@ describe('RecallSession Mode A (see-play: see symbol, play notes, chroma-graded)
 		renderRecallSession();
 		await waitFor(() => screen.getByTestId('recall-prompt'));
 
-		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SYMBOL → PLAY');
+		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Symbol → play');
 		expect(screen.getByText('Play it on the keyboard.')).toBeInTheDocument();
 		expect(dockButton('Check')).toBeDisabled();
 
@@ -686,7 +686,7 @@ describe('RecallSession Mode A (see-play: see symbol, play notes, chroma-graded)
 		await fireEvent.click(dockButton('Next'));
 
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 	});
 
 	it('a wrong Check transforms the keyboard (interval colors + gray extra-note fill), shows a legend and WRONG_VARIANTS headline, records Rating.Again, and Next re-enqueues the card', async () => {
@@ -719,7 +719,7 @@ describe('RecallSession Mode A (see-play: see symbol, play notes, chroma-graded)
 		// Re-enqueued (Rating.Again): the session is still 1 LEFT TODAY and the
 		// see-play prompt shows again, fully reset (Check disabled again).
 		await waitFor(() => expect(dockButton('Check')).toBeDisabled());
-		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 		expect(screen.getByText('Play it on the keyboard.')).toBeInTheDocument();
 	});
 });
@@ -734,8 +734,8 @@ describe('RecallSession Mode A (see-play: see symbol, play notes, chroma-graded)
  * setTimeout(resolve, 700))`) for the 650ms auto-advance.
  */
 describe('RecallSession Mode B (hear-name: hear the chord, pick its name, never gates)', () => {
-	const CORRECT_VARIANTS = ['Nailed it.', 'Et voilà.', 'Bang on.', 'Spot on, mon ami.'];
-	const WRONG_VARIANTS = ['Not quite.', 'Close, but no cigar.', 'Not this time.'];
+	const CORRECT_VARIANTS = ['Right.', 'Correct.', 'Yes.', "That's it."];
+	const WRONG_VARIANTS = ['Not quite.', 'Not that one.', 'Not this time.'];
 
 	function getChoiceButtons(): HTMLElement[] {
 		return screen.getAllByRole('button', { name: /^Answer: / });
@@ -750,7 +750,7 @@ describe('RecallSession Mode B (hear-name: hear the chord, pick its name, never 
 		renderRecallSession();
 		await waitFor(() => screen.getByTestId('recall-prompt'));
 
-		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SOUND → NAME');
+		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Sound → name');
 		expect(screen.getByText('Listen. Name the chord.')).toBeInTheDocument();
 		expect(playChordMock).not.toHaveBeenCalled();
 
@@ -793,7 +793,7 @@ describe('RecallSession Mode B (hear-name: hear the chord, pick its name, never 
 		await new Promise((resolve) => setTimeout(resolve, 700));
 
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 	});
 
 	it('a wrong choice records Rating.Again, shows RevealInsight, and waits for Continue instead of auto-advancing (BACKLOG-7)', async () => {
@@ -830,7 +830,7 @@ describe('RecallSession Mode B (hear-name: hear the chord, pick its name, never 
 		expect(dockButton('Continue')).toBeInTheDocument();
 		await new Promise((resolve) => setTimeout(resolve, 700));
 		expect(screen.getByTestId('recall-hear-name-feedback')).toBeInTheDocument();
-		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 
 		await fireEvent.click(dockButton('Continue'));
 
@@ -838,7 +838,7 @@ describe('RecallSession Mode B (hear-name: hear the chord, pick its name, never 
 		// hear-name prompt is back, fully reset (a fresh Play label, disabled
 		// choices re-enabled, no stale feedback).
 		await waitFor(() => expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument());
-		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 		expect(screen.queryByTestId('recall-hear-name-feedback')).not.toBeInTheDocument();
 		for (const button of getChoiceButtons()) {
 			expect(button).toBeEnabled();
@@ -869,7 +869,7 @@ describe('RecallSession Mode B (hear-name: hear the chord, pick its name, never 
 		await fireEvent.click(dockButton('Continue'));
 
 		await waitFor(() => expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument());
-		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 		expect(screen.queryByTestId('recall-complete')).not.toBeInTheDocument();
 
 		// Now answer correctly: the same only-due hear-name card completes the
@@ -956,7 +956,7 @@ describe('RecallSession Mode B post-answer hints (HINT-01/HINT-02: ladder gated 
 		await fireEvent.click(dockButton('Continue'));
 
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 		// Continue never re-grades (D-04): still exactly the one choice-time write.
 		expect(recordGradeMock).toHaveBeenCalledTimes(1);
 	});
@@ -981,7 +981,7 @@ describe('RecallSession Mode B post-answer hints (HINT-01/HINT-02: ladder gated 
 		await fireEvent.click(dockButton('Continue'));
 
 		await waitFor(() => expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument());
-		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 		expect(screen.queryByTestId('recall-complete')).not.toBeInTheDocument();
 		// Re-enqueue never re-grades (D-04): still exactly the one choice-time write.
 		expect(recordGradeMock).toHaveBeenCalledTimes(1);
@@ -1005,11 +1005,11 @@ describe('RecallSession Mode C (formula-build: embeds BuildSession directly, REC
 		renderRecallSession();
 		await waitFor(() => screen.getByTestId('recall-mode-chip'));
 
-		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('FORMULA → BUILD');
+		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Formula → build');
 		expect(screen.getByTestId('build-session')).toBeInTheDocument();
 		expect(screen.queryByTestId('kind-toggle')).not.toBeInTheDocument();
 		expect(screen.queryByTestId('picker')).not.toBeInTheDocument();
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 	});
 
 	it('a formula-build queue item for a SCALE-formula factId also mounts BuildSession correctly (embedTargetFor scale branch, independent of factById)', async () => {
@@ -1021,10 +1021,10 @@ describe('RecallSession Mode C (formula-build: embeds BuildSession directly, REC
 		renderRecallSession();
 		await waitFor(() => screen.getByTestId('recall-mode-chip'));
 
-		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('FORMULA → BUILD');
+		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Formula → build');
 		expect(screen.getByTestId('build-session')).toBeInTheDocument();
 		expect(screen.queryByTestId('kind-toggle')).not.toBeInTheDocument();
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 7');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 7');
 	});
 
 	it('completing the embedded build and tapping Next advances RecallSession\'s own queue to the next item', async () => {
@@ -1041,7 +1041,7 @@ describe('RecallSession Mode C (formula-build: embeds BuildSession directly, REC
 		try {
 			renderRecallSession();
 			await waitFor(() => screen.getByTestId('recall-mode-chip'));
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('2 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('2 left today');
 
 			await fireEvent.click(screen.getAllByRole('button', { name: 'D♯ key' })[0]);
 			await new Promise((resolve) => setTimeout(resolve, 700));
@@ -1056,7 +1056,7 @@ describe('RecallSession Mode C (formula-build: embeds BuildSession directly, REC
 			await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
 			await waitFor(() => expect(screen.getByText("What's the interval?")).toBeInTheDocument());
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 		} finally {
 			randomSpy.mockRestore();
 		}
@@ -1081,7 +1081,7 @@ describe('RecallSession Mode C (formula-build: embeds BuildSession directly, REC
 		await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 	});
 
 	it(
@@ -1094,7 +1094,7 @@ describe('RecallSession Mode C (formula-build: embeds BuildSession directly, REC
 
 			renderRecallSession();
 			await waitFor(() => screen.getByTestId('recall-mode-chip'));
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 
 			// Cm7 has 3 steps, so the Again threshold is 2*3=6 wrong taps.
 			for (let i = 0; i < 6; i++) {
@@ -1114,9 +1114,9 @@ describe('RecallSession Mode C (formula-build: embeds BuildSession directly, REC
 			// Re-enqueued (Rating.Again, D-10): the register never drops to 0 and
 			// the session is NOT complete - the same formula-build card is back.
 			await waitFor(() =>
-				expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('FORMULA → BUILD')
+				expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Formula → build')
 			);
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 			expect(screen.queryByTestId('recall-complete')).not.toBeInTheDocument();
 
 			// Adversarial-review fix (cardEpoch): a re-enqueued sole item keeps
@@ -1127,7 +1127,7 @@ describe('RecallSession Mode C (formula-build: embeds BuildSession directly, REC
 			// is actually shown, not the stale completion screen.
 			expect(screen.queryByTestId('build-complete')).not.toBeInTheDocument();
 			expect(screen.getByTestId('build-active')).toBeInTheDocument();
-			expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+			expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 
 			// A second Next tap must NOT be immediately available (the fresh
 			// BuildSession instance is back in its 'building' state, not
@@ -1354,7 +1354,7 @@ describe('RecallSession hint ladder wiring (17-03: see-play + formula-build)', (
 
 		expect(screen.getByTestId('hint-cta')).toBeInTheDocument();
 		expect(screen.getByTestId('build-session')).toBeInTheDocument();
-		expect(screen.getByTestId('build-register')).toHaveTextContent('STEP 1 OF 3');
+		expect(screen.getByTestId('build-register')).toHaveTextContent('Step 1 of 3');
 	});
 
 	it('formula-build: a scale-formula card renders NO hint ladder but still mounts BuildSession', async () => {
@@ -1426,7 +1426,7 @@ describe('RecallSession unrenderable fallback (WR-01: no dead-end card)', () => 
 
 		await waitFor(() => screen.getByTestId('recall-complete'));
 		// Nothing was actually reviewed, so the count stays at 0.
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('0 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('0 reviewed today');
 	});
 
 	it('a see-play card for a non-chord-formula fact (mode/factKind mismatch) shows the fallback message and Skip advances the queue to the next item', async () => {
@@ -1443,12 +1443,12 @@ describe('RecallSession unrenderable fallback (WR-01: no dead-end card)', () => 
 		try {
 			renderRecallSession();
 			await waitFor(() => screen.getByTestId('recall-unrenderable'));
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('2 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('2 left today');
 
 			await fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
 
 			await waitFor(() => expect(screen.getByText("What's the formula?")).toBeInTheDocument());
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 		} finally {
 			randomSpy.mockRestore();
 		}
@@ -1514,8 +1514,8 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 
 		renderRecallSession();
 		await waitFor(() => screen.getByTestId('recall-register'));
-		expect(screen.getByTestId('recall-register')).toHaveTextContent('3 LEFT TODAY');
-		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SYMBOL → FORMULA');
+		expect(screen.getByTestId('recall-register')).toHaveTextContent('3 left today');
+		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Symbol → formula');
 
 		// Card 1 (formula): reveal, then grade Good.
 		await fireEvent.click(dockButton('Show Answer'));
@@ -1524,7 +1524,7 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 		// Card 2 (see-play): a correct Check, then Next - none of the teach
 		// cluster's cards were capped out by the fact-level cap.
 		await waitFor(() =>
-			expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SYMBOL → PLAY')
+			expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Symbol → play')
 		);
 		await fireEvent.click(screen.getAllByRole('button', { name: 'C key' })[0]);
 		await fireEvent.click(screen.getAllByRole('button', { name: 'D♯ key' })[0]);
@@ -1536,7 +1536,7 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 		// Card 3 (formula-build): the embedded BuildSession runs to completion,
 		// then Next.
 		await waitFor(() =>
-			expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('FORMULA → BUILD')
+			expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Formula → build')
 		);
 		await fireEvent.click(screen.getAllByRole('button', { name: 'D♯ key' })[0]);
 		await new Promise((resolve) => setTimeout(resolve, 700));
@@ -1548,7 +1548,7 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 		await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('3 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('3 reviewed today');
 	});
 
 	it('review cards (State.Review, one fact, different stabilities): caps to 2 per encounter and deprioritizes hear-name below its raw stability rank', async () => {
@@ -1581,12 +1581,12 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 			await waitFor(() => screen.getByTestId('recall-register'));
 
 			// Capped: only 2 of this fact's 3 due cards are selected.
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('2 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('2 left today');
 			// The weaker non-hear-name card (see-play, stability 5) surfaces first,
 			// ahead of the stronger formula card (stability 10) - and hear-name,
 			// despite having the LOWEST raw stability of the three, is excluded
 			// entirely (D-07's "always lowest priority").
-			expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SYMBOL → PLAY');
+			expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Symbol → play');
 			expect(screen.queryByText('Listen. Name the chord.')).not.toBeInTheDocument();
 
 			await fireEvent.click(screen.getAllByRole('button', { name: 'C key' })[0]);
@@ -1597,7 +1597,7 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 			await fireEvent.click(dockButton('Next'));
 
 			await waitFor(() =>
-				expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SYMBOL → FORMULA')
+				expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Symbol → formula')
 			);
 			expect(screen.queryByText('Listen. Name the chord.')).not.toBeInTheDocument();
 			await fireEvent.click(dockButton('Show Answer'));
@@ -1606,7 +1606,7 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 			// The session completes at 2, having never encountered the hear-name
 			// card - the cap held for the whole session, not just its first item.
 			await waitFor(() => screen.getByTestId('recall-complete'));
-			expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('2 REVIEWED TODAY');
+			expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('2 reviewed today');
 		} finally {
 			randomSpy.mockRestore();
 		}
@@ -1625,14 +1625,14 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 		renderRecallSession();
 		await waitFor(() => screen.getByTestId('recall-prompt'));
 
-		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
-		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SOUND → NAME');
+		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
+		expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Sound → name');
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Answer: Cm7' }));
 		await new Promise((resolve) => setTimeout(resolve, 700));
 
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 	});
 
 	it("a full mixed-mode session (one card per mode, different facts) completes via every mode's own advance mechanism (RECALL-01/02/03 together)", async () => {
@@ -1659,16 +1659,16 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 		try {
 			renderRecallSession();
 			await waitFor(() => screen.getByTestId('recall-register'));
-			expect(screen.getByTestId('recall-register')).toHaveTextContent('4 LEFT TODAY');
+			expect(screen.getByTestId('recall-register')).toHaveTextContent('4 left today');
 
 			// Card 1 (formula, interval-size:m3): reveal + grade buttons.
-			expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SYMBOL → FORMULA');
+			expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Symbol → formula');
 			await fireEvent.click(dockButton('Show Answer'));
 			await fireEvent.click(dockTestId('recall-grade-good'));
 
 			// Card 2 (see-play, chord-formula:Dm7): Check + Next.
 			await waitFor(() =>
-				expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SYMBOL → PLAY')
+				expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Symbol → play')
 			);
 			await fireEvent.click(screen.getAllByRole('button', { name: 'D key' })[0]);
 			await fireEvent.click(screen.getAllByRole('button', { name: 'F key' })[0]);
@@ -1680,7 +1680,7 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 			// Card 3 (hear-name, chord-formula:G7): choice-tap + timer-advance
 			// (never a manual Next).
 			await waitFor(() =>
-				expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('SOUND → NAME')
+				expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Sound → name')
 			);
 			await fireEvent.click(screen.getByRole('button', { name: 'Answer: G7' }));
 			await new Promise((resolve) => setTimeout(resolve, 700));
@@ -1688,7 +1688,7 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 			// Card 4 (formula-build, chord-formula:Cm7): the embedded BuildSession's
 			// own completion, then Next.
 			await waitFor(() =>
-				expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('FORMULA → BUILD')
+				expect(screen.getByTestId('recall-mode-chip')).toHaveTextContent('Formula → build')
 			);
 			await fireEvent.click(screen.getAllByRole('button', { name: 'D♯ key' })[0]);
 			await new Promise((resolve) => setTimeout(resolve, 700));
@@ -1699,7 +1699,7 @@ describe('RecallSession queue composition via selectReviewCards (RECALL-03 rotat
 			await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
 			await waitFor(() => screen.getByTestId('recall-complete'));
-			expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('4 REVIEWED TODAY');
+			expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('4 reviewed today');
 		} finally {
 			randomSpy.mockRestore();
 		}
@@ -1899,14 +1899,14 @@ describe('RecallSession song-filter queue restriction (SONG-02, 18-03)', () => {
 		renderRecallSession({ songFilterOn: true, provenanceIndex });
 
 		await waitFor(() => screen.getByTestId('recall-register'));
-		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 LEFT TODAY');
+		expect(screen.getByTestId('recall-register')).toHaveTextContent('1 left today');
 		expect(screen.getByText("What's the formula?")).toBeInTheDocument();
 
 		await fireEvent.click(dockButton('Show Answer'));
 		await fireEvent.click(dockTestId('recall-grade-good'));
 
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 	});
 
 	it('with the filter ON and an EMPTY provenance index, leaves the full queue unfiltered (fallback, no dead-end)', async () => {
@@ -1919,7 +1919,7 @@ describe('RecallSession song-filter queue restriction (SONG-02, 18-03)', () => {
 		renderRecallSession({ songFilterOn: true, provenanceIndex: new Map() });
 
 		await waitFor(() => screen.getByTestId('recall-register'));
-		expect(screen.getByTestId('recall-register')).toHaveTextContent('2 LEFT TODAY');
+		expect(screen.getByTestId('recall-register')).toHaveTextContent('2 left today');
 	});
 
 	/**
@@ -2114,7 +2114,7 @@ describe('RecallSession action dock (Sketch 014-A, issue #14 point 1)', () => {
 		// pre-plan in-flow grade button did.
 		expect(recordGradeMock).toHaveBeenCalledWith(card, Rating.Good, expect.any(Date));
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 	});
 
 	it('see-play mode: the dock hosts Check (unanswered, wired to handleModeACheck) then Next (answered, wired to handleModeANext)', async () => {
@@ -2145,7 +2145,7 @@ describe('RecallSession action dock (Sketch 014-A, issue #14 point 1)', () => {
 		await fireEvent.click(dockButton('Next'));
 
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 	});
 
 	it('hear-name mode: the dock is empty until a post-answer hint is opened, then hosts Continue wired to advanceHearName with the committed rating', async () => {
@@ -2171,7 +2171,7 @@ describe('RecallSession action dock (Sketch 014-A, issue #14 point 1)', () => {
 		await fireEvent.click(dockButton('Continue'));
 
 		await waitFor(() => screen.getByTestId('recall-complete'));
-		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 REVIEWED TODAY');
+		expect(screen.getByTestId('recall-reviewed-count')).toHaveTextContent('1 reviewed today');
 	});
 
 	it('formula-build mode: the dock renders no action (the embedded BuildSession owns its own actions/keyboard)', async () => {

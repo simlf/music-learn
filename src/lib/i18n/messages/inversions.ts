@@ -60,10 +60,10 @@ export const inversions = {
 		'inversions.hint.reveal.stack': 'Show the order from the bass',
 		'inversions.hint.reveal.ghost': 'Show me',
 
-		'inversions.hint.tier.prefix': 'HINT',
-		'inversions.hint.tier.bass': 'THE BASS',
-		'inversions.hint.tier.stack': 'THE ORDER FROM THE BASS',
-		'inversions.hint.tier.ghost': 'SHOW ME',
+		'inversions.hint.tier.prefix': 'Hint',
+		'inversions.hint.tier.bass': 'the bass',
+		'inversions.hint.tier.stack': 'the order from the bass',
+		'inversions.hint.tier.ghost': 'show me',
 
 		// Rung 1 ("bass"): composed as `${inversionName}. ${hint.bass.mid}
 		// ${bassLetter} (${bass.article} ${bassRoleWord}).` - the bass letter
@@ -114,10 +114,10 @@ export const inversions = {
 		'inversions.hint.reveal.stack': "Montrer l'ordre depuis la basse",
 		'inversions.hint.reveal.ghost': 'Montre-moi',
 
-		'inversions.hint.tier.prefix': 'INDICE',
-		'inversions.hint.tier.bass': 'LA BASSE',
-		'inversions.hint.tier.stack': "L'ORDRE DEPUIS LA BASSE",
-		'inversions.hint.tier.ghost': 'MONTRE-MOI',
+		'inversions.hint.tier.prefix': 'Indice',
+		'inversions.hint.tier.bass': 'la basse',
+		'inversions.hint.tier.stack': "l'ordre depuis la basse",
+		'inversions.hint.tier.ghost': 'montre-moi',
 
 		'inversions.hint.bass.mid': 'la basse est',
 

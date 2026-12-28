@@ -95,7 +95,7 @@ export function rootlessNotes(chord: ChordResult): SpelledNote[] {
  *
  * BUG PIN (music-theory audit, Bug E): this filtered to root/third/fifth/
  * seventh, so any tone outside those four roles silently vanished from the
- * chord's own "full stack" - the one voicing card captioned "WHAT YOU KNOW":
+ * chord's own "full stack" - the one voicing card captioned "What you know":
  *
  *   fullStackNotes(spellChord('C6'))   before  [C, E, G]        (A gone)
  *   fullStackNotes(spellChord('C69'))  before  [C, E, G]        (A, D gone)

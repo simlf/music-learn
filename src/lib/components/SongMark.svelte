@@ -41,10 +41,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--spacing-xs);
-		font: 700 var(--text-label) / 1.4 var(--font-mono);
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		border: 2px solid var(--color-ink);
+		font: 700 var(--text-label) / 1.4 var(--font-sans);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper);
 		color: var(--color-ink);
 		padding: var(--spacing-xs) var(--spacing-sm);

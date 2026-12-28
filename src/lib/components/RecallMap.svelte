@@ -127,7 +127,7 @@
 >
 	<div class="recall-map__header"></div>
 	{#each MODE_COLUMNS as column (column.mode)}
-		<div class="recall-map__header text-label font-mono uppercase">{column.label}</div>
+		<div class="recall-map__header text-label">{column.label}</div>
 	{/each}
 
 	{#each visibleFacts as fact (fact.factId)}
@@ -135,9 +135,9 @@
 			{#if fact.factKind === 'chord-formula'}
 				<span class="font-chord">{chordLabel(fact.symbol)}</span>
 			{:else if fact.factKind === 'interval-size'}
-				<span class="font-mono font-bold">{fact.short}</span>
+				<span class="font-bold">{fact.short}</span>
 			{:else}
-				<span class="font-mono font-bold">{fact.tonic} · {fact.degree}</span>
+				<span class="font-bold">{fact.tonic} · {fact.degree}</span>
 			{/if}
 		</div>
 		{#each MODE_COLUMNS as column (column.mode)}
@@ -173,7 +173,7 @@
 
 <div class="mt-4 flex flex-wrap gap-4" data-testid="recall-map-legend">
 	{#each LEGEND as entry (entry.state)}
-		<span class="text-label flex items-center gap-2 font-mono">
+		<span class="text-label flex items-center gap-2">
 			<span class="recall-map__swatch recall-map__swatch--{entry.state}" aria-hidden="true"
 			></span>
 			{entry.label}
@@ -214,7 +214,7 @@
 
 	/* Due: bright paper fill plus the same diagonal ink-hatch recipe
 	   PianoKeyboard's .piano-keyboard__key--selected uses (same angle,
-	   opacity, repeat), plus an inset ink border. */
+	   opacity, repeat), plus an inner ink rule. */
 	.recall-map__cell--due,
 	.recall-map__swatch--due {
 		background-color: var(--color-paper-bright);
@@ -225,7 +225,8 @@
 			transparent 1px,
 			transparent 7px
 		);
-		box-shadow: inset 0 0 0 2px var(--color-ink);
+		outline: 2px solid var(--color-ink);
+		outline-offset: -2px;
 	}
 
 	/* Weak: solid wrong-gray fill (same token as the Again grade button). */
@@ -235,7 +236,7 @@
 		color: var(--color-ink);
 	}
 
-	/* Mastered: solid ink fill, "fully inked" letterpress metaphor. */
+	/* Mastered: solid ink fill. */
 	.recall-map__cell--mastered,
 	.recall-map__swatch--mastered {
 		background-color: var(--color-ink);
@@ -249,7 +250,7 @@
 	   is self-evident from its own quiet texture plus its aria-label. */
 	.recall-map__cell--not-applicable {
 		background-color: var(--color-paper);
-		color: var(--color-faint);
+		color: var(--color-muted);
 	}
 
 	.recall-map__swatch {

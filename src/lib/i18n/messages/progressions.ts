@@ -18,13 +18,13 @@ import type { LocaleDict } from './index';
  */
 export const progressions = {
 	en: {
-		'progressions.key.banner.label': 'KEY:',
-		'progressions.key.major': 'MAJOR',
-		'progressions.key.minor': 'MINOR',
-		'progressions.bar.progress.label': 'BAR',
+		'progressions.key.banner.label': 'Key:',
+		'progressions.key.major': 'major',
+		'progressions.key.minor': 'minor',
+		'progressions.bar.progress.label': 'Bar',
 
-		'progressions.register.step1Prefix': 'STEP 1: NAME THE',
-		'progressions.register.step2': 'STEP 2: PLAY IT',
+		'progressions.register.step1Prefix': 'Step 1: name the',
+		'progressions.register.step2': 'Step 2: play it',
 
 		'progressions.name.instruction': 'Tap the chord that matches the roman numeral.',
 		'progressions.aria.nameChoice': 'Name choice:',
@@ -36,13 +36,13 @@ export const progressions = {
 		'progressions.button.again': 'Again',
 		'progressions.button.next': 'Next',
 
-		'progressions.function.kicker': 'FUNCTION:',
-		'progressions.function.tonic': 'TONIC',
-		'progressions.function.subdominant': 'SUBDOMINANT',
-		'progressions.function.dominant': 'DOMINANT',
+		'progressions.function.kicker': 'Function:',
+		'progressions.function.tonic': 'tonic',
+		'progressions.function.subdominant': 'subdominant',
+		'progressions.function.dominant': 'dominant',
 
-		'progressions.completion.title': 'PROGRESSION COMPLETE',
-		'progressions.completion.body': 'Every symbol earned. Run it again with a fresh progression.',
+		'progressions.completion.title': 'Progression complete',
+		'progressions.completion.body': 'Run it again with a new progression.',
 
 		'progressions.keyboard.beginnerCaption': 'Keyboard reduced to one octave (beginner level).',
 
@@ -54,10 +54,10 @@ export const progressions = {
 		'progressions.hint.reveal.count': 'Show the quality and count',
 		'progressions.hint.reveal.ghost': 'Show me',
 
-		'progressions.hint.tier.prefix': 'HINT',
-		'progressions.hint.tier.degree': 'THE DEGREE',
-		'progressions.hint.tier.count': 'THE QUALITY AND COUNT',
-		'progressions.hint.tier.ghost': 'SHOW ME',
+		'progressions.hint.tier.prefix': 'Hint',
+		'progressions.hint.tier.degree': 'the degree',
+		'progressions.hint.tier.count': 'the quality and count',
+		'progressions.hint.tier.ghost': 'show me',
 
 		'progressions.hint.degree.lead': 'The',
 		'progressions.hint.degree.builtOn': 'is built on the',
@@ -78,14 +78,14 @@ export const progressions = {
 
 		'progressions.hint.ghost.body': 'The dashed keys show where to play. Play them, then check.',
 
-		'progressions.hint.closing': 'The symbol stays hidden. You still earn it.',
+		'progressions.hint.closing': 'Now find the symbol.',
 
 		// Common-tone bridge step (Phase 41): the ungraded, unscheduled third
 		// step between bar N's play and bar N+1's name. Recognize
 		// (multiple-choice chip) then, once past the 'meet' stage, Play (a
 		// two-note keyboard answer). IMMUNITY: the played note letters
 		// themselves are never keyed here, only the surrounding words.
-		'progressions.register.bridge': 'BRIDGE: FIND THE COMMON TONE',
+		'progressions.register.bridge': 'Bridge: find the common tone',
 		'progressions.bridge.instruction.recognize': 'Which note carries into the next chord?',
 		'progressions.bridge.instruction.play': 'Play the held note and the falling note.',
 		'progressions.bridge.aria.chip': 'Bridge note choice:',
@@ -93,13 +93,13 @@ export const progressions = {
 		'progressions.bridge.retry.play': 'Not quite. Play it again.'
 	},
 	fr: {
-		'progressions.key.banner.label': 'TON :',
-		'progressions.key.major': 'MAJEUR',
-		'progressions.key.minor': 'MINEUR',
-		'progressions.bar.progress.label': 'MESURE',
+		'progressions.key.banner.label': 'Ton :',
+		'progressions.key.major': 'majeur',
+		'progressions.key.minor': 'mineur',
+		'progressions.bar.progress.label': 'Mesure',
 
-		'progressions.register.step1Prefix': 'ÉTAPE 1 : NOMME LE',
-		'progressions.register.step2': 'ÉTAPE 2 : JOUE-LE',
+		'progressions.register.step1Prefix': 'Étape 1 : nomme le',
+		'progressions.register.step2': 'Étape 2 : joue-le',
 
 		'progressions.name.instruction': "Touche l'accord qui correspond au chiffre romain.",
 		'progressions.aria.nameChoice': 'Choix du nom :',
@@ -111,13 +111,13 @@ export const progressions = {
 		'progressions.button.again': 'Encore',
 		'progressions.button.next': 'Suivant',
 
-		'progressions.function.kicker': 'FONCTION :',
-		'progressions.function.tonic': 'TONIQUE',
-		'progressions.function.subdominant': 'SOUS-DOMINANTE',
-		'progressions.function.dominant': 'DOMINANTE',
+		'progressions.function.kicker': 'Fonction :',
+		'progressions.function.tonic': 'tonique',
+		'progressions.function.subdominant': 'sous-dominante',
+		'progressions.function.dominant': 'dominante',
 
-		'progressions.completion.title': 'PROGRESSION TERMINÉE',
-		'progressions.completion.body': 'Tous les symboles sont gagnés. Relance-en une autre.',
+		'progressions.completion.title': 'Progression terminée',
+		'progressions.completion.body': 'Relance avec une autre progression.',
 
 		'progressions.keyboard.beginnerCaption': 'Clavier réduit à une octave (niveau débutant).',
 
@@ -125,10 +125,10 @@ export const progressions = {
 		'progressions.hint.reveal.count': 'Montrer la qualité et le compte',
 		'progressions.hint.reveal.ghost': 'Montre-moi',
 
-		'progressions.hint.tier.prefix': 'INDICE',
-		'progressions.hint.tier.degree': 'LE DEGRÉ',
-		'progressions.hint.tier.count': 'LA QUALITÉ ET LE COMPTE',
-		'progressions.hint.tier.ghost': 'MONTRE-MOI',
+		'progressions.hint.tier.prefix': 'Indice',
+		'progressions.hint.tier.degree': 'le degré',
+		'progressions.hint.tier.count': 'la qualité et le compte',
+		'progressions.hint.tier.ghost': 'montre-moi',
 
 		'progressions.hint.degree.lead': 'Le',
 		'progressions.hint.degree.builtOn': 'se construit sur la',
@@ -149,9 +149,9 @@ export const progressions = {
 
 		'progressions.hint.ghost.body': 'Les touches en pointillé indiquent où jouer. Joue-les, puis vérifie.',
 
-		'progressions.hint.closing': 'Le symbole reste caché. Tu le gagnes toujours.',
+		'progressions.hint.closing': 'Trouve maintenant le symbole.',
 
-		'progressions.register.bridge': 'PONT : TROUVE LA NOTE COMMUNE',
+		'progressions.register.bridge': 'Pont : trouve la note commune',
 		'progressions.bridge.instruction.recognize': 'Quelle note se prolonge dans le prochain accord ?',
 		'progressions.bridge.instruction.play': 'Joue la note tenue et la note qui descend.',
 		'progressions.bridge.aria.chip': 'Choix de note du pont :',

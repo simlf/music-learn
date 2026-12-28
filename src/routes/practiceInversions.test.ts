@@ -204,12 +204,12 @@ describe('inversion family surfaces and completes without an FSRS write (INV-03)
 		// once (practiceQueue.planRound) - at most 3 items is a generous guard.
 		for (let i = 0; i < 3 && !screen.queryByTestId('session-end-card'); i++) {
 			if (screen.queryByTestId('practice-chord-drill')) {
-				expect(screen.getByTestId('question-source-tag')).toHaveTextContent('NAME IT');
+				expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Name it');
 				await fireEvent.click(screen.getByRole('button', { name: 'Answer: Cm7' }));
 				await fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 			} else if (screen.queryByTestId('inversion-drill')) {
 				sawInversion = true;
-				expect(screen.getByTestId('question-source-tag')).toHaveTextContent('INVERSION');
+				expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Inversion');
 				recordGradeCallsBeforeInversion = recordGradeMock.mock.calls.length;
 				await completeCurrentInversion('Cm7');
 				// The inversion completion itself must never call recordGrade.
@@ -220,7 +220,7 @@ describe('inversion family surfaces and completes without an FSRS write (INV-03)
 		}
 
 		expect(sawInversion).toBe(true);
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 		// Exactly the one FSRS grade commit for the carded name-it item; no
 		// inversion completion ever added to this count.
 		expect(recordGradeMock).toHaveBeenCalledTimes(1);
@@ -242,7 +242,7 @@ describe('single-type-due gate (PRAC-05): interval-only due set yields no invers
 		render(PracticePage);
 
 		await screen.findByTestId('practice-pre-start');
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 CARDS DUE TODAY');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 cards due today');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
 		// With Math.random fixed at 0.1, the same deterministic shuffle proven
@@ -250,7 +250,7 @@ describe('single-type-due gate (PRAC-05): interval-only due set yields no invers
 		// places the correct answer LAST in every 4-choice array, so this
 		// never re-enqueues and always terminates after exactly 3 rounds.
 		for (let i = 0; i < 3; i++) {
-			expect(screen.getByTestId('question-source-tag')).toHaveTextContent('INTERVAL');
+			expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Interval');
 			expect(screen.queryByTestId('inversion-drill')).not.toBeInTheDocument();
 
 			const choices = screen.getAllByRole('button', { name: /^Answer: / });

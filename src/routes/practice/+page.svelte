@@ -31,6 +31,7 @@
 	import { localDateString } from '$lib/api/progress';
 	import { localStreak, readPracticeDays, recordPracticeDay } from '$lib/practice/practiceDays';
 	import { pickStreakLine } from '$lib/copy/streak';
+	import { chordText } from '$lib/theory/chord';
 	import { getAllCards, recordGrade, type CardRecord, type Mode } from '$lib/srs/deck';
 	import { Rating, newCard } from '$lib/srs/scheduler';
 	import { factById } from '$lib/srs/facts';
@@ -147,7 +148,7 @@
 	 * `seededCount` is how many of `roundSize` the user explicitly REQUESTED
 	 * (seeds bypass the daily cut and widen `roundTarget`). The register needs
 	 * it to stay arithmetically honest on a partly-spent day: without it,
-	 * "5 OF 12 DONE TODAY · 9 TO GO" reads as a 14-question day against a
+	 * "5 of 12 done today · 9 to go" reads as a 14-question day against a
 	 * 12-question target.
 	 */
 	let roundTarget = $state(0);
@@ -695,23 +696,23 @@
 
 	/**
 	 * The pre-start card's register (B1). Three honest shapes:
-	 * - the whole due set fits the round: the pre-existing "N CARDS DUE TODAY"
+	 * - the whole due set fits the round: the pre-existing "N cards due today"
 	 *   line, unchanged, because it is then exactly true;
-	 * - the round is a slice: "12 TODAY · 27 WAITING", so the number is
+	 * - the round is a slice: "12 today · 27 waiting", so the number is
 	 *   finishable without the remainder being hidden;
-	 * - the day is partly spent: "5 OF 12 DONE TODAY · 7 TO GO", so a resumed
+	 * - the day is partly spent: "5 of 12 done today · 7 to go", so a resumed
 	 *   day picks up instead of pretending to start over.
 	 * A day whose target is already met gets the done line instead.
 	 *
 	 * Seeds bypass the daily cut, so on a partly-spent day the round can hold
 	 * more questions than the day still owes, and answering them can bank more
 	 * than DAILY_TARGET on the day - the fraction is clamped to the target so
-	 * the line never reads "13 OF 12 DONE TODAY". A fourth clause names that
-	 * surplus rather than folding it into "TO GO": "5 OF 12 DONE TODAY ·
-	 * 7 TO GO · 2 ON REQUEST" keeps the fraction about the DAY and the
-	 * arithmetic true, instead of a "9 TO GO" that adds up to 14 of 12. When
+	 * the line never reads "13 of 12 done today". A fourth clause names that
+	 * surplus rather than folding it into "to go": "5 of 12 done today ·
+	 * 7 to go · 2 on request" keeps the fraction about the DAY and the
+	 * arithmetic true, instead of a "9 to go" that adds up to 14 of 12. When
 	 * the day owes nothing and the round IS the seeds, the resume line reads
-	 * "12 OF 12 DONE TODAY · 1 TO GO". Any held-back remainder is named on the
+	 * "12 of 12 done today · 1 to go". Any held-back remainder is named on the
 	 * resume line too, exactly as it is on the sliced and done lines - the
 	 * register's contract is that the remainder is shown, never hidden.
 	 */
@@ -736,7 +737,7 @@
 		}
 		// The resume line only makes sense while a round is still spending the
 		// day's own budget; an extra round past the target would otherwise read
-		// "12 OF 12 DONE TODAY · 12 TO GO".
+		// "12 of 12 done today · 12 to go".
 		if (answeredEarlier > 0 && !extraRound) {
 			const resume = t('practice.pre.resume')
 				.replace('{DONE}', String(Math.min(answeredEarlier, DAILY_TARGET)))
@@ -1283,7 +1284,7 @@
 			{/key}
 		</div>
 	{:else if pageState === 'loading'}
-		<p class="text-label mt-6 font-mono uppercase" data-testid="practice-loading">
+		<p class="text-label mt-6" data-testid="practice-loading">
 			{t('recall.state.loading')}
 		</p>
 	{:else if pageState === 'placement'}
@@ -1326,8 +1327,8 @@
 			</p>
 		</div>
 	{:else if pageState === 'pre-start'}
-		<div class="border-ink bg-paper-bright mt-6 border-2 p-6" data-testid="practice-pre-start">
-			<p class="text-label font-mono uppercase" data-testid="practice-due-register">
+		<div class="border-ink bg-paper-bright mt-6 border p-6" data-testid="practice-pre-start">
+			<p class="text-label" data-testid="practice-due-register">
 				{isPlaythrough ? playthroughPreStartLine : preStartRegister}
 			</p>
 			{#if !isPlaythrough}
@@ -1365,18 +1366,18 @@
 			</div>
 		</div>
 	{:else if pageState === 'reviewing' && currentItem}
-		<p class="text-label mt-6 font-mono uppercase" aria-live="polite" data-testid="practice-register">
+		<p class="text-label mt-6" aria-live="polite" data-testid="practice-register">
 			{remaining} {t('practice.register.left')} ·
 			{score.correct} {t('drills.score.right')} · {score.streak}
 			{t('drills.score.streak')}
 		</p>
 		{#if isPlaythrough}
-			<p class="text-label text-muted mt-1 font-mono uppercase" data-testid="practice-playthrough-label">
+			<p class="text-label text-muted mt-1" data-testid="practice-playthrough-label">
 				{t('practice.playthrough.reviewingLabel').replace('{SONG}', playthroughSongName)}
 			</p>
 		{/if}
 		<p
-			class="text-label text-muted mb-2 mt-4 font-mono uppercase"
+			class="text-label text-muted mb-2 mt-4"
 			data-testid="question-source-tag"
 		>
 			{CUE_LABELS[currentItem.family]}
@@ -1454,17 +1455,17 @@
 		{/key}
 	{:else if pageState === 'complete'}
 		<div
-			class="border-ink bg-paper-bright stamp mt-8 border-2 px-2 py-6 sm:px-6"
+			class="border-ink bg-paper-bright stamp mt-8 border px-2 py-6 sm:px-6"
 			data-testid="session-end-card"
 			style:--color-tune={chartSong !== null && !isPlaythrough
 				? tuneColour(chartSong.presetId ?? chartSong.id)
 				: undefined}
 		>
-			<p class="text-label font-mono uppercase">{t('drills.end.roundComplete')}</p>
-			<p class="text-display mt-2 font-mono font-bold">
+			<p class="text-label">{t('drills.end.roundComplete')}</p>
+			<p class="text-display mt-2 font-bold">
 				{score.correct} / {asked}
 			</p>
-			<p class="text-label font-mono uppercase" data-testid="practice-end-card-streak">
+			<p class="text-label" data-testid="practice-end-card-streak">
 				{t('drills.end.bestRunPrefix')} {bestStreak} {t('drills.end.bestRunSuffix')}
 			</p>
 
@@ -1489,7 +1490,7 @@
 			{/if}
 			{#if endStreakLine}
 				<p
-					class="text-label mt-2 font-mono uppercase"
+					class="text-label mt-2"
 					data-testid="practice-end-card-day-streak"
 				>
 					{endStreakLine}
@@ -1498,7 +1499,7 @@
 
 			{#if chartSong !== null && !isPlaythrough}
 				<div class="mt-6" data-testid="practice-end-chart">
-					<p class="font-display text-heading">{chartSong.name}</p>
+					<p class="font-display tune-name">{chartSong.name}</p>
 					{#if !passing}
 						<p class="text-body text-muted mb-1" data-testid="practice-end-chart-line">
 							{endInked.size === 0
@@ -1549,7 +1550,7 @@
 								aria-label={t('practice.end.fixChipAria').replace('{SYMBOL}', item)}
 								onclick={() => void fixMisses([item])}
 							>
-								{item}
+								{chordText(item)}
 							</button>
 						{:else}
 							<span class="font-chord">{item}</span>
@@ -1622,7 +1623,7 @@
 		</Button>
 
 		{#if scaleExpanded}
-			<div class="border-ink bg-paper-bright mt-4 border-2 px-4 py-6" data-testid="scale-practice-card">
+			<div class="border-ink bg-paper-bright mt-4 border px-4 py-6" data-testid="scale-practice-card">
 				<p class="text-heading font-bold">{t('learn.scale-practice.heading')}</p>
 				<p class="text-body mt-2">{t('learn.scale-practice.body')}</p>
 

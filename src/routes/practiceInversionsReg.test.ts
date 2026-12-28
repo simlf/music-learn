@@ -173,7 +173,7 @@ async function completeProgression(bars: { symbol: string; letters: string[] }[]
 			await fireEvent.click(
 				screen.getByRole('button', { name: `Bridge note choice: ${bridgeHeldLetters[i]}` })
 			);
-			if (screen.getByTestId('step-register').textContent?.includes('BRIDGE')) {
+			if (screen.getByTestId('step-register').textContent?.includes('Bridge')) {
 				const [heldLetter, fallingLetter] = VOICING_SHELL_LETTERS[bar.symbol];
 				await clickKey(heldLetter);
 				await clickKey(fallingLetter);
@@ -366,7 +366,7 @@ describe('REG-01: six-family interleave, carded FSRS grade-commit, and synthetic
 		// All six families must appear, including the new INVERSION one - the
 		// pre-existing five are provably unaffected by its addition.
 		expect(new Set(familiesSeen)).toEqual(
-			new Set(['NAME IT', 'BUILD IT', 'INTERVAL', 'VOICING', 'PROGRESSION', 'INVERSION'])
+			new Set(['Name it', 'Build it', 'Interval', 'Voicing', 'Progression', 'Inversion'])
 		);
 		for (let i = 0; i + 2 < familiesSeen.length; i++) {
 			const threeInARow =
@@ -374,7 +374,7 @@ describe('REG-01: six-family interleave, carded FSRS grade-commit, and synthetic
 			expect(threeInARow).toBe(false);
 		}
 
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 
 		// FSRS grade commit stays exactly the pre-existing three - the
 		// carded name-it/interval items commit via the host, build-it commits
@@ -404,11 +404,11 @@ describe('REG-01: single-type-due gate (PRAC-05) unaffected by the inversion add
 
 		render(PracticePage);
 		await screen.findByTestId('practice-pre-start');
-		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 CARDS DUE TODAY');
+		expect(screen.getByTestId('practice-due-register')).toHaveTextContent('3 cards due today');
 		await fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
 
 		for (let i = 0; i < 3; i++) {
-			expect(screen.getByTestId('question-source-tag')).toHaveTextContent('INTERVAL');
+			expect(screen.getByTestId('question-source-tag')).toHaveTextContent('Interval');
 			expect(screen.queryByTestId('practice-chord-drill')).not.toBeInTheDocument();
 			expect(screen.queryByTestId('build-session')).not.toBeInTheDocument();
 			expect(screen.queryByTestId('shell-voicing-drill')).not.toBeInTheDocument();
@@ -421,7 +421,7 @@ describe('REG-01: single-type-due gate (PRAC-05) unaffected by the inversion add
 		}
 
 		expect(syntheticProgressionItemsMock).not.toHaveBeenCalled();
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 	});
 });
 
@@ -474,8 +474,8 @@ describe('REG-01: song filter (PRAC-04) steers the carded half, voicing, AND inv
 		}
 
 		expect(familiesSeen.length).toBeGreaterThan(0);
-		expect(new Set(familiesSeen).has('PROGRESSION')).toBe(false);
+		expect(new Set(familiesSeen).has('Progression')).toBe(false);
 		expect(syntheticProgressionItemsMock).not.toHaveBeenCalled();
-		expect(screen.getByTestId('session-end-card')).toHaveTextContent('ROUND COMPLETE');
+		expect(screen.getByTestId('session-end-card')).toHaveTextContent('Round complete');
 	});
 });

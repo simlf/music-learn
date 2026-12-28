@@ -1,14 +1,14 @@
 <script lang="ts">
+	import { chordText } from '$lib/theory/chord';
 	import { barRows, BARS_PER_ROW, type Bar, type SongSection } from '$lib/practice/songBars';
 	import type { BarInk } from '$lib/practice/ink';
 	import { t } from '$lib/i18n/locale.svelte';
 
 	/**
 	 * A tune's chart, four bars to a row. A bar is ink once its chord is known
-	 * and pencil until then: ink bars are solid with ink type, pencil bars are
-	 * dashed with the readable muted grey (the pencil colour itself sits under
-	 * the text floor, so it only ever draws the outline). Today's bars carry a
-	 * tune-colour rule above them; `inked` marks bars that turned to ink this
+	 * and pencil until then: its chord is set in ink or in the readable muted
+	 * grey (the pencil colour sits under the text floor, so it never carries a
+	 * chord). Today's bars carry a tune-colour rule above them; `inked` marks bars that turned to ink this
 	 * round. Every chord is a button that opens Lookup.
 	 */
 	interface Props {
@@ -58,6 +58,7 @@
 				{@const letter = sectionAt.get(index)}
 				<div
 					class="bar"
+					data-barline
 					class:bar--ink={ink[position] === 'ink'}
 					class:bar--today={isToday(index)}
 					class:bar--new={inked.has(index)}
@@ -82,7 +83,7 @@
 								aria-label={t('today.chart.chordAria').replace('{SYMBOL}', symbol)}
 								onclick={() => onChord?.(symbol)}
 							>
-								{symbol}
+								{chordText(symbol)}
 							</button>
 						{/each}
 					</span>
@@ -109,26 +110,29 @@
 		gap: 0;
 	}
 
+	/* A lead sheet's barlines: one on each bar's left, one closing the row. The
+	   chart ends on a double barline. */
 	.bar {
 		position: relative;
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 		gap: 2px;
-		min-height: 72px;
-		padding: 10px 4px 6px;
-		background: var(--color-paper-bright);
-		border: 1px dashed var(--color-pencil);
-		margin-left: -1px;
+		min-height: 56px;
+		padding: 4px;
+		border-left: 2px solid var(--color-ink);
 		color: var(--color-muted);
 	}
 
-	.bar:first-child {
-		margin-left: 0;
+	.bar:last-child {
+		border-right: 2px solid var(--color-ink);
+	}
+
+	.row:last-child .bar:last-child {
+		border-right: 5px double var(--color-ink);
 	}
 
 	.bar--ink {
-		border: 1px solid var(--color-ink);
 		color: var(--color-ink);
 	}
 

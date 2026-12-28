@@ -352,7 +352,7 @@
 		<ul class="mt-8 flex list-none flex-col gap-3 p-0">
 			{#each songs as song (song.id)}
 				<li
-					class="song-row border-ink bg-paper-bright flex flex-col border-2"
+					class="song-row border-ink bg-paper-bright flex flex-col border"
 					id={`song-${song.id}`}
 					style:--color-tune={tuneColour(song.presetId ?? song.id)}
 					data-testid="song-row"
@@ -364,8 +364,8 @@
 							data-testid="song-open"
 							onclick={() => startEdit(song)}
 						>
-							<span class="block truncate font-bold">{song.name}</span>
-							<span class="text-label text-muted mt-1 block font-mono uppercase">
+							<span class="font-display tune-name block truncate">{song.name}</span>
+							<span class="text-label text-muted mt-1 block">
 								{registerLine(song)}
 							</span>
 							{#if inkLine(song) !== null}
@@ -403,12 +403,12 @@
 							<span class="song-toggle__box" class:song-toggle__box--on={song.active}>
 								{song.active ? t('songs.page.toggle.on') : ''}
 							</span>
-							<span class="text-label text-muted font-mono uppercase">
+							<span class="text-label text-muted">
 								{song.active ? t('songs.page.toggle.inRotation') : t('songs.page.toggle.resting')}
 							</span>
 						</button>
 					</div>
-					<div class="song-actions border-ink flex border-t-2">
+					<div class="song-actions border-ink flex border-t">
 						<button
 							type="button"
 							class="song-action cursor-pointer"
@@ -454,17 +454,18 @@
 			<li>
 				<button
 					type="button"
-					class="preset-card border-ink bg-paper-bright w-full cursor-pointer border-2 text-left"
+					style:--color-tune={tuneColour(preset.presetId)}
+					class="preset-card border-ink bg-paper-bright w-full cursor-pointer border text-left"
 					class:preset-card--added={added}
 					data-testid="preset-card"
 					data-added={added}
 					onclick={() => addPreset(preset)}
 				>
 					<span class="flex items-center justify-between gap-2">
-						<span class="block font-bold">{preset.name}</span>
+						<span class="font-display tune-name block">{preset.name}</span>
 						{#if added}
 							<span
-								class="text-label bg-ink text-mustard shrink-0 px-2 py-1 font-mono uppercase"
+								class="text-label bg-ink text-mustard shrink-0 px-2 py-1"
 								data-testid="preset-added-marker"
 							>
 								{t('songs.page.presets.added')}
@@ -474,7 +475,7 @@
 					<span class="text-muted mt-1 block"
 						>{t(`songs.preset.${preset.presetId}.note` as MessageKey)}</span
 					>
-					<span class="text-label text-muted mt-2 block font-mono uppercase">
+					<span class="text-label text-muted mt-2 block">
 						{preset.chordSymbols.length} {t('songs.page.presets.chordsSuffix')}
 					</span>
 				</button>
@@ -487,10 +488,10 @@
 	</h1>
 
 	<label class="mt-8 block">
-		<span class="text-label block font-mono uppercase">{t('songs.page.form.nameLabel')}</span>
+		<span class="text-label block">{t('songs.page.form.nameLabel')}</span>
 		<input
 			type="text"
-			class="border-ink bg-paper-bright mt-2 w-full border-2 p-2"
+			class="border-ink bg-paper-bright mt-2 w-full border p-2"
 			placeholder={t('songs.page.form.namePlaceholder')}
 			data-testid="name-input"
 			bind:value={draft.name}
@@ -498,13 +499,13 @@
 	</label>
 
 	<div class="mt-6">
-		<span class="text-label block font-mono uppercase">{t('songs.page.form.chordsLabel')}</span>
+		<span class="text-label block">{t('songs.page.form.chordsLabel')}</span>
 		{#if draft.chips.length > 0}
 			<div class="mt-2 flex flex-wrap gap-2" data-testid="chip-row">
 				{#each draft.chips as chip, index (index)}
 					<button
 						type="button"
-						class="chip border-ink cursor-pointer border-2 font-chord"
+						class="chip border-ink cursor-pointer border font-chord"
 						aria-label={`${t('songs.page.aria.removePrefix')} ${chip}`}
 						onclick={() => removeChip(index)}
 					>
@@ -516,7 +517,7 @@
 		<div class="mt-2 flex items-center gap-2">
 			<input
 				type="text"
-				class="border-ink bg-paper-bright min-w-0 flex-1 border-2 p-2"
+				class="border-ink bg-paper-bright min-w-0 flex-1 border p-2"
 				placeholder={t('songs.page.form.entryPlaceholder')}
 				data-testid="chord-entry"
 				bind:value={entry}
@@ -527,12 +528,12 @@
 				>{t('songs.page.button.add')}</Button
 			>
 		</div>
-		<p class="text-label text-muted mt-2 font-mono uppercase">
+		<p class="text-label text-muted mt-2">
 			{t('songs.page.form.pasteHint')}
 		</p>
 		{#if entryError}
 			<p
-				class="bg-ink text-mustard mt-2 p-3 font-mono text-label uppercase"
+				class="bg-ink text-mustard mt-2 p-3 text-label"
 				data-testid="entry-error"
 			>
 				{entryError}
@@ -558,11 +559,11 @@
 	</div>
 
 	{#if draft.id !== null}
-		<div class="border-ink mt-12 border-t-2 pt-4">
+		<div class="border-ink mt-12 border-t pt-4">
 			{#if !confirmingDelete}
 				<button
 					type="button"
-					class="delete-link text-muted cursor-pointer font-mono text-label uppercase underline"
+					class="delete-link text-muted cursor-pointer text-label underline"
 					data-testid="delete-song"
 					onclick={() => (confirmingDelete = true)}
 				>
@@ -589,6 +590,11 @@
 {/if}
 
 <style>
+	.song-row,
+	.preset-card {
+		border-top: 4px solid var(--color-tune);
+	}
+
 	.mark {
 		padding: 1px 8px;
 		border: 1px dashed var(--color-pencil);
@@ -613,7 +619,7 @@
 	.song-toggle {
 		background: transparent;
 		border: none;
-		border-left: 2px solid var(--color-ink);
+		border-left: 1px solid var(--color-ink);
 		padding: var(--spacing-sm) var(--spacing-md);
 		min-width: 44px;
 		min-height: 44px;
@@ -628,10 +634,9 @@
 	.song-toggle__box {
 		width: 28px;
 		height: 28px;
-		border: 2px solid var(--color-ink);
+		border: 1px solid var(--color-ink);
 		background: var(--color-paper-bright);
 		color: var(--color-paper-bright);
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
 		font-weight: 700;
 		display: flex;
@@ -645,7 +650,7 @@
 		animation: stamp-in 240ms ease-out;
 	}
 
-	/* Per-song play-through / play-over-it actions: same mono-uppercase,
+	/* Per-song play-through / play-over-it actions: same
 	   border-separated idiom as song-toggle, one text row instead of a stamp box. */
 	.song-action {
 		flex: 1;
@@ -653,15 +658,12 @@
 		border: none;
 		min-height: 44px;
 		padding: var(--spacing-sm) var(--spacing-md);
-		font-family: var(--font-mono);
 		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
 		color: var(--color-ink);
 	}
 
 	.song-action--border {
-		border-left: 2px solid var(--color-ink);
+		border-left: 1px solid var(--color-ink);
 	}
 
 	.song-action:hover,
@@ -675,9 +677,10 @@
 		font-size: var(--text-body);
 	}
 
-	/* DPOL-01: already-added preset stays discoverable/clickable, just visually receded. */
+	/* An added preset stays clickable and sits back on the page's own paper: a fade
+	   would take its text below AA contrast. */
 	.preset-card--added {
-		opacity: 0.7;
+		background: var(--color-paper);
 	}
 
 	.chip {

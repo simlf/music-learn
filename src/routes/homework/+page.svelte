@@ -173,7 +173,7 @@
 	<p class="text-label mt-2 max-w-prose" data-testid="homework-pending">{t('homework.pending')}</p>
 
 	<div class="mt-6 flex flex-col gap-2">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<p class="text-label">
 			{t('homework.kind.label')}
 		</p>
 		<div class="flex flex-wrap gap-2" data-testid="homework-kinds">
@@ -189,14 +189,14 @@
 				</Button>
 			{/each}
 		</div>
-		<p class="text-label font-mono" data-testid="homework-book">
+		<p class="text-label" data-testid="homework-book">
 			{kind === 'reading' ? t('homework.book.reading') : t('homework.book.rhythm')}
 		</p>
 	</div>
 
 	<form class="mt-6 flex flex-wrap items-end gap-4" onsubmit={onSubmit} data-testid="homework-form">
 		<label class="flex flex-col gap-2">
-			<span class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+			<span class="text-label">
 				{t('homework.field.page')}
 			</span>
 			<input
@@ -204,12 +204,12 @@
 				inputmode="numeric"
 				autocomplete="off"
 				bind:value={pageText}
-				class="border-ink bg-paper-bright text-body w-28 border-2 px-3 py-2 font-mono"
+				class="border-ink bg-paper-bright text-body w-28 border px-3 py-2"
 				data-testid="homework-page"
 			/>
 		</label>
 		<label class="flex flex-col gap-2">
-			<span class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+			<span class="text-label">
 				{t('homework.field.exercise')}
 			</span>
 			<input
@@ -217,7 +217,7 @@
 				inputmode="numeric"
 				autocomplete="off"
 				bind:value={numberText}
-				class="border-ink bg-paper-bright text-body w-28 border-2 px-3 py-2 font-mono"
+				class="border-ink bg-paper-bright text-body w-28 border px-3 py-2"
 				data-testid="homework-exercise"
 			/>
 		</label>
@@ -231,12 +231,12 @@
 	{/if}
 
 	<div class="mt-6 flex flex-col gap-2" data-testid="homework-catalog">
-		<p class="text-label font-mono uppercase" style="letter-spacing: 0.08em;">
+		<p class="text-label">
 			{t('homework.catalog.label')}
 		</p>
 		{#each pages as page (page)}
 			<div class="flex flex-wrap items-center gap-2">
-				<span class="text-label font-mono">{t('homework.catalog.page').replace('{PAGE}', String(page))}</span>
+				<span class="text-label">{t('homework.catalog.page').replace('{PAGE}', String(page))}</span>
 				{#each exercisesOnPage(kind, page) as n (n)}
 					<Button
 						type="button"
