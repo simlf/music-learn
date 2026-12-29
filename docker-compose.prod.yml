@@ -1,4 +1,4 @@
-# Production stack for infrabox667. Images are pulled from GHCR (built by
+# Production stack for the VM. Images are pulled from GHCR (built by
 # .github/workflows/deploy.yml), not built on the VM. Deploys override both
 # image lines with the digests they just pushed and never move the VM's local
 # :latest, so a manual up without IMAGE_TAG=<sha> on the sudo line recreates

@@ -5,8 +5,9 @@ Oracle VM, reachable over the tailnet only:
 
 **https://your-host.your-tailnet.ts.net:8091**
 
-The machine's tailnet hostname is `infra`. `infrabox667` is a local ssh-config
-alias for the same box, not a name that resolves anywhere else.
+`your-host` and `your-tailnet` are placeholders: this repository is public, so
+it never names the real machine, its tailnet or its ssh-config alias. Deploys
+read the address from the `SSH_HOST` secret below.
 
 The `deploy` workflow (`.github/workflows/deploy.yml`) runs gate tests, builds
 both images and pushes them to GHCR, then SSHes into the VM and redeploys. The
@@ -25,7 +26,7 @@ below is run through `sudo` -- same as the deploy workflow does.
 Settings -> Secrets and variables -> Actions:
 
 - `SSH_HOST` - tailnet address of the VM (its Tailscale IP or MagicDNS name).
-  SSH is reachable only from the tailnet; the `infrabox667` ssh-config alias
+  SSH is reachable only from the tailnet; an alias from your own ssh config
   does not resolve inside GitHub Actions.
 - `SSH_USER` - login user on the VM.
 - `SSH_PORT` - SSH port.

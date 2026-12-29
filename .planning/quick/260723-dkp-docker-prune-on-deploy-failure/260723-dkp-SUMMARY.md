@@ -6,7 +6,7 @@ tags: [github-actions, ci, deploy, docker, disk-space]
 
 requires: []
 provides:
-  - "deploy.yml recovers disk space on infrabox667 automatically when the deploy step fails"
+  - "deploy.yml recovers disk space on the server automatically when the deploy step fails"
 affects: [deploy.yml]
 
 tech-stack:
@@ -28,14 +28,14 @@ requirements-completed: [DEPLOY-CI-03]
 
 coverage:
   - id: D1
-    description: "If the deploy SSH step fails, a follow-up step SSHes into infrabox667 and runs docker system prune -af (then df -h / to log resulting space)."
+    description: "If the deploy SSH step fails, a follow-up step SSHes into the server and runs docker system prune -af (then df -h / to log resulting space)."
     requirement: DEPLOY-CI-03
     verification:
       - kind: unit
         ref: "python3 yaml assertion in 260723-dkp-PLAN.md Task 1 <verify> block (OK)"
         status: pass
     human_judgment: true
-    rationale: "Static YAML assertions confirm the failure()-guarded step is wired correctly with the same connection secrets, but actual space recovery on a real failing deploy can only be observed on the next real disk-full failure on infrabox667."
+    rationale: "Static YAML assertions confirm the failure()-guarded step is wired correctly with the same connection secrets, but actual space recovery on a real failing deploy can only be observed on the next real disk-full failure on the server."
 
 duration: 6min
 completed: 2026-07-23
@@ -44,7 +44,7 @@ status: complete
 
 # Quick Task 260723-dkp: Docker Prune on Deploy Failure Summary
 
-**Added a failure-triggered cleanup step to `.github/workflows/deploy.yml`'s `deploy` job that SSHes into infrabox667 and runs `docker system prune -af` when the deploy step fails, to recover from disk-full deploy failures. Also removed the invalid `script_stop` input that was producing a warning in the logs.**
+**Added a failure-triggered cleanup step to `.github/workflows/deploy.yml`'s `deploy` job that SSHes into the server and runs `docker system prune -af` when the deploy step fails, to recover from disk-full deploy failures. Also removed the invalid `script_stop` input that was producing a warning in the logs.**
 
 ## Accomplishments
 
@@ -59,7 +59,7 @@ status: complete
 
 ## Files Created/Modified
 
-- `.github/workflows/deploy.yml` - removed `script_stop: true`; added a `failure()`-guarded cleanup step running `docker system prune -af` + `df -h /` on infrabox667.
+- `.github/workflows/deploy.yml` - removed `script_stop: true`; added a `failure()`-guarded cleanup step running `docker system prune -af` + `df -h /` on the server.
 
 ## Decisions Made
 
