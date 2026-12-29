@@ -50,10 +50,11 @@ const FINGERTIP_PX = 44;
 const WCAG_MINIMUM_PX = 24;
 
 /**
- * The floor a ONE-octave board holds instead of `FINGERTIP_PX` (260730-q3f,
+ * The floor a ONE-octave board, or one row of a stacked two-octave board, holds
+ * instead of `FINGERTIP_PX` (260730-q3f,
  * `keyboardLayout.MIN_ONE_OCTAVE_WHITE_KEY_PX`): 40px, the width below which a
  * black key (60% of a white key) would breach WCAG 2.1 SC 2.5.5's 24px
- * minimum. Such a board no longer wraps to two rows, so it fits its container
+ * minimum. A one-octave board never wraps to two rows, so it fits its container
  * down to this floor rather than imposing 352px on it - that min-width is what
  * pushed the keyboard, and inside a grid track its whole card, off the right
  * edge of the screen. A white key is also 160px TALL, so the tappable area
@@ -319,26 +320,24 @@ for (const [label, viewport, floorPx] of [
  * construction/voicing drill", which was true before this task and is no
  * longer true after it.
  *
- * The Inversion drill's `.keyboard-wrap` measured, live, to the SAME
- * container widths build-it's wrapper measured before this task (verified via
- * a throwaway diagnostic Playwright test against this exact page/viewport
- * matrix, matching 260729-ert-SUMMARY.md's own measurement method), so the
- * floors and expectations below are unchanged from the original build-it
- * measurement:
+ * The Inversion drill's `.keyboard-wrap` container widths below were measured
+ * live on this exact page/viewport matrix:
  *
  *   viewport         measured container   2-oct unstacked floor   stacks?
  *   320px (narrow)   304px                660px (no)               NO -
- *     304px is also below the STACKED row-2 floor (352px, 8 keys), so
- *     stacking would not help either - genuinely too narrow for this
- *     app's phone-first target range; stays single-row (falls back to
- *     the pre-existing scroll wrapper for the remaining gap).
- *   375px (portrait) 359px                660px (no)               YES -
- *     359px clears the stacked floor (352px).
+ *     304px is also below the STACKED row-2 floor (320px, 8 keys at the
+ *     40px one-octave floor), so stacking would shrink black keys under
+ *     24px - genuinely too narrow for this app's phone-first target range;
+ *     stays single-row (falls back to the pre-existing scroll wrapper for
+ *     the remaining gap).
+ *   360px            344px                660px (no)               YES
+ *   375px (portrait) 359px                660px (no)               YES
  *   812x375 (landscape) 748px             660px (yes, already fits)  NO
  *   1280px (desktop)    1216px            660px (yes)                NO
  */
 for (const [label, viewport, expectStacked] of [
 	['phone narrow', PHONE_NARROW, false],
+	['phone 360', { width: 360, height: 800 }, true],
 	['phone portrait', PHONE, true],
 	['phone landscape', PHONE_LANDSCAPE, false],
 	['desktop', DESKTOP, false]
@@ -368,6 +367,51 @@ for (const [label, viewport, expectStacked] of [
 					clientWidth: element.clientWidth
 				}));
 				expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+			}
+		});
+	});
+}
+
+/**
+ * The Practice scale drill draws its own two-octave board inside a padded card,
+ * so it runs out of room before any PianoKeyboard does. The user's decision for
+ * both is two stacked rows, never a sideways scroll (260729-ert).
+ */
+for (const width of [360, 375, 390]) {
+	test.describe(`scale practice keyboard, ${width}px`, () => {
+		test.use({ viewport: { width, height: 800 } });
+
+		test('shows both octaves inside the card with nothing to scroll sideways', async ({ page }) => {
+			await skipPlacement(page);
+			await page.goto('/practice');
+			// The button is prerendered: a click before the round loads is lost.
+			await page.getByTestId('practice-pre-start').waitFor();
+			await page.getByRole('button', { name: 'Scale practice' }).click();
+			const card = page.getByTestId('scale-practice-card');
+			await card.getByRole('button', { name: 'D major' }).click();
+			const strip = card.getByRole('group', { name: 'Scale keyboard, D major, two octaves' });
+			await expect(strip).toBeVisible();
+
+			const overflow = await strip.evaluate((element) => ({
+				strip: element.scrollWidth - element.clientWidth,
+				page: document.documentElement.scrollWidth - document.documentElement.clientWidth
+			}));
+			expect(overflow).toEqual({ strip: 0, page: 0 });
+
+			const cardBox = (await card.boundingBox())!;
+			for (const [kind, count, floorPx] of [
+				['white', 15, ONE_OCTAVE_FIT_FLOOR_PX],
+				['black', 10, WCAG_MINIMUM_PX]
+			] as const) {
+				const keys = await boxesOf(page, `[data-testid="scale-practice-card"] .key--${kind}`);
+				expect(keys, `${kind} keys`).toHaveLength(count);
+				for (const [index, key] of keys.entries()) {
+					expect(key.width, `${kind} key ${index} width`).toBeGreaterThanOrEqual(floorPx);
+					expect(key.left, `${kind} key ${index} left edge`).toBeGreaterThanOrEqual(cardBox.x);
+					expect(key.left + key.width, `${kind} key ${index} right edge`).toBeLessThanOrEqual(
+						cardBox.x + cardBox.width
+					);
+				}
 			}
 		});
 	});
@@ -678,8 +722,8 @@ for (const [label, viewport] of [
  * 260729-ert): the practice page's voicing card needed the full note range
  * visible with zero horizontal scrolling, so a container too narrow for one
  * row now wraps into two stacked mini-keyboards instead - each row
- * independently clears the 44px floor at the SAME widths this always
- * measured, with no horizontal scroll needed on either row.
+ * holds the one-octave 40px floor, with no horizontal scroll needed on either
+ * row.
  *
  * Narrowed once more in 260730-q3f: two-row wrapping now applies to the
  * TWO-octave span only. A one-octave board fits its container in a single row

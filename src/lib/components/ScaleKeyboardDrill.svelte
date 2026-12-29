@@ -283,9 +283,10 @@
 	 * arrays above - `filledMap`/`wrongKey`/`placementByKey` are all keyed by
 	 * absolute `kind:keyIndex`, unaffected by which row a key visually renders
 	 * in - and only `leftPct` is recomputed against that row's own key count so
-	 * each row independently satisfies the fingertip floor at the measured
-	 * width. The seam is always white-index `firstRowWhiteCount` (the B-to-C
-	 * gap, no adjacent black key), matching PianoKeyboard's own split point.
+	 * each row fills the measured width on its own, with white keys at or above
+	 * the one-octave floor (`MIN_ONE_OCTAVE_WHITE_KEY_PX`, 40px). The seam is
+	 * always white-index `firstRowWhiteCount` (the B-to-C gap, no adjacent black
+	 * key), matching PianoKeyboard's own split point.
 	 */
 	const rowSeam = firstRowWhiteCount(SCALE_DRILL_OCTAVES);
 
@@ -454,10 +455,8 @@
 	}
 
 	/*
-	 * Fallback only once two-row stacking covers every phone-class width this
-	 * drill targets (mirrors PianoKeyboard.svelte's own "dead-code-safe
-	 * fallback" note): kept for an extremely narrow (<308px) viewport, not
-	 * removed, since that is unrelated scope.
+	 * Scrolls only on phones narrower than the 360px class, where the strip is
+	 * under the 320px two stacked rows need (`shouldStackRows`).
 	 */
 	.scroll-wrap {
 		overflow-x: auto;

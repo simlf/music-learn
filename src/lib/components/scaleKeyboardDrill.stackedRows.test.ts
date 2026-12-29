@@ -35,6 +35,9 @@ function stubResizeObserverWidth(width: number): void {
 	vi.stubGlobal('ResizeObserver', FakeResizeObserver);
 }
 
+/** The key strip's width on /practice at a 360px viewport, read in Chromium. */
+const PHONE_360_STRIP_PX = 326;
+
 afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
@@ -43,7 +46,7 @@ afterEach(() => {
 
 describe('ScaleKeyboardDrill two-row stacking (mirrors PianoKeyboard, quick task 260729-ert)', () => {
 	it('renders two stacked key-rows when the measured width is below the fixed 2-octave floor (660px)', async () => {
-		stubResizeObserverWidth(358); // real 375px-viewport container measurement
+		stubResizeObserverWidth(PHONE_360_STRIP_PX);
 		const notes = majorScaleNotes('C');
 		const { container } = render(ScaleKeyboardDrill, { props: { notes, tonic: 'C' } });
 
@@ -75,13 +78,14 @@ describe('ScaleKeyboardDrill two-row stacking (mirrors PianoKeyboard, quick task
 	});
 
 	it('still grades taps correctly and fills the tapped key when stacked across two rows', async () => {
-		stubResizeObserverWidth(358);
+		stubResizeObserverWidth(PHONE_360_STRIP_PX);
 		const notes = majorScaleNotes('C');
 		const placements = placeAscendingScaleKeys(notes);
 		const { container } = render(ScaleKeyboardDrill, { props: { notes, tonic: 'C' } });
 
 		await Promise.resolve();
 		await Promise.resolve();
+		expect(container.querySelectorAll('.keys')).toHaveLength(2);
 
 		function findButton(placement: ScaleKeyPlacement): HTMLElement {
 			const buttons = Array.from(container.querySelectorAll('[role="button"]')) as HTMLElement[];
@@ -101,13 +105,14 @@ describe('ScaleKeyboardDrill two-row stacking (mirrors PianoKeyboard, quick task
 	});
 
 	it('the total white+black key count across both rows equals the full 2-octave board (15 white, 10 black)', async () => {
-		stubResizeObserverWidth(358);
+		stubResizeObserverWidth(PHONE_360_STRIP_PX);
 		const notes = majorScaleNotes('C');
 		const { container } = render(ScaleKeyboardDrill, { props: { notes, tonic: 'C' } });
 
 		await Promise.resolve();
 		await Promise.resolve();
 
+		expect(container.querySelectorAll('.keys')).toHaveLength(2);
 		expect(container.querySelectorAll('.key--white')).toHaveLength(15);
 		expect(container.querySelectorAll('.key--black')).toHaveLength(10);
 	});
