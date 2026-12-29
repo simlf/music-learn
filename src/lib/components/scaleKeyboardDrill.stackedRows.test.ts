@@ -89,6 +89,7 @@ describe('ScaleKeyboardDrill two-row stacking (mirrors PianoKeyboard, quick task
 
 		await Promise.resolve();
 		await Promise.resolve();
+		expect(container.querySelectorAll('.keys')).toHaveLength(2);
 
 		function findButton(placement: ScaleKeyPlacement): HTMLElement {
 			const buttons = Array.from(container.querySelectorAll('[role="button"]')) as HTMLElement[];
@@ -115,6 +116,7 @@ describe('ScaleKeyboardDrill two-row stacking (mirrors PianoKeyboard, quick task
 		await Promise.resolve();
 		await Promise.resolve();
 
+		expect(container.querySelectorAll('.keys')).toHaveLength(2);
 		expect(container.querySelectorAll('.key--white')).toHaveLength(15);
 		expect(container.querySelectorAll('.key--black')).toHaveLength(10);
 	});
