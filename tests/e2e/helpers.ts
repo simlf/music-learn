@@ -69,6 +69,17 @@ export async function openLookup(page: Page, symbol: string): Promise<void> {
 	await page.getByTestId('lookup-panel').waitFor();
 }
 
+/**
+ * Waits until the homework page's scripts answer. The page is prerendered, so
+ * its buttons are on screen before anything listens to them, and a click that
+ * early is lost. The header's form button stays disabled until the scripts run;
+ * an open exercise hides the header, but only the scripts draw its Back button.
+ */
+export async function waitForHomework(page: Page): Promise<void> {
+	const headerReady = page.locator('[data-testid="find-submit"]:enabled');
+	await expect(headerReady.or(page.getByTestId('homework-back')).first()).toBeAttached();
+}
+
 /* ------------------------------------------------------------------ *
  * Deterministic randomness
  * ------------------------------------------------------------------ */

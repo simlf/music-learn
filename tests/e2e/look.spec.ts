@@ -13,6 +13,7 @@ import {
 	seedDeck,
 	seedStreak,
 	skipPlacement,
+	waitForHomework,
 	type Family,
 	PHRASE_KEYS,
 	type SeedCard
@@ -325,7 +326,7 @@ for (const [size, viewport] of [
 
 		test('homework: the list, note reading and rhythm', async ({ page }) => {
 			await page.goto('/homework');
-			await page.getByTestId('kind-reading').waitFor();
+			await waitForHomework(page);
 			await check(page, 'homework');
 			for (const kind of ['reading', 'rhythm']) {
 				await page.getByTestId(`kind-${kind}`).click();

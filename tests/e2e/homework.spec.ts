@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DESKTOP, PHONE, SCREENSHOT_DIR } from './helpers';
+import { DESKTOP, PHONE, SCREENSHOT_DIR, waitForHomework } from './helpers';
 
 /** The two phone sizes the review asked for, and a landscape phone on a music desk. */
 const PHONE_360 = { width: 360, height: 800 };
@@ -35,11 +35,9 @@ async function presetPrefs(page: Page, bpm: number, countInBars: number): Promis
 }
 
 async function openExercise(page: Page, kind: 'reading' | 'rhythm', pageNo: string, ex: string) {
+	await waitForHomework(page);
 	// An open exercise hides the picker: go back to the list first.
 	const back = page.getByTestId('homework-back');
-	// After a reload the open exercise is restored on hydration; wait for
-	// either the drill or the picker so isVisible() does not race it.
-	await expect(back.or(page.getByTestId(`kind-${kind}`))).toBeVisible();
 	if (await back.isVisible()) await back.click();
 	await page.getByTestId(`kind-${kind}`).click();
 	await page.getByTestId('homework-page').fill(pageNo);
@@ -80,6 +78,7 @@ test.describe('page and exercise entry', () => {
 	test('an opened exercise takes the screen: the picker is out of the way, the app header and tab bar step aside, Back returns', async ({ page }) => {
 		await page.setViewportSize(PHONE_390);
 		await page.goto('/homework');
+		await waitForHomework(page);
 		await expect(page.getByTestId('bottom-tab-bar')).toBeVisible();
 		await expect(page.getByTestId('masthead')).toBeVisible();
 		await page.getByTestId('pick-7-1').click();
@@ -95,6 +94,7 @@ test.describe('page and exercise entry', () => {
 
 	test('the shortcuts open an exercise and the URL carries it, so a reload returns to it', async ({ page }) => {
 		await page.goto('/homework');
+		await waitForHomework(page);
 		await page.getByTestId('kind-rhythm').click();
 		await page.getByTestId('pick-12-65').click();
 		await expect(page.getByTestId('homework-exercise-title')).toHaveText('p.12 · No.65');
