@@ -193,7 +193,7 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci-deploy
 
-      - name: Deploy on infrabox667 over SSH
+      - name: Deploy on the server over SSH
         if: steps.newest.outputs.deploy == 'true'
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
