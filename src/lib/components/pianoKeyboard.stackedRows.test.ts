@@ -175,21 +175,13 @@ describe('PianoKeyboard measurement is not gated by an explicit octaves prop (re
 	});
 });
 
-describe('PianoKeyboard never stacks when stacking would not clear the fingertip floor (regression, live-browser check)', () => {
+describe('PianoKeyboard pinned to one octave stays one row on narrow phones', () => {
 	/**
-	 * REGRESSION CONTEXT: `shouldStackRows` originally triggered stacking
-	 * whenever the single unstacked row could not fit
-	 * (`!fitsWithoutScrolling`), with no check that the STACKED rows
-	 * themselves would actually clear the 44px floor. For a one-octave span,
-	 * row 1 (7 white keys) only clears the floor at 308px - so a real 304px
-	 * container (measured live in Chromium at a 320px viewport via the Lookup
-	 * page) "stacked" into two rows where row 1's keys still rendered under
-	 * 44px (measured: 43.42px), achieving nothing. `keyboardLayout.ts`'s
-	 * `shouldStackRows` now requires the wider row to independently clear the
-	 * floor before stacking; this exercises that guarantee at the component
-	 * level, at the exact width that exposed the defect.
+	 * 304px is the Lookup page's container at a 320px viewport, read in Chromium.
+	 * A one-octave board never splits (`shouldStackRows`), even where it has to
+	 * scroll: its second row would be a lone C.
 	 */
-	it('at a 304px measured width (below the 1-octave row-1 floor), a one-octave span stays unstacked rather than stacking into rows that still miss the floor', async () => {
+	it('at a 304px measured width, narrower than its own 320px floor', async () => {
 		stubResizeObserverWidth(304);
 		const { notes } = spellChord('Bm7'); // one-octave-friendly chord (see assignNotesToKeys tests)
 		const { container } = render(PianoKeyboard, { notes, octaves: 1 });
@@ -201,7 +193,7 @@ describe('PianoKeyboard never stacks when stacking would not clear the fingertip
 		expect(container.querySelectorAll('.piano-keyboard__board')).toHaveLength(1);
 	});
 
-	it('at a 308px measured width (the old 1-octave stacking trigger), a one-octave span stays a single 8-key row', async () => {
+	it('at a 308px measured width, with all 8 white keys in the row', async () => {
 		stubResizeObserverWidth(308);
 		const { notes } = spellChord('Bm7');
 		const { container } = render(PianoKeyboard, { notes, octaves: 1 });

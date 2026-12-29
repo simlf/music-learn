@@ -320,12 +320,8 @@ for (const [label, viewport, floorPx] of [
  * construction/voicing drill", which was true before this task and is no
  * longer true after it.
  *
- * The Inversion drill's `.keyboard-wrap` measured, live, to the SAME
- * container widths build-it's wrapper measured before this task (verified via
- * a throwaway diagnostic Playwright test against this exact page/viewport
- * matrix, matching 260729-ert-SUMMARY.md's own measurement method), so the
- * floors and expectations below are unchanged from the original build-it
- * measurement:
+ * The Inversion drill's `.keyboard-wrap` container widths below were measured
+ * live on this exact page/viewport matrix:
  *
  *   viewport         measured container   2-oct unstacked floor   stacks?
  *   320px (narrow)   304px                660px (no)               NO -
@@ -379,8 +375,7 @@ for (const [label, viewport, expectStacked] of [
 /**
  * The Practice scale drill draws its own two-octave board inside a padded card,
  * so it runs out of room before any PianoKeyboard does. The user's decision for
- * both is two stacked rows, never a sideways scroll (260729-ert), and the drill
- * broke it at exactly these three widths while its unit tests stayed green.
+ * both is two stacked rows, never a sideways scroll (260729-ert).
  */
 for (const width of [360, 375, 390]) {
 	test.describe(`scale practice keyboard, ${width}px`, () => {

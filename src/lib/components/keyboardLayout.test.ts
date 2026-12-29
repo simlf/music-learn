@@ -108,8 +108,7 @@ describe('the fingertip floor for both spans', () => {
  * scrolling (LOCKED user decision, 260729-ert): a two-octave board too wide
  * for its container stacks, as long as both rows keep usable keys. Its wider
  * row is a one-octave board (8 white keys), so it holds the one-octave 40px
- * floor: 320px. It held 44px keys (352px) once, and every phone from 360 to
- * 390px scrolled the Practice scale drill sideways.
+ * floor: 320px.
  *
  * A ONE-octave span never stacks at any width (260730-q3f): its only legal
  * seam (white index 7) leaves a single lone C on row 2, which the user

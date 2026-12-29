@@ -35,11 +35,7 @@ function stubResizeObserverWidth(width: number): void {
 	vi.stubGlobal('ResizeObserver', FakeResizeObserver);
 }
 
-/**
- * The key strip's width on /practice at a 360px viewport, read in Chromium.
- * These tests once fed 358px, which no phone up to 390px gives the drill, and
- * stayed green while it scrolled sideways on all of them.
- */
+/** The key strip's width on /practice at a 360px viewport, read in Chromium. */
 const PHONE_360_STRIP_PX = 326;
 
 afterEach(() => {

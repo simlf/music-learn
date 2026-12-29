@@ -85,7 +85,7 @@ export const MIN_WHITE_KEY_PX = 44;
 
 /**
  * The floor a ONE-octave board, and each row of a stacked two-octave board
- * (`stackedRowFloorPx`), holds instead of `MIN_WHITE_KEY_PX`
+ * (`shouldStackRows`), holds instead of `MIN_WHITE_KEY_PX`
  * (260730-q3f). Derived, not picked: PianoKeyboard renders a black key at 60%
  * of a white key's width, and WCAG 2.1 SC 2.5.5's absolute minimum target size
  * is 24px, so a white key may shrink to 24 / 0.6 = 40px before the black keys
@@ -242,42 +242,15 @@ export function firstRowWhiteCount(_octaves: 1 | 2): 7 {
 }
 
 /**
- * How many white keys the SECOND row holds: the remainder after
- * `firstRowWhiteCount`, i.e. 1 for a one-octave span (just the trailing C) or
- * 8 for a two-octave span (the second octave plus its own trailing C). NOT
- * necessarily >= row 1's count - the one-octave span's row 2 (1 key) is
- * narrower than its row 1 (7 keys), which is exactly what an earlier revision
- * of `shouldStackRows` got wrong (see that function's own comment).
- */
-function secondRowWhiteCount(octaves: 1 | 2): number {
-	return whiteKeyCountForOctaves(octaves) - firstRowWhiteCount(octaves);
-}
-
-/**
- * The narrowest a container can be while BOTH stacked rows hold
- * `MIN_ONE_OCTAVE_WHITE_KEY_PX`: the wider row's white-key count times that
- * floor. For two octaves that is row 2 (8 keys, 320px; row 1 has 7).
- *
- * The one-octave floor, not `MIN_WHITE_KEY_PX`, because a stacked row IS a
- * one-octave board: holding row 2 to 44px keys (352px) refused to stack on
- * 360px-class phones and left a 660px board scrolling sideways there.
- */
-function stackedRowFloorPx(octaves: 1 | 2): number {
-	return (
-		Math.max(firstRowWhiteCount(octaves), secondRowWhiteCount(octaves)) *
-		MIN_ONE_OCTAVE_WHITE_KEY_PX
-	);
-}
-
-/**
  * Whether an `octaves`-wide span, given `availableWidthPx`, must wrap into two
  * stacked rows instead of rendering one row.
  *
  * NOT simply `!fitsWithoutScrolling(...)`: stacking has to leave BOTH rows'
- * keys at a usable size, so the available width must also reach
- * `stackedRowFloorPx`. Below that (phones narrower than the 360px class) the
- * black keys would fall under WCAG's 24px minimum, and the single row plus
- * horizontal scroll is the last resort.
+ * keys at a usable size. The wider stacked row is a one-octave board (8 white
+ * keys), so the width must reach that board's own floor, 320px. Below it
+ * (phones narrower than the 360px class) the black keys would fall under
+ * WCAG's 24px minimum, and the single row plus horizontal scroll is the last
+ * resort.
  *
  * A ONE-octave span never stacks at all (user decision, 260730-q3f, overriding
  * the earlier "always wrap rather than scroll" decision for this case only):
@@ -292,7 +265,7 @@ function stackedRowFloorPx(octaves: 1 | 2): number {
 export function shouldStackRows(octaves: 1 | 2, availableWidthPx: number): boolean {
 	if (octaves === 1) return false;
 	if (fitsWithoutScrolling(octaves, availableWidthPx)) return false;
-	return availableWidthPx >= stackedRowFloorPx(octaves);
+	return availableWidthPx >= minBoardWidthPx(1, MIN_ONE_OCTAVE_WHITE_KEY_PX);
 }
 
 /** One stacked row of a split keyboard: a standalone board layout at index 0. */
