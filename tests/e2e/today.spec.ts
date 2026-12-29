@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PHONE, seedDeck, skipPlacement } from './helpers';
+import { PHONE, seedDeck, skipPlacement, waitForScripts } from './helpers';
 
 /**
  * Today is the web root and the installed app's start_url: a fresh install
@@ -96,6 +96,7 @@ test('the sheet closes on navigation and gives focus back to the chord that open
 test('the header field opens Lookup and the settings button reaches settings', async ({ page }) => {
 	await skipPlacement(page);
 	await page.goto('/tunes');
+	await waitForScripts(page);
 	await page.getByTestId('find-chord').fill('Dm7');
 	await page.keyboard.press('Enter');
 	await expect(page.getByTestId('lookup-sheet')).toBeVisible();
@@ -142,6 +143,7 @@ test('a tune put on the stand from Tunes is the one Today shows', async ({ page 
 	await expect(page.getByTestId('today-title')).toHaveText('Blue Bossa');
 
 	await page.goto('/tunes');
+	await waitForScripts(page);
 	await page.getByTestId('preset-card').filter({ hasText: 'Autumn Leaves' }).first().click();
 	const rows = page.getByTestId('song-row');
 	await expect(rows).toHaveCount(2);
@@ -161,6 +163,7 @@ test('deleting the tune on the stand leaves Today on the first active tune', asy
 	await expect(page.getByTestId('today-title')).toBeVisible();
 
 	await page.goto('/tunes');
+	await waitForScripts(page);
 	await page.getByTestId('preset-card').filter({ hasText: 'Autumn Leaves' }).first().click();
 	const autumn = page.getByTestId('song-row').filter({ hasText: 'Autumn Leaves' });
 	await autumn.getByTestId('song-stand').click();

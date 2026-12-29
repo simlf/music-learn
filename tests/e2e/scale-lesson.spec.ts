@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PHONE, SCREENSHOT_DIR } from './helpers';
+import { PHONE, SCREENSHOT_DIR, waitForScripts } from './helpers';
 
 /**
  * Deterministic entry into the major-scale build lesson on /learn
@@ -23,6 +23,7 @@ test('opens the major-scale build lesson from /learn, states the exact ruler pat
 	page
 }) => {
 	await page.goto('/learn');
+	await waitForScripts(page);
 
 	const section = page.getByTestId('section-scale');
 	await expect(section).toBeVisible();
