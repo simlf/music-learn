@@ -35,6 +35,13 @@ function stubResizeObserverWidth(width: number): void {
 	vi.stubGlobal('ResizeObserver', FakeResizeObserver);
 }
 
+/**
+ * The key strip's width on /practice at a 360px viewport, read in Chromium.
+ * These tests once fed 358px, which no phone up to 390px gives the drill, and
+ * stayed green while it scrolled sideways on all of them.
+ */
+const PHONE_360_STRIP_PX = 326;
+
 afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
@@ -43,7 +50,7 @@ afterEach(() => {
 
 describe('ScaleKeyboardDrill two-row stacking (mirrors PianoKeyboard, quick task 260729-ert)', () => {
 	it('renders two stacked key-rows when the measured width is below the fixed 2-octave floor (660px)', async () => {
-		stubResizeObserverWidth(358); // real 375px-viewport container measurement
+		stubResizeObserverWidth(PHONE_360_STRIP_PX);
 		const notes = majorScaleNotes('C');
 		const { container } = render(ScaleKeyboardDrill, { props: { notes, tonic: 'C' } });
 
@@ -75,7 +82,7 @@ describe('ScaleKeyboardDrill two-row stacking (mirrors PianoKeyboard, quick task
 	});
 
 	it('still grades taps correctly and fills the tapped key when stacked across two rows', async () => {
-		stubResizeObserverWidth(358);
+		stubResizeObserverWidth(PHONE_360_STRIP_PX);
 		const notes = majorScaleNotes('C');
 		const placements = placeAscendingScaleKeys(notes);
 		const { container } = render(ScaleKeyboardDrill, { props: { notes, tonic: 'C' } });
@@ -101,7 +108,7 @@ describe('ScaleKeyboardDrill two-row stacking (mirrors PianoKeyboard, quick task
 	});
 
 	it('the total white+black key count across both rows equals the full 2-octave board (15 white, 10 black)', async () => {
-		stubResizeObserverWidth(358);
+		stubResizeObserverWidth(PHONE_360_STRIP_PX);
 		const notes = majorScaleNotes('C');
 		const { container } = render(ScaleKeyboardDrill, { props: { notes, tonic: 'C' } });
 

@@ -5,6 +5,7 @@ import {
 	firstRowWhiteCount,
 	fitsWithoutScrolling,
 	BASE_OCTAVE,
+	MIN_ONE_OCTAVE_WHITE_KEY_PX,
 	MIN_WHITE_KEY_PX,
 	minBoardWidthPx,
 	octaveForWhiteIndex,
@@ -104,26 +105,15 @@ describe('the fingertip floor for both spans', () => {
 
 /**
  * `shouldStackRows` decides the two-row wrap that replaces horizontal
- * scrolling (LOCKED user decision): whenever a span could not fit without
- * scrolling before AND stacking would actually clear the fingertip floor for
- * BOTH rows, it stacks into two rows instead.
+ * scrolling (LOCKED user decision, 260729-ert): a two-octave board too wide
+ * for its container stacks, as long as both rows keep usable keys. Its wider
+ * row is a one-octave board (8 white keys), so it holds the one-octave 40px
+ * floor: 320px. It held 44px keys (352px) once, and every phone from 360 to
+ * 390px scrolled the Practice scale drill sideways.
  *
- * NOT simply `!fitsWithoutScrolling`: a live-browser regression (found after
- * this function first shipped as exactly `!fitsWithoutScrolling`) showed a
- * one-octave board stacking at a 304px container - under row 1's own 308px
- * (7 * 44) floor, the BINDING floor for a one-octave span since row 1 (7
- * keys) is wider than row 2 (1 key, just the trailing C) - so row 1's keys
- * rendered at 43.42px, still short of 44px. For a two-octave span the binding
- * floor is row 2's own 352px (8 keys), since there row 2 is the wider one.
- * The corrected rule requires whichever row is wider to independently clear
- * the floor at the given width; below that, stacking cannot help and the
- * single-row + horizontal-scroll fallback remains the honest answer.
- *
- * Narrowed again in 260730-q3f: a ONE-octave span never stacks at any width.
- * Its only legal seam (white index 7) leaves a single lone C on row 2, which
- * the user rejected on sight; a one-octave board now fits its container
- * instead (PianoKeyboard omits the px floor for it), so all 8 keys stay
- * visible in one row.
+ * A ONE-octave span never stacks at any width (260730-q3f): its only legal
+ * seam (white index 7) leaves a single lone C on row 2, which the user
+ * rejected on sight.
  */
 describe('shouldStackRows', () => {
 	it('never stacks a one-octave board, at any width (its row 2 would hold a single lone C)', () => {
@@ -132,15 +122,17 @@ describe('shouldStackRows', () => {
 		}
 	});
 
-	it('never stacks a two-octave board below its own binding row-2 floor (8 keys, 352px)', () => {
-		// 340px triggers the OLD (incorrect) !fitsWithoutScrolling(2, ...)
-		// check (< 660px) but is under row 2's own 352px floor - must NOT stack.
-		expect(shouldStackRows(2, 340)).toBe(false);
-		expect(shouldStackRows(2, 351)).toBe(false);
+	it('never stacks a two-octave board below its row-2 floor (8 keys at 40px, 320px)', () => {
+		// 304px is the Inversion drill's real container at a 320px viewport.
+		expect(shouldStackRows(2, 304)).toBe(false);
+		expect(shouldStackRows(2, 319)).toBe(false);
 	});
 
-	it('stacks a two-octave board once row 2 (the binding 352px floor) clears and unstacked still would not fit', () => {
-		expect(shouldStackRows(2, 352)).toBe(true);
+	it('stacks a two-octave board from 320px until one row fits', () => {
+		expect(shouldStackRows(2, 320)).toBe(true);
+		// The scale drill's and the Inversion drill's real containers at a 360px viewport.
+		expect(shouldStackRows(2, 326)).toBe(true);
+		expect(shouldStackRows(2, 344)).toBe(true);
 		expect(shouldStackRows(2, 659)).toBe(true);
 	});
 
@@ -157,7 +149,7 @@ describe('shouldStackRows', () => {
 
 	it('always implies fitsWithoutScrolling is false (stacking only ever replaces a scroll, never an already-fitting row)', () => {
 		for (const octaves of [1, 2] as const) {
-			for (const width of [0, 44, 100, 304, 308, 340, 344, 351, 352, 359, 374, 400, 500, 659, 660, 1200]) {
+			for (const width of [0, 44, 100, 304, 319, 320, 326, 344, 352, 359, 374, 400, 500, 659, 660, 1200]) {
 				if (shouldStackRows(octaves, width)) {
 					expect(
 						fitsWithoutScrolling(octaves, width),
@@ -168,13 +160,13 @@ describe('shouldStackRows', () => {
 		}
 	});
 
-	it('always implies both rows individually clear the fingertip floor whenever it stacks', () => {
+	it('always implies both rows hold 40px white keys whenever it stacks', () => {
 		for (const octaves of [1, 2] as const) {
-			for (const width of [0, 44, 100, 304, 308, 340, 344, 351, 352, 359, 374, 400, 500, 659, 660, 1200]) {
+			for (const width of [0, 44, 100, 304, 319, 320, 326, 344, 352, 359, 374, 400, 500, 659, 660, 1200]) {
 				if (!shouldStackRows(octaves, width)) continue;
 				const rows = splitBoardIntoRows(octaves);
 				for (const row of rows) {
-					const rowFloor = row.whiteLetters.length * MIN_WHITE_KEY_PX;
+					const rowFloor = row.whiteLetters.length * MIN_ONE_OCTAVE_WHITE_KEY_PX;
 					expect(
 						width,
 						`${octaves}oct @ ${width}px: a stacked row (${row.whiteLetters.length} white keys) needs ${rowFloor}px`

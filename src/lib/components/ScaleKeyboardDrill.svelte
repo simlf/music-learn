@@ -454,10 +454,8 @@
 	}
 
 	/*
-	 * Fallback only once two-row stacking covers every phone-class width this
-	 * drill targets (mirrors PianoKeyboard.svelte's own "dead-code-safe
-	 * fallback" note): kept for an extremely narrow (<308px) viewport, not
-	 * removed, since that is unrelated scope.
+	 * Scrolls only on phones narrower than the 360px class, where the strip is
+	 * under the 320px two stacked rows need (`shouldStackRows`).
 	 */
 	.scroll-wrap {
 		overflow-x: auto;

@@ -1623,7 +1623,8 @@
 		</Button>
 
 		{#if scaleExpanded}
-			<div class="border-ink bg-paper-bright mt-4 border px-4 py-6" data-testid="scale-practice-card">
+			<!-- 8px side padding on a phone, not 16: at 360px wide the drill's stacked rows need the room to keep 40px white keys. -->
+			<div class="border-ink bg-paper-bright mt-4 border px-2 py-6 sm:px-4" data-testid="scale-practice-card">
 				<p class="text-heading font-bold">{t('learn.scale-practice.heading')}</p>
 				<p class="text-body mt-2">{t('learn.scale-practice.body')}</p>
 
