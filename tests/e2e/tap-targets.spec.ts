@@ -384,6 +384,8 @@ for (const width of [360, 375, 390]) {
 		test('shows both octaves inside the card with nothing to scroll sideways', async ({ page }) => {
 			await skipPlacement(page);
 			await page.goto('/practice');
+			// The button is prerendered: a click before the round loads is lost.
+			await page.getByTestId('practice-pre-start').waitFor();
 			await page.getByRole('button', { name: 'Scale practice' }).click();
 			const card = page.getByTestId('scale-practice-card');
 			await card.getByRole('button', { name: 'D major' }).click();
