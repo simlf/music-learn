@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PHONE, SCREENSHOT_DIR } from './helpers';
+import { PHONE, SCREENSHOT_DIR, waitForScripts } from './helpers';
 
 /**
  * Deterministic entry into the interval-naming lesson on /learn (guided-path
@@ -29,6 +29,7 @@ test('opens the interval-naming lesson from /learn, walks the four steps, and re
 		Math.random = () => 0;
 	});
 	await page.goto('/learn');
+	await waitForScripts(page);
 
 	const section = page.getByTestId('section-interval-naming');
 	await expect(section).toBeVisible();

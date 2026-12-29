@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PHONE, SCREENSHOT_DIR } from './helpers';
+import { PHONE, SCREENSHOT_DIR, waitForScripts } from './helpers';
 
 /**
  * Deterministic entry into the guide tones and voice leading lesson on
@@ -23,6 +23,7 @@ test('opens the guide tones lesson from /learn, walks ii V I, and hears the shel
 	page
 }) => {
 	await page.goto('/learn');
+	await waitForScripts(page);
 
 	const section = page.getByTestId('section-guide-tones');
 	await expect(section).toBeVisible();

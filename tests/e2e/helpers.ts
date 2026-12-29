@@ -56,24 +56,33 @@ export const HUBS = [
 ] as const;
 
 /**
+ * Waits until the page's scripts have run. Every page is prerendered, so its
+ * buttons and fields are on screen before anything listens to them, and a click
+ * or key press that early is lost. The header's form button stays disabled
+ * until the scripts run. A spec whose first click or key press lands on a
+ * prerendered control calls this after `goto` or `reload`; a control only the
+ * scripts draw (Today's shelf, a drill) needs no wait of its own.
+ */
+export async function waitForScripts(page: Page): Promise<void> {
+	await expect(page.getByTestId('find-submit')).toBeEnabled();
+}
+
+/**
  * Opens Lookup the way a person does now: the "Find a chord" field in the
  * header, Enter. Lookup is a sheet over whatever page is open, so this works
  * from any route; it lands on `/` first so a spec needs no other setup.
  */
 export async function openLookup(page: Page, symbol: string): Promise<void> {
 	await page.goto('/');
+	await waitForScripts(page);
 	await page.getByTestId('find-chord').fill(symbol);
-	// Enter does nothing until the page's scripts have enabled the form's button.
-	await expect(page.getByTestId('find-submit')).toBeEnabled();
 	await page.keyboard.press('Enter');
 	await page.getByTestId('lookup-panel').waitFor();
 }
 
 /**
- * Waits until the homework page's scripts answer. The page is prerendered, so
- * its buttons are on screen before anything listens to them, and a click that
- * early is lost. The header's form button stays disabled until the scripts run;
- * an open exercise hides the header, but only the scripts draw its Back button.
+ * `waitForScripts` for the homework page, where an exercise restored from the
+ * URL hides the header; only the scripts draw that exercise's Back button.
  */
 export async function waitForHomework(page: Page): Promise<void> {
 	const headerReady = page.locator('[data-testid="find-submit"]:enabled');

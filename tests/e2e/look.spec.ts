@@ -14,6 +14,7 @@ import {
 	seedStreak,
 	skipPlacement,
 	waitForHomework,
+	waitForScripts,
 	type Family,
 	PHRASE_KEYS,
 	type SeedCard
@@ -270,7 +271,7 @@ for (const [size, viewport] of [
 		test('the Book: its page, lessons, comping loop and chapters', async ({ page }) => {
 			await seedStreak(page, 3);
 			await page.goto('/learn');
-			await page.getByTestId('learn-book').waitFor();
+			await waitForScripts(page);
 			await check(page, 'book');
 			await page.getByRole('button', { name: 'Show the scale' }).click();
 			await page.getByRole('button', { name: 'Open in live code' }).click();
@@ -286,7 +287,7 @@ for (const [size, viewport] of [
 		test('settings: stats, recall, level', async ({ page }) => {
 			await seedPlayer(page);
 			await page.goto('/settings');
-			await page.getByRole('group', { name: 'Settings sections' }).waitFor();
+			await waitForScripts(page);
 			await page.waitForLoadState('networkidle');
 			await check(page, 'settings-stats');
 			await page.getByRole('button', { name: 'Level' }).click();
