@@ -68,8 +68,8 @@ header and grid layout are legible and correctly stacked on phone.
 </execution_context>
 
 <context>
-@.claude/skills/sketch-findings-music-learn/SKILL.md
-@.claude/skills/sketch-findings-music-learn/references/counting-hint-grammar.md
+@docs/sketch-findings-music-learn/README.md
+@docs/sketch-findings-music-learn/references/counting-hint-grammar.md
 
 Relevant source (read during scouting, referenced by these tasks):
 - src/lib/components/keyboardLayout.ts — pure layout math (`octavesForWidth`,

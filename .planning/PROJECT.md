@@ -34,7 +34,7 @@ Candidates for after v2.4:
 - Minor keys: minor scales + minor ii-V-i progression templates (gives `ø7` its home context)
 - Deferred on-device verification batch; redirect-shim cleanup; ESLint + CI lint
 
-**Locked constraints (still binding for all future phases):** grade notes by chroma/MIDI never letter strings; ear-naming is multiple-choice and never gates progress; local-first persistence; no em dashes in copy; keyboards render inline, never in a fixed dock. See `.claude/skills/spike-findings-music-learn/` and `.claude/skills/sketch-findings-music-learn/`.
+**Locked constraints (still binding for all future phases):** grade notes by chroma/MIDI never letter strings; ear-naming is multiple-choice and never gates progress; local-first persistence; no em dashes in copy; keyboards render inline, never in a fixed dock. See `docs/spike-findings-music-learn/` and `docs/sketch-findings-music-learn/`.
 
 ## Requirements
 

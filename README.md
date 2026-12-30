@@ -1,5 +1,7 @@
 # Music Learn
 
+[![chainoftrust](https://chainoftrust.dev/badge/github/simlf/music-learn.svg)](https://chainoftrust.dev/r/github/simlf/music-learn)
+
 Jazz piano theory companion. Deployment is described in [docs/DEPLOY.md](docs/DEPLOY.md). An installable offline Android APK (no server) is described in [docs/ANDROID.md](docs/ANDROID.md).
 
 ## Run locally

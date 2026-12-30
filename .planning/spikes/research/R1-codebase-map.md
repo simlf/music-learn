@@ -163,11 +163,11 @@ Recommendation for planners: level settings -> localStorage; tier accuracy -> `f
 - Sharp corners are identity: all radii zeroed AND `* { border-radius: 0 !important; }` (77-79).
 - Shared `stamp-in` keyframe (94-106) + `prefers-reduced-motion` guard (108-113). Reuse it for any reveal beat; do not add new long-running animations (progress page comment at routes/progress/+page.svelte:148-150: no shimmering skeletons).
 
-### Binding rules from `.claude/skills/sketch-findings-music-learn/SKILL.md`
+### Binding rules from `docs/sketch-findings-music-learn/README.md`
 
-- Print Shop identity locked by 01-UI-SPEC: letterpress paper/ink palette, zero radius, mono status register, interval color language (root vermilion, third verdigris, fifth tan, seventh mustard) reserved for revealed/correct notes, ink-hatch for selected/pending keys (SKILL.md:9).
-- Phone-first per Phase 9; sketches evolve existing surfaces, referenced against src/routes/drills and PianoKeyboard.svelte (SKILL.md:11).
-- Winning drill-feedback direction: ONE keyboard transforming in place (interval colors stamp the chord, wrong extras go gray with ✕). "Simplest read wins over richer diff grammars." All treatments must survive the one-octave phone keyboard and reuse the existing stamp-in beat (SKILL.md:19).
+- Print Shop identity locked by 01-UI-SPEC: letterpress paper/ink palette, zero radius, mono status register, interval color language (root vermilion, third verdigris, fifth tan, seventh mustard) reserved for revealed/correct notes, ink-hatch for selected/pending keys (README.md:9).
+- Phone-first per Phase 9; sketches evolve existing surfaces, referenced against src/routes/drills and PianoKeyboard.svelte (README.md:11).
+- Winning drill-feedback direction: ONE keyboard transforming in place (interval colors stamp the chord, wrong extras go gray with ✕). "Simplest read wins over richer diff grammars." All treatments must survive the one-octave phone keyboard and reuse the existing stamp-in beat (README.md:19).
 - Theme reference at `sources/themes/default.css` mirrors app.css tokens.
 
 ### Component inventory (`src/lib/components/`)

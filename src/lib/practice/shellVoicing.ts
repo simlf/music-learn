@@ -8,7 +8,7 @@ import { allFacts } from '$lib/srs/facts';
 /**
  * Pure voicing engine for the sketch-019 "shell voicings, staged by card
  * state" drill (SK-019, LOCKED "very good for beginners" — see
- * .claude/skills/sketch-findings-music-learn/references/
+ * docs/sketch-findings-music-learn/references/
  * contextual-learning-metacognition.md). Extends the 005 fading-scaffold
  * rule from label hints to voicing pedagogy: one flow, three stages keyed
  * to a chord's FSRS card maturity.
