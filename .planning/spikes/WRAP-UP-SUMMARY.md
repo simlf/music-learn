@@ -3,7 +3,7 @@
 **Date:** 2026-07-14 (session 2, pedagogy)
 **Spikes processed:** 4
 **Feature areas:** Memorization engine (SRS + recall modes), "Build it" construction mode, Scale keyboard drill
-**Skill output:** `./.claude/skills/spike-findings-music-learn/`
+**Skill output:** `./docs/spike-findings-music-learn/`
 
 ## Processed Spikes
 

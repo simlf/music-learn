@@ -1,8 +1,3 @@
----
-name: spike-findings-music-learn
-description: Implementation blueprint from pedagogy spike experiments (006-009). Requirements, proven patterns, and verified knowledge for building the memorization engine, "Build it" construction mode, and scale keyboard drill in music-learn. Auto-loaded during implementation work.
----
-
 <context>
 ## Project: music-learn
 

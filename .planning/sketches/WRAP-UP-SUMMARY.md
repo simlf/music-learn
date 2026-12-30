@@ -3,7 +3,7 @@
 **Date:** 2026-07-20 session 6 pass (previous passes: 2026-07-13, 2026-07-20 morning)
 **Sketches processed:** 3 this pass (017, 019, 020); 001–016 processed earlier
 **Design areas:** Drill Feedback (prior), Scales & Interval Keyboard, Drill Scaffolding & Onboarding, Global Layout & Mobile Nav, Teaching & Hints, Audio & Song Provenance, Contextual Learning & Metacognition (new)
-**Skill output:** `./.claude/skills/sketch-findings-music-learn/`
+**Skill output:** `./docs/sketch-findings-music-learn/`
 
 ## Included Sketches
 | # | Name | Winner | Design Area |

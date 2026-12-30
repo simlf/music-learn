@@ -1,8 +1,3 @@
----
-name: sketch-findings-music-learn
-description: Validated design decisions, CSS patterns, and visual direction from sketch experiments. Auto-loaded during UI implementation on music-learn.
----
-
 <context>
 ## Project: music-learn
 

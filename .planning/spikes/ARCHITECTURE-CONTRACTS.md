@@ -118,7 +118,7 @@ Final nav (architect applies at merge): `Lookup / , Drills /drills, Scales /scal
 ## Conventions (all tracks)
 
 - **TDD mandatory**: failing test first, then implementation. Pure logic colocated `*.test.ts`; page-level tests follow `tests/*.e2e.test.ts` patterns (mock `$app/stores`, `$lib/api/progress`, and now `$lib/audio/audio`). Beware: drills e2e mocks Math.random by draw order; generator changes must update those mocks deliberately.
-- **Design**: Print Shop rules are binding (read `.claude/skills/sketch-findings-music-learn/SKILL.md`): fixed interval colors reserved for revealed/correct notes, zero radius, 4 text sizes/2 weights, 44px touch floor, stamp-in reveal beat, French winks in copy, NO EM DASHES in any copy.
+- **Design**: Print Shop rules are binding (read `docs/sketch-findings-music-learn/README.md`): fixed interval colors reserved for revealed/correct notes, zero radius, 4 text sizes/2 weights, 44px touch floor, stamp-in reveal beat, French winks in copy, NO EM DASHES in any copy.
 - **Static build**: everything prerenders (adapter-static strict). New routes: `export const prerender = true` compatible, data fetching in onMount, feature-detect browser APIs (jsdom lacks ResizeObserver/matchMedia).
 - **Commits**: frequent, conventional (`feat(audio): ...`, `test(intervals): ...`). Run `npm test` and `npm run check` green before finishing.
 - **Final report**: branch name, commit list, files touched, contract deviations, how to verify.

@@ -20,7 +20,7 @@ Repo state read on 2026-07-14 at main (49b76a7).
 | Audio | `src/lib/audio/playChord.ts` | Lazy `Tone.PolySynth`, `playChord(letters)` with ascending-octave voicing. No single-note entry point yet (trivial to add). |
 | Persistence | `src/lib/api/progress.ts` | `AnswerEvent.kind: 'chord' \| 'scale'`. Needs `'interval'` added for the new drill. |
 | Color tokens | `src/app.css` | Fixed interval language (DESIGN-02): root `#c8502e` vermilion, third `#3e7d6b` verdigris, fifth `#a89a7f` tan, seventh `#f0c948` mustard, plus `--color-on-*` text pairs and wrong grays. No tokens for 2nds/4ths/6ths/9ths. |
-| Design contract | `.claude/skills/sketch-findings-music-learn/SKILL.md` | Interval colors reserved for revealed/correct notes; ink-hatch = selected/pending; everything must survive the one-octave phone keyboard; no em dashes in copy. |
+| Design contract | `docs/sketch-findings-music-learn/README.md` | Interval colors reserved for revealed/correct notes; ink-hatch = selected/pending; everything must survive the one-octave phone keyboard; no em dashes in copy. |
 | Scale surface | none | No `Scale` usage anywhere in `src/` yet. Scales arrive in another track; this research defines what they inherit. |
 
 Verified against installed tonal (6.x): `Interval.distance('C','Eb')` returns `"3m"`, `Interval.get('3m')` returns `{ num: 3, q: 'm', semitones: 3, ... }`, `Interval.distance('C','F#')` returns `"4A"`, `Note.transpose('C','3m')` returns `"Eb"`. Pitch-class inputs always yield ascending simple intervals, which is exactly the drill semantics we want.
