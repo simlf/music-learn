@@ -32,15 +32,35 @@ Settings -> Secrets and variables -> Actions:
 - `SSH_PORT` - SSH port.
 - `SSH_KEY`  - a private key whose public half is in the VM user's
   `~/.ssh/authorized_keys`.
-- `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` - a Tailscale OAuth client with the
-  `auth_keys` scope that owns `tag:ci-deploy`. The deploy job uses it to join
-  the tailnet as an ephemeral `tag:ci-deploy` node before SSHing in; the
-  tailnet ACL must let `tag:ci-deploy` reach the VM's SSH port.
+- `SSH_HOST_FINGERPRINT` - SHA256 fingerprint of the VM's **ECDSA** host key.
+  On the VM:
+  ```
+  ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub | awk '{print $2}'
+  ```
+  The SSH action prefers ECDSA over ED25519 when a server offers both, so the
+  ED25519 fingerprint fails with `host key fingerprint mismatch`. The deploy
+  stops if this secret is missing.
 
 Pushing and pulling images uses the built-in `GITHUB_TOKEN` - no PAT secret
 needed. The deploy job logs in to GHCR with an ephemeral token and logs out
 again in the same step, so no long-lived registry credential is stored on the
 VM.
+
+## Joining the tailnet
+
+The deploy job joins the tailnet as an ephemeral `tag:ci-deploy` node through
+Tailscale [workload identity federation](https://tailscale.com/docs/features/workload-identity-federation),
+so GitHub keeps no Tailscale secret. In Tailscale, create a federated identity
+for GitHub Actions, limited to this repository's `main` branch, with the
+`auth_keys` scope and `tag:ci-deploy` only; the tailnet policy must let that
+tag reach the VM's SSH port. Then set two repository **variables** (same
+settings page, Variables tab):
+
+- `TS_FEDERATED_CLIENT_ID` - the identity's client id.
+- `TS_FEDERATED_AUDIENCE` - the identity's audience.
+
+The deploy job needs `id-token: write` and must not name an `environment`,
+which would change the token's subject and get it refused.
 
 ## One-time VM bootstrap
 

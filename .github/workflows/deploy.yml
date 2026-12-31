@@ -146,6 +146,7 @@ jobs:
     permissions:
       contents: read
       packages: read
+      id-token: write
     steps:
       - name: Skip if a newer commit on main supersedes this one
         id: newest
@@ -168,12 +169,18 @@ jobs:
       # Fails before the server is reached: an empty digest would make compose
       # reject the reference only after the login, and then the failure step
       # below would prune every unused image on the server.
-      - name: Check the built image digests
+      - name: Check the built image digests and the host key pin
         if: steps.newest.outputs.deploy == 'true'
         env:
           API_DIGEST: ${{ needs.build-push.outputs.api_digest }}
           WEB_DIGEST: ${{ needs.build-push.outputs.web_digest }}
+          SSH_HOST_FINGERPRINT: ${{ secrets.SSH_HOST_FINGERPRINT }}
         run: |
+          # The SSH steps accept any host key when their fingerprint is empty.
+          if ! [[ $SSH_HOST_FINGERPRINT =~ ^SHA256:[A-Za-z0-9+/]{43}$ ]]; then
+            echo "::error::SSH_HOST_FINGERPRINT is missing or not a SHA256 fingerprint"
+            exit 1
+          fi
           for digest in "$API_DIGEST" "$WEB_DIGEST"; do
             if ! [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]; then
               echo "::error::build-push gave no usable image digest: '$digest'"
@@ -182,15 +189,15 @@ jobs:
           done
 
       # SSH on the server is reachable only from the tailnet, so the runner
-      # joins it as an ephemeral node for this job. Needs secrets
-      # TS_OAUTH_CLIENT_ID and TS_OAUTH_SECRET from a Tailscale OAuth client
-      # (auth_keys scope) that owns tag:ci-deploy; see docs/DEPLOY.md.
+      # joins it as an ephemeral node for this job. Tailscale trusts the job's
+      # GitHub OIDC token only for main and only with no job `environment`,
+      # which would change the token's subject. See docs/DEPLOY.md.
       - name: Join the tailnet
         if: steps.newest.outputs.deploy == 'true'
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          oauth-client-id: ${{ vars.TS_FEDERATED_CLIENT_ID }}
+          audience: ${{ vars.TS_FEDERATED_AUDIENCE }}
           tags: tag:ci-deploy
 
       - name: Deploy on the server over SSH
@@ -201,6 +208,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           port: ${{ secrets.SSH_PORT }}
           key: ${{ secrets.SSH_KEY }}
+          fingerprint: ${{ secrets.SSH_HOST_FINGERPRINT }}
           envs: API_IMAGE,WEB_IMAGE,GHCR_USER,GHCR_TOKEN
           # The VM's docker-compose.prod.yml is a copy made by hand at setup
           # that deploys never refresh, and sudo drops the caller's
@@ -235,6 +243,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           port: ${{ secrets.SSH_PORT }}
           key: ${{ secrets.SSH_KEY }}
+          fingerprint: ${{ secrets.SSH_HOST_FINGERPRINT }}
           script: |
             sudo docker system prune -af
             df -h /
