@@ -53,8 +53,9 @@ Tailscale [workload identity federation](https://tailscale.com/docs/features/wor
 so GitHub keeps no Tailscale secret. In Tailscale, create a federated identity
 for GitHub Actions, limited to this repository's `main` branch, with the
 `auth_keys` scope and `tag:ci-deploy` only; the tailnet policy must let that
-tag reach the VM's SSH port. Then set two repository **variables** (same
-settings page, Variables tab):
+tag reach the VM's SSH port. Then set two more repository secrets. Neither
+value is confidential, but both carry the tailnet's id, and a secret is masked
+in the run logs:
 
 - `TS_FEDERATED_CLIENT_ID` - the identity's client id.
 - `TS_FEDERATED_AUDIENCE` - the identity's audience.
